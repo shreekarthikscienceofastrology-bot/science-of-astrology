@@ -1,0 +1,790 @@
+/* ==========================================================================
+   SHREE KARTHIK SCIENCE OF ASTROLOGY
+   Imperial White & Gold Theme Stylesheet — Master Luxury Edition
+   ========================================================================== */
+
+:root {
+  /* White & Cream Foundations */
+  --bg-primary: #FCFBF7;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #F8F4EA;
+  --bg-accent: #FFFDF9;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --bg-card: rgba(255, 255, 255, 0.94);
+  --bg-parchment: #FBF7EE;
+  
+  /* Imperial Deep Antique Gold Hierarchy */
+  --gold-50: #FAF6EA;
+  --gold-100: #F3E6C2;
+  --gold-200: #E6CB85;
+  --gold-300: #D1A848;
+  --gold-400: #B8861B;
+  --gold-500: #9B6E13; /* Royal Deep Antique Gold */
+  --gold-600: #825A0B;
+  --gold-700: #6A4706;
+  --gold-800: #523503;
+  --gold-900: #382301;
+
+  /* Metallic Gradients - Dark Burnished Gold */
+  --gradient-gold: linear-gradient(135deg, #ECC863 0%, #B8861B 25%, #9B6E13 50%, #7D5509 75%, #5E3E04 100%);
+  --gradient-gold-foil: linear-gradient(110deg, #A87615 0%, #D8A538 25%, #8A5F0C 50%, #5E3F04 75%, #A87615 100%);
+  --gradient-gold-subtle: linear-gradient(135deg, rgba(155, 110, 19, 0.12) 0%, rgba(184, 134, 27, 0.05) 100%);
+  --gradient-gold-border: linear-gradient(135deg, #B8861B 0%, #8A5F0C 50%, #5E3F04 100%);
+  --gradient-white-pearl: linear-gradient(180deg, #FFFFFF 0%, #FCFBF7 50%, #F5EFE0 100%);
+
+  /* High Contrast Dark Gold Typography */
+  --text-primary: #1C1814;
+  --text-secondary: #4A443B;
+  --text-muted: #7D7465;
+  --text-gold: #825A0B;
+  --text-gold-light: #B8861B;
+
+  /* Shadows, Ambient Glows & Specular Light */
+  --shadow-gold-sm: 0 4px 14px rgba(155, 110, 19, 0.15);
+  --shadow-gold-md: 0 10px 28px rgba(155, 110, 19, 0.22);
+  --shadow-gold-lg: 0 18px 45px rgba(155, 110, 19, 0.28);
+  --shadow-luxury: 0 20px 50px -10px rgba(130, 90, 11, 0.2), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --glow-gold: 0 0 25px rgba(155, 110, 19, 0.35);
+  --glow-gold-intense: 0 0 40px rgba(155, 110, 19, 0.6);
+
+  /* Metallic Dark Gold Borders */
+  --border-gold-subtle: 1px solid rgba(155, 110, 19, 0.32);
+  --border-gold-medium: 1px solid rgba(155, 110, 19, 0.6);
+  --border-gold-solid: 1px solid #9B6E13;
+
+  /* Universal Clean Typography: Arial Everywhere */
+  --font-serif: Arial, Helvetica, sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-script: Arial, Helvetica, sans-serif;
+}
+
+/* Universal Arial Enforcement */
+html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, a, li, th, td, div {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+/* Dark Mode (High Contrast Royal Obsidian & Antique Gold) */
+body.theme-nocturne {
+  --bg-primary: #0E0D11;
+  --bg-secondary: #17151D;
+  --bg-tertiary: #201E27;
+  --bg-accent: #2A2733;
+  --bg-glass: rgba(23, 21, 29, 0.94);
+  --bg-card: rgba(25, 23, 33, 0.96);
+  --bg-parchment: #1A1822;
+
+  --text-primary: #FAF7F0;
+  --text-secondary: #DCD5C5;
+  --text-muted: #A8A08E;
+  
+  --shadow-luxury: 0 20px 45px -10px rgba(0, 0, 0, 0.85), 0 0 30px rgba(184, 134, 27, 0.22);
+  --border-gold-subtle: 1px solid rgba(184, 134, 27, 0.38);
+}
+
+/* Comprehensive Dark Mode Overrides */
+body.theme-nocturne {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+body.theme-nocturne header {
+  background-color: rgba(20, 18, 25, 0.96) !important;
+  border-bottom-color: rgba(184, 134, 27, 0.4) !important;
+}
+
+body.theme-nocturne header a,
+body.theme-nocturne header nav a {
+  color: #E2DAC8 !important;
+}
+
+body.theme-nocturne header nav a:hover {
+  color: #ECC863 !important;
+}
+
+body.theme-nocturne .bg-white,
+body.theme-nocturne .bg-white\/70,
+body.theme-nocturne .bg-white\/85,
+body.theme-nocturne .bg-white\/90,
+body.theme-nocturne .bg-white\/92,
+body.theme-nocturne .bg-white\/95,
+body.theme-nocturne .bg-\[\#F8F4EA\]\/60,
+body.theme-nocturne .bg-\[\#F8F4EA\]\/70,
+body.theme-nocturne .bg-\[\#FCFBF7\],
+body.theme-nocturne section {
+  background-color: transparent !important;
+}
+
+body.theme-nocturne section:nth-of-type(even) {
+  background-color: rgba(23, 21, 29, 0.6) !important;
+}
+
+body.theme-nocturne .luxury-card,
+body.theme-nocturne .service-showcase-card {
+  background-color: var(--bg-card) !important;
+  border-color: rgba(184, 134, 27, 0.4) !important;
+}
+
+body.theme-nocturne .text-stone-900,
+body.theme-nocturne .text-stone-800 {
+  color: #FAF7F0 !important;
+}
+
+body.theme-nocturne .text-stone-700,
+body.theme-nocturne .text-stone-600 {
+  color: #D2CAB9 !important;
+}
+
+body.theme-nocturne .text-stone-500 {
+  color: #A39B8A !important;
+}
+
+body.theme-nocturne .bg-yellow-50,
+body.theme-nocturne .bg-yellow-50\/50,
+body.theme-nocturne .bg-yellow-50\/60,
+body.theme-nocturne .bg-yellow-50\/70,
+body.theme-nocturne .bg-amber-50 {
+  background-color: rgba(36, 32, 44, 0.75) !important;
+}
+
+body.theme-nocturne footer {
+  background-color: #0B0A0E !important;
+  border-top-color: rgba(184, 134, 27, 0.35) !important;
+}
+
+body.theme-nocturne footer .text-stone-900 {
+  color: #FAF7F0 !important;
+}
+
+body.theme-nocturne footer a,
+body.theme-nocturne footer p,
+body.theme-nocturne footer .text-stone-600 {
+  color: #B8B09F !important;
+}
+
+body.theme-nocturne #toggle-theme-btn {
+  background-color: rgba(45, 40, 56, 0.9) !important;
+  border-color: rgba(212, 168, 55, 0.55) !important;
+  color: #FAF6EA !important;
+}
+
+body.theme-nocturne #toggle-theme-btn span {
+  color: #FAF6EA !important;
+}
+
+body.theme-nocturne .hero-astrolabe-center {
+  background: linear-gradient(135deg, #1E1B26 0%, #14121A 100%) !important;
+  border-color: var(--gold-500) !important;
+}
+
+body.theme-nocturne .hero-astrolabe-center h3 {
+  color: #FAF7F0 !important;
+}
+
+body.theme-nocturne .service-showcase-card:hover {
+  background: linear-gradient(180deg, #221F2B 0%, #17151F 100%) !important;
+}
+
+body.theme-nocturne input,
+body.theme-nocturne select,
+body.theme-nocturne textarea {
+  background-color: #1A1822 !important;
+  color: #FAF7F0 !important;
+  border-color: rgba(184, 134, 27, 0.5) !important;
+}
+
+/* Reset & Base Setup */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.65;
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Custom Imperial Gold Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #F9EAB8 0%, #D4AF37 50%, #946F1C 100%);
+  border-radius: 5px;
+  border: 2px solid var(--bg-primary);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ECC863;
+}
+
+/* Celestial Background Canvas Overlay */
+#celestial-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.75;
+}
+
+/* Sacred Geometry Watermark Patterns */
+.sacred-grid-bg {
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.05) 0%, transparent 65%),
+    linear-gradient(to right, rgba(212, 175, 55, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Ambient Gold Light Orbs */
+.gold-ambient-glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.12) 0%, rgba(244, 219, 143, 0.04) 50%, transparent 70%);
+  pointer-events: none;
+  filter: blur(50px);
+  z-index: 0;
+}
+
+/* Container */
+.luxury-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Typography Classes */
+.font-cinzel {
+  font-family: var(--font-serif);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #7A5308 0%, #B8861B 35%, #D4A333 55%, #8A5F0C 85%, #593C03 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+  text-shadow: 0 0 1px rgba(155, 110, 19, 0.25);
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(
+    90deg, 
+    #6A4706 0%, 
+    #B8861B 25%, 
+    #F3E6C2 50%, 
+    #B8861B 75%, 
+    #6A4706 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 4s linear infinite;
+}
+
+@keyframes shine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* Luxury Glass Cards with Metallic Sheen */
+.luxury-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: var(--border-gold-subtle);
+  border-radius: 20px;
+  box-shadow: var(--shadow-luxury);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.luxury-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(212, 175, 55, 0.75);
+  box-shadow: 0 24px 50px rgba(212, 175, 55, 0.25), 0 0 25px rgba(212, 175, 55, 0.1);
+}
+
+/* Decorative Gold Corner Filigree */
+.gold-corners::before,
+.gold-corners::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+.gold-corners::before {
+  top: 8px;
+  left: 8px;
+  border-top: 2px solid var(--gold-500);
+  border-left: 2px solid var(--gold-500);
+}
+
+.gold-corners::after {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 2px solid var(--gold-500);
+  border-right: 2px solid var(--gold-500);
+}
+
+.luxury-card:hover .gold-corners::before {
+  top: 6px;
+  left: 6px;
+  border-color: #ECC863;
+}
+
+.luxury-card:hover .gold-corners::after {
+  bottom: 6px;
+  right: 6px;
+  border-color: #ECC863;
+}
+
+/* Shimmer Edge Specular Highlight */
+.shimmer-edge::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 240, 184, 0.35) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  transform: rotate(25deg);
+}
+.shimmer-edge:hover::before {
+  opacity: 1;
+}
+
+/* Master Gold Buttons - Deep Antique Dark Gold */
+.btn-gold-primary {
+  background: linear-gradient(135deg, #B8861B 0%, #9B6E13 35%, #7D5509 70%, #5E3E04 100%);
+  color: #FFFFFF;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 14px 30px;
+  border-radius: 9999px;
+  border: 1px solid #D1A848;
+  box-shadow: 0 8px 24px rgba(130, 90, 11, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: skewX(-25deg);
+  transition: 0.75s;
+}
+
+.btn-gold-primary:hover::after {
+  left: 150%;
+}
+
+.btn-gold-primary:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(130, 90, 11, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  background: linear-gradient(135deg, #C99933 0%, #A87615 35%, #8A5F0C 70%, #523503 100%);
+}
+
+.btn-gold-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-gold-outline {
+  background: transparent;
+  color: var(--gold-800);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 13px 28px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--gold-600);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-outline:hover {
+  background: rgba(155, 110, 19, 0.14);
+  border-color: var(--gold-500);
+  color: var(--gold-900);
+  box-shadow: 0 6px 20px rgba(155, 110, 19, 0.28);
+  transform: translateY(-2px);
+}
+
+/* Service Showcase Luxury Pedestal Card */
+.service-showcase-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(155, 110, 19, 0.4);
+  border-radius: 20px;
+  padding: 32px 24px;
+  text-align: center;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+}
+
+.service-showcase-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--gold-500);
+  box-shadow: 0 25px 50px rgba(155, 110, 19, 0.28);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBF7EC 100%);
+}
+
+.service-icon-pedestal {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FAF6EA 0%, #F3E6C2 50%, #D1A848 100%);
+  border: 2px solid var(--gold-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  box-shadow: 0 8px 20px rgba(155, 110, 19, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.service-showcase-card:hover .service-icon-pedestal {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 12px 30px rgba(155, 110, 19, 0.5);
+}
+
+/* Celestial Astrolabe Rotations */
+@keyframes spinClockwise {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinCounterClockwise {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+.rotate-astrolabe-slow {
+  animation: spinClockwise 120s linear infinite;
+}
+
+.rotate-astrolabe-reverse {
+  animation: spinCounterClockwise 85s linear infinite;
+}
+
+/* Floating animation */
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-gentle {
+  animation: floatGentle 6s ease-in-out infinite;
+}
+
+/* Gemstone Sparkle Glint */
+@keyframes sparkleGlint {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(90deg); }
+}
+
+.sparkle-star {
+  position: absolute;
+  pointer-events: none;
+  animation: sparkleGlint 3s ease-in-out infinite;
+}
+
+/* Astrological Zodiac Ring */
+.zodiac-wheel-svg {
+  filter: drop-shadow(0 14px 35px rgba(212, 175, 55, 0.28));
+}
+
+/* Kundli Diamond Chart Styling */
+.kundli-diamond-container {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* Tab Navigation */
+.gold-tab {
+  padding: 10px 22px;
+  border-radius: 30px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.gold-tab.active {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(244, 219, 143, 0.1) 100%);
+  color: var(--gold-800);
+  border-color: var(--gold-400);
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.18);
+  font-weight: 700;
+}
+
+/* Tarot Card 3D Flip */
+.card-scene {
+  perspective: 1000px;
+}
+
+.tarot-card-inner {
+  width: 100%;
+  height: 400px;
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  position: relative;
+}
+
+.tarot-card-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.tarot-card-front,
+.tarot-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  border: 2px solid #E2BE5E;
+  box-shadow: 0 14px 35px rgba(184, 142, 40, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tarot-card-front {
+  background: radial-gradient(circle at 50% 50%, #FFFDF7 0%, #F5ECDA 100%);
+  transform: rotateY(180deg);
+  padding: 24px;
+}
+
+.tarot-card-back {
+  background: radial-gradient(circle at 50% 50%, #2A251E 0%, #171410 100%);
+  border: 2px solid #D4AF37;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Golden Pulse Badge */
+.gold-pulse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-800);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.15);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--gold-500);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7);
+  animation: pulseGold 2s infinite;
+}
+
+@keyframes pulseGold {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 9px rgba(212, 175, 55, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+  }
+}
+
+/* Input Fields in Luxury Theme */
+.luxury-input {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  border-radius: 12px;
+  padding: 13px 18px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  transition: all 0.25s ease;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.luxury-input:focus {
+  border-color: var(--gold-500);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.22);
+}
+
+.luxury-label {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* Sound Wave Visualizer Bar */
+.sound-bar {
+  width: 3px;
+  height: 16px;
+  background: var(--gold-500);
+  border-radius: 2px;
+  animation: soundWave 1.2s ease-in-out infinite alternate;
+}
+
+.sound-bar:nth-child(2) { animation-delay: 0.2s; height: 22px; }
+.sound-bar:nth-child(3) { animation-delay: 0.4s; height: 12px; }
+.sound-bar:nth-child(4) { animation-delay: 0.6s; height: 18px; }
+
+@keyframes soundWave {
+  0% { transform: scaleY(0.4); }
+  100% { transform: scaleY(1.2); }
+}
+
+/* Vastu 16-Zone Interactive Compass */
+.vastu-compass-ring {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Floating Quick Action Widget */
+.floating-gold-pill {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 50;
+  box-shadow: 0 10px 30px rgba(212, 175, 55, 0.45);
+}
+
+/* WhatsApp Floating & Action Button */
+.btn-whatsapp {
+  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+  color: #FFFFFF;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.btn-whatsapp:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 22px rgba(37, 211, 102, 0.55);
+  background: linear-gradient(135deg, #2EE070 0%, #159C8D 100%);
+}
+
+/* Nav Links Styling */
+.nav-link {
+  position: relative;
+  transition: color 0.25s ease;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background: var(--gold-500);
+  transition: width 0.3s ease;
+  border-radius: 1px;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  width: 100%;
+}
+
+.nav-link.active {
+  color: var(--gold-800);
+}
+
+body.theme-nocturne .nav-link.active {
+  color: #D8A538 !important;
+}
+
+/* Mobile Navigation Drawer */
+#mobile-nav {
+  transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .luxury-container {
+    padding: 0 16px;
+  }
+}

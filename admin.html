@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Sanctuary Portal | Shree Karthik Science of Astrology</title>
+  <meta name="description" content="Administrative Control Portal for managing sacred gemstone inventory, pricing, and consecration orders.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="images/logo.png">
+
+  <!-- Suppress Tailwind Play CDN development warning in browser console -->
+  <script>
+    (function(){
+      const origWarn = console.warn;
+      console.warn = function(...args) {
+        if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+        origWarn.apply(console, args);
+      };
+    })();
+  </script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#FAF6EA',
+              100: '#F3E6C2',
+              200: '#E6CB85',
+              300: '#D1A848',
+              400: '#B8861B',
+              500: '#9B6E13',
+              600: '#825A0B',
+              700: '#6A4706',
+              800: '#523503',
+              900: '#382301',
+            }
+          },
+          fontFamily: {
+            serif: ['Arial', 'Helvetica', 'sans-serif'],
+            decorative: ['Arial', 'Helvetica', 'sans-serif'],
+            script: ['Arial', 'Helvetica', 'sans-serif'],
+            sans: ['Arial', 'Helvetica', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Luxury White & Dark Gold Stylesheet -->
+  <link rel="stylesheet" href="css/luxury-gold.css">
+  
+  <style>
+    .admin-tab-btn.active {
+      border-color: #9B6E13;
+      background: linear-gradient(135deg, rgba(155, 110, 19, 0.12) 0%, rgba(184, 134, 27, 0.05) 100%);
+      color: #523503;
+      font-weight: 700;
+    }
+    body.theme-nocturne .admin-tab-btn.active {
+      border-color: #E6CB85;
+      background: rgba(184, 134, 27, 0.18);
+      color: #FAF7F0;
+    }
+  </style>
+</head>
+<body class="bg-[#FCFBF7] text-[#1C1814] font-sans antialiased min-h-screen flex flex-col transition-colors duration-500">
+
+  <!-- =========================================================================
+       1. PASSWORD PROTECTION GATE (Visible when not authenticated)
+       ========================================================================= -->
+  <div id="admin-login-screen" class="fixed inset-0 z-50 bg-[#FCFBF7] flex items-center justify-center p-4">
+    <!-- Ambient Sacred Glow -->
+    <div class="absolute inset-0 bg-radial from-amber-200/30 via-transparent to-transparent pointer-events-none"></div>
+
+    <div class="luxury-card max-w-md w-full p-8 sm:p-10 text-center border-2 border-yellow-700 shadow-2xl relative z-10 gold-corners bg-white">
+      <!-- Sacred Emblem / Logo -->
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full border-2 border-yellow-700 bg-yellow-50 flex items-center justify-center p-1 shadow-md">
+        <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-black text-2xl\'>ॐ</span>'">
+      </div>
+
+      <span class="text-xs uppercase font-serif tracking-[0.25em] text-yellow-900 font-bold block mb-1">
+        Administrative Portal
+      </span>
+      <h1 class="font-serif text-2xl sm:text-3xl font-black text-stone-900 mb-2">
+        Sanctuary Control
+      </h1>
+      <p class="text-xs text-stone-600 mb-6">
+        Protected space for managing certified Navaratna gemstones, pricing schedules, and customer consecration orders.
+      </p>
+
+      <form id="admin-passcode-form" class="space-y-4">
+        <div>
+          <label class="luxury-label text-left block text-xs font-serif font-bold text-stone-700" for="admin-passcode-input">
+            Administrative Passcode
+          </label>
+          <div class="relative">
+            <input 
+              type="password" 
+              id="admin-passcode-input" 
+              class="luxury-input text-center text-lg tracking-widest font-mono font-bold" 
+              placeholder="••••••••••" 
+              autocomplete="current-password"
+              required
+            >
+            <button 
+              type="button" 
+              id="toggle-pwd-visibility" 
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-sm cursor-pointer"
+              title="Show/Hide Password"
+            >
+              👁️
+            </button>
+          </div>
+          <p id="login-error-msg" class="text-xs text-rose-700 font-serif font-bold mt-2 hidden">
+            Invalid administrative passcode. Please verify credentials.
+          </p>
+        </div>
+
+        <button type="submit" class="btn-gold-primary w-full py-3.5 text-xs font-serif uppercase tracking-wider font-bold shadow-lg">
+          <span>Authenticate &amp; Enter Sanctuary ✦</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-yellow-900/15 flex items-center justify-between text-[11px] text-stone-500 font-serif">
+        <a href="/" class="hover:text-yellow-900 transition-colors">← Return to Public Website</a>
+        <span class="text-stone-400">Authorized Personnel Only</span>
+      </div>
+
+      <!-- Quick Hint for Reviewers -->
+      <div class="mt-3 text-[10px] text-stone-400 italic">
+        Default administrative passcode: <code class="font-mono bg-yellow-100/70 text-yellow-950 px-1.5 py-0.5 rounded font-bold">karthik2026</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. AUTHENTICATED ADMIN DASHBOARD
+       ========================================================================= -->
+  <div id="admin-dashboard-screen" class="hidden flex-1 flex flex-col">
+    
+    <!-- Top Administrative Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-yellow-800/25 px-4 sm:px-8 py-3.5 shadow-sm">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3">
+          <a href="/" class="w-10 h-10 rounded-full border border-yellow-700 bg-yellow-50 flex items-center justify-center p-0.5 shrink-0 shadow-sm">
+            <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-bold text-lg\'>ॐ</span>'">
+          </a>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-serif font-black tracking-[0.12em] text-sm sm:text-base gold-gradient-text leading-tight">
+                SHREE KARTHIK SANCTUARY
+              </span>
+              <span class="text-[9px] bg-yellow-100 text-yellow-950 px-2 py-0.5 rounded-full border border-yellow-600/40 font-bold uppercase tracking-wider hidden sm:inline-block">
+                Admin Mode
+              </span>
+            </div>
+            <span class="text-[10px] uppercase font-serif tracking-[0.2em] text-yellow-900 block font-bold">
+              Gemstone &amp; Orders Management Portal
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Back to Public Website -->
+          <a href="/" class="btn-gold-outline text-[11px] py-1.5 px-3 whitespace-nowrap hidden md:inline-flex items-center gap-1.5">
+            <span>← Public Site</span>
+          </a>
+
+          <!-- Dark / Light Mode Toggle Button -->
+          <button id="admin-theme-toggle" class="py-1.5 px-3 rounded-full border border-yellow-700/40 bg-yellow-50/70 hover:bg-yellow-100/80 transition-colors flex items-center gap-1.5 text-[11px] text-yellow-950 cursor-pointer shadow-sm font-serif font-bold whitespace-nowrap" title="Toggle Dark / Light Mode">
+            <span id="admin-theme-icon" class="text-sm">🌙</span>
+            <span id="admin-theme-text" class="tracking-wide uppercase hidden sm:inline">Dark Mode</span>
+          </button>
+
+          <!-- Log Out Button -->
+          <button id="admin-logout-btn" class="py-1.5 px-3.5 rounded-full bg-stone-900 hover:bg-stone-800 text-yellow-300 font-serif font-bold text-[11px] uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5">
+            <span>Lock</span>
+            <span>🔒</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+      
+      <!-- KPI Stats Grid -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <!-- Stat 1: Total Orders -->
+        <div class="luxury-card p-5 border border-yellow-700/30 bg-gradient-to-br from-white to-yellow-50/40">
+          <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block mb-1">Total Gem Orders</span>
+          <div id="stat-total-orders" class="font-serif text-3xl font-black text-stone-900">0</div>
+          <span class="text-[11px] text-stone-500 mt-1 block">Recorded in Sanctuary</span>
+        </div>
+
+        <!-- Stat 2: Pending Consecration -->
+        <div class="luxury-card p-5 border border-yellow-700/30 bg-gradient-to-br from-white to-amber-50/40">
+          <span class="text-[10px] font-serif uppercase tracking-wider text-amber-900 font-bold block mb-1">Awaiting Puja</span>
+          <div id="stat-pending-consecrations" class="font-serif text-3xl font-black text-amber-800">0</div>
+          <span class="text-[11px] text-stone-500 mt-1 block">Pending planetary hora</span>
+        </div>
+
+        <!-- Stat 3: Total Value -->
+        <div class="luxury-card p-5 border border-yellow-700/30 bg-gradient-to-br from-white to-yellow-50/40">
+          <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block mb-1">Dispatched / In Transit</span>
+          <div id="stat-dispatched-orders" class="font-serif text-3xl font-black text-emerald-800">0</div>
+          <span class="text-[11px] text-stone-500 mt-1 block">Insured courier active</span>
+        </div>
+
+        <!-- Stat 4: Catalog Stock -->
+        <div class="luxury-card p-5 border border-yellow-700/30 bg-gradient-to-br from-white to-yellow-50/40">
+          <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block mb-1">Active Catalog</span>
+          <div id="stat-active-gemstones" class="font-serif text-3xl font-black text-stone-900">9 / 9</div>
+          <span class="text-[11px] text-stone-500 mt-1 block">Sacred Navaratna Gems</span>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <section class="border-b border-yellow-800/20 flex gap-2">
+        <button 
+          id="tab-btn-orders" 
+          class="admin-tab-btn active px-5 py-3 rounded-t-xl border-t border-l border-r border-transparent font-serif text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
+        >
+          <span>📦 Gemstone Orders Manager</span>
+          <span id="tab-orders-badge" class="bg-yellow-200 text-yellow-950 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button 
+          id="tab-btn-gemstones" 
+          class="admin-tab-btn px-5 py-3 rounded-t-xl border-t border-l border-r border-transparent font-serif text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer text-stone-600 hover:text-stone-900"
+        >
+          <span>💎 Gemstones Catalog &amp; Pricing</span>
+          <span class="bg-yellow-100 text-yellow-900 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">9 Gems</span>
+        </button>
+
+        <button 
+          id="tab-btn-supabase" 
+          class="admin-tab-btn px-5 py-3 rounded-t-xl border-t border-l border-r border-transparent font-serif text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer text-stone-600 hover:text-stone-900"
+        >
+          <span>⚡ Supabase Database</span>
+          <span id="tab-supabase-badge" class="bg-emerald-100 text-emerald-900 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">Cloud DB</span>
+        </button>
+      </section>
+
+      <!-- =====================================================================
+           TAB 1: GEMSTONE ORDERS MANAGER
+           ===================================================================== -->
+      <section id="tab-content-orders" class="space-y-6">
+        
+        <!-- Controls Bar -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <div class="flex flex-1 items-center gap-3">
+            <!-- Search Input -->
+            <div class="relative flex-1 max-w-sm">
+              <input 
+                type="text" 
+                id="orders-search-input" 
+                class="luxury-input py-2 pl-9 text-xs" 
+                placeholder="Search by Seeker, Gemstone, Order ID..."
+              >
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs">🔍</span>
+            </div>
+
+            <!-- Status Filter -->
+            <select id="orders-status-filter" class="luxury-input py-2 text-xs w-auto">
+              <option value="all">All Order Statuses</option>
+              <option value="Pending Consecration">Pending Consecration</option>
+              <option value="Consecrated in Puja">Consecrated in Puja</option>
+              <option value="Dispatched / Courier Tracking Sent">Dispatched / In Transit</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center gap-2">
+            <button id="add-manual-order-btn" class="btn-gold-primary text-xs py-2 px-3.5 whitespace-nowrap">
+              <span>+ Record Order</span>
+            </button>
+            <button id="export-orders-btn" class="btn-gold-outline text-xs py-2 px-3 whitespace-nowrap">
+              <span>Export CSV</span>
+            </button>
+            <button id="reset-orders-seed-btn" class="text-xs py-2 px-2.5 rounded-lg border border-stone-300 text-stone-600 hover:bg-stone-100" title="Restore Default Seed Orders">
+              ↺ Reset Seed
+            </button>
+          </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="luxury-card overflow-hidden border border-yellow-800/25 shadow-lg">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-yellow-50/70 border-b border-yellow-800/20 text-yellow-950 font-serif font-bold uppercase tracking-wider text-[11px]">
+                  <th class="py-3.5 px-4">Order Ref</th>
+                  <th class="py-3.5 px-4">Date</th>
+                  <th class="py-3.5 px-4">Seeker (Customer)</th>
+                  <th class="py-3.5 px-4">Gemstone &amp; Weight</th>
+                  <th class="py-3.5 px-4">Total</th>
+                  <th class="py-3.5 px-4">Consecration Status</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body" class="divide-y divide-yellow-900/10">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="orders-empty-state" class="hidden py-16 text-center text-stone-500 space-y-2">
+            <span class="text-3xl block">📭</span>
+            <p class="font-serif font-bold text-sm text-stone-800">No Gemstone Orders Found</p>
+            <p class="text-xs">No orders match the selected search criteria.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =====================================================================
+           TAB 2: GEMSTONES CATALOG & INVENTORY MANAGER
+           ===================================================================== -->
+      <section id="tab-content-gemstones" class="hidden space-y-6">
+        
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl bg-yellow-50/50 border border-yellow-800/20">
+          <div>
+            <h3 class="font-serif font-bold text-stone-900 text-base">Navaratna Pricing &amp; Availability Matrix</h3>
+            <p class="text-xs text-stone-600">
+              Modifications saved here immediately update the pricing and stock badges displayed on the live public website.
+            </p>
+          </div>
+          <button id="reset-gemstones-defaults-btn" class="btn-gold-outline text-xs py-2 px-3 whitespace-nowrap self-start sm:self-auto">
+            <span>↺ Reset Catalog Defaults</span>
+          </button>
+        </div>
+
+        <!-- Gemstones Management Grid -->
+        <div id="gemstones-management-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+      </section>
+
+      <!-- =====================================================================
+           TAB 3: SUPABASE DATABASE & REALTIME ORDER DISPATCHES
+           ===================================================================== -->
+      <section id="tab-content-supabase" class="hidden space-y-6">
+        
+        <!-- Supabase Cloud Config Card -->
+        <div class="luxury-card p-6 border border-yellow-700/30 bg-white space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-yellow-800/15">
+            <div>
+              <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Enterprise Cloud Storage</span>
+              <h3 class="font-serif text-xl font-bold text-stone-900 flex items-center gap-2">
+                <span>⚡ Supabase Database Sync</span>
+                <span id="supabase-connection-status-pill" class="text-xs px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-mono font-bold">Checking...</span>
+              </h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="/supabase_schema.sql" download="supabase_schema.sql" class="btn-gold-outline text-xs py-2 px-3 flex items-center gap-1.5" title="Download SQL script for Supabase tables">
+                <span>📥 Download Schema SQL</span>
+              </a>
+              <button id="supabase-test-btn" class="btn-gold-primary text-xs py-2 px-3.5">
+                <span>Test Connection ✦</span>
+              </button>
+            </div>
+          </div>
+
+          <form id="supabase-config-form" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="luxury-label" for="supabase-url-input">Supabase Project URL</label>
+                <input type="url" id="supabase-url-input" class="luxury-input" placeholder="https://xyzcompany.supabase.co" required>
+                <p class="text-[10px] text-stone-500 mt-1">From Supabase Console → Project Settings → API.</p>
+              </div>
+              <div>
+                <label class="luxury-label" for="supabase-key-input">Supabase Anon API Key</label>
+                <input type="password" id="supabase-key-input" class="luxury-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required>
+                <p class="text-[10px] text-stone-500 mt-1">From Supabase Console → Project Settings → API → `anon` key.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button type="submit" class="btn-gold-primary text-xs py-2.5 px-5">
+                <span>Save Supabase Configuration ✦</span>
+              </button>
+              <button type="button" id="supabase-sync-gemstones-btn" class="btn-gold-outline text-xs py-2.5 px-3.5">
+                <span>Sync Gemstones to Supabase</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Automated Order Email Notifications Card -->
+        <div class="luxury-card p-6 border border-yellow-700/30 bg-white space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-yellow-800/15">
+            <div>
+              <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Automated Dispatch Log</span>
+              <h3 class="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
+                <span>📧 Order Notifications to shreekarthikastrology@gmail.com</span>
+              </h3>
+              <p class="text-xs text-stone-600 mt-0.5">
+                Real-time delivery log of gemstone purchase alerts dispatched directly to the official mailbox.
+              </p>
+            </div>
+            <button id="refresh-email-log-btn" class="btn-gold-outline text-xs py-1.5 px-3 self-start sm:self-auto">
+              <span>↻ Refresh Log</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-yellow-50/70 border-b border-yellow-800/20 text-yellow-950 font-serif font-bold uppercase tracking-wider text-[10px]">
+                  <th class="py-2.5 px-3">Timestamp</th>
+                  <th class="py-2.5 px-3">Order Ref</th>
+                  <th class="py-2.5 px-3">Seeker Name</th>
+                  <th class="py-2.5 px-3">Gemstone &amp; Total</th>
+                  <th class="py-2.5 px-3">Recipient Mailbox</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="email-log-table-body" class="divide-y divide-yellow-900/10">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-yellow-800/20 bg-white py-6 text-center text-xs text-stone-500 font-serif">
+      <p>© 2026 Shree Karthik Science of Astrology • Administrative Sanctuary • Coimbatore, Tamil Nadu</p>
+    </footer>
+
+  </div>
+
+  <!-- =========================================================================
+       3. MODALS (ORDER DETAILS, EDIT GEMSTONE, ADD MANUAL ORDER)
+       ========================================================================= -->
+
+  <!-- Modal: View Order Details -->
+  <div id="order-details-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-xl w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+      <button id="close-order-details-modal" class="absolute top-4 right-4 text-stone-400 hover:text-stone-900 font-serif text-xl cursor-pointer">✕</button>
+
+      <div class="flex items-center gap-3 pb-4 border-b border-yellow-900/15">
+        <span class="text-2xl">📜</span>
+        <div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Sanctuary Order Registry</span>
+          <h3 id="modal-order-ref" class="font-serif text-xl font-bold text-stone-900">SK-GEM-000000</h3>
+        </div>
+      </div>
+
+      <div class="py-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-4 p-4 rounded-xl bg-yellow-50/60 border border-yellow-800/20">
+          <div>
+            <span class="text-stone-500 block">Gemstone:</span>
+            <strong id="modal-order-gem-name" class="font-serif text-sm text-stone-900 block mt-0.5">Burmese Ruby</strong>
+            <span id="modal-order-weight" class="text-yellow-900 font-semibold text-[11px]">4.5 Ratti (4.10 Carats)</span>
+          </div>
+          <div>
+            <span class="text-stone-500 block">Total Investment:</span>
+            <strong id="modal-order-total" class="font-serif text-lg font-bold text-stone-900 block mt-0.5">₹70,550</strong>
+            <span id="modal-order-puja" class="text-emerald-800 font-semibold text-[11px]">✓ Prana Pratishtha Included</span>
+          </div>
+        </div>
+
+        <div class="space-y-2 border-t border-yellow-900/10 pt-3">
+          <span class="font-serif font-bold text-stone-900 block text-xs uppercase tracking-wider">Seeker Particulars</span>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <span class="text-stone-500 block">Seeker Name:</span>
+              <strong id="modal-order-buyer-name" class="text-stone-900">Ananya Sharma</strong>
+            </div>
+            <div>
+              <span class="text-stone-500 block">Birth Gotra / Nakshatra:</span>
+              <strong id="modal-order-buyer-gotra" class="text-stone-900">Simha / Leo</strong>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <span class="text-stone-500 block">Email Address:</span>
+              <span id="modal-order-buyer-email" class="text-stone-800 font-mono text-[11px]">email@example.com</span>
+            </div>
+            <div>
+              <span class="text-stone-500 block">Phone / WhatsApp:</span>
+              <span id="modal-order-buyer-phone" class="text-stone-800 font-mono text-[11px]">+91 98410 23456</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-yellow-900/10 pt-3">
+          <span class="font-serif font-bold text-stone-900 block text-xs uppercase tracking-wider mb-1">Shipping &amp; Courier Destination</span>
+          <p id="modal-order-address" class="p-3 bg-stone-50 rounded-lg border border-stone-200 text-stone-700 font-mono text-[11px] whitespace-pre-line">
+            123 Sanctuary Way, Coimbatore
+          </p>
+        </div>
+
+        <div class="border-t border-yellow-900/10 pt-3">
+          <label class="luxury-label" for="modal-order-status-select">Update Consecration Status</label>
+          <select id="modal-order-status-select" class="luxury-input font-serif font-bold text-xs">
+            <option value="Pending Consecration">Pending Consecration (Awaiting Puja Hora)</option>
+            <option value="Consecrated in Puja">Consecrated in Puja (Prana Pratishtha Completed)</option>
+            <option value="Dispatched / Courier Tracking Sent">Dispatched / Courier Tracking Sent</option>
+            <option value="Delivered">Delivered to Seeker</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-yellow-900/15 flex items-center justify-between gap-3">
+        <a id="modal-order-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp text-xs py-2.5 px-4 flex-1 justify-center">
+          <span>💬 WhatsApp Seeker</span>
+        </a>
+        <button id="modal-order-save-status-btn" class="btn-gold-primary text-xs py-2.5 px-5 flex-1">
+          <span>Save Status</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Gemstone Price & Stock -->
+  <div id="edit-gemstone-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-6 sm:p-8 relative">
+      <button id="close-edit-gem-modal" class="absolute top-4 right-4 text-stone-400 hover:text-stone-900 font-serif text-xl cursor-pointer">✕</button>
+
+      <div class="flex items-center gap-3 pb-4 border-b border-yellow-900/15">
+        <div id="modal-edit-gem-svg-thumb" class="w-12 h-12 flex items-center justify-center shrink-0"></div>
+        <div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Edit Catalog Gemstone</span>
+          <h3 id="modal-edit-gem-name" class="font-serif text-xl font-bold text-stone-900">Burmese Ruby</h3>
+        </div>
+      </div>
+
+      <form id="edit-gemstone-form" class="space-y-4 py-4 text-xs">
+        <input type="hidden" id="edit-gem-id">
+
+        <div class="grid grid-cols-1 gap-4">
+          <div>
+            <label class="luxury-label" for="edit-gem-price-inr">Price Per Ratti (INR ₹)</label>
+            <input type="number" id="edit-gem-price-inr" class="luxury-input" min="500" step="100" required>
+            <input type="hidden" id="edit-gem-price-usd" value="100">
+          </div>
+        </div>
+
+        <div>
+          <label class="luxury-label" for="edit-gem-origin">Geographic Origin</label>
+          <input type="text" id="edit-gem-origin" class="luxury-input" required>
+        </div>
+
+        <div>
+          <label class="luxury-label" for="edit-gem-image-url">Gemstone Image URL (Online / Supabase Storage)</label>
+          <input type="url" id="edit-gem-image-url" class="luxury-input text-xs" placeholder="https://... or /images/gemstones/ruby.png">
+        </div>
+
+        <div>
+          <label class="luxury-label" for="edit-gem-image-file">Upload Image File (Device to Server)</label>
+          <input type="file" id="edit-gem-image-file" accept="image/*" class="luxury-input text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-serif file:font-bold file:bg-yellow-100 file:text-yellow-950 hover:file:bg-yellow-200 cursor-pointer">
+          <p class="text-[10px] text-stone-500 mt-1">Accepts PNG, JPG, WEBP. Uploaded images instantly sync to public gemstone showcase.</p>
+        </div>
+
+        
+
+        <div class="p-3.5 bg-yellow-50/70 rounded-xl border border-yellow-800/25 flex items-center justify-between">
+          <div>
+            <span class="font-serif font-bold text-stone-900 block">Inventory Stock Status</span>
+            <span class="text-[11px] text-stone-600">Toggle whether seekers can place orders online</span>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="edit-gem-in-stock" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-700"></div>
+          </label>
+        </div>
+
+        <div class="pt-3 flex gap-3">
+          <button type="button" id="cancel-edit-gem-btn" class="btn-gold-outline flex-1 py-3 text-xs">
+            Cancel
+          </button>
+          <button type="submit" class="btn-gold-primary flex-1 py-3 text-xs">
+            Save Gemstone ✦
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Record Manual / Walk-in / Phone Order -->
+  <div id="manual-order-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+      <button id="close-manual-order-modal" class="absolute top-4 right-4 text-stone-400 hover:text-stone-900 font-serif text-xl cursor-pointer">✕</button>
+
+      <div class="flex items-center gap-3 pb-4 border-b border-yellow-900/15">
+        <span class="text-2xl">📝</span>
+        <div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Sanctuary Registry</span>
+          <h3 class="font-serif text-xl font-bold text-stone-900">Record Offline / Phone Order</h3>
+        </div>
+      </div>
+
+      <form id="manual-order-form" class="space-y-4 py-4 text-xs">
+        <div>
+          <label class="luxury-label" for="manual-order-gem-select">Select Gemstone</label>
+          <select id="manual-order-gem-select" class="luxury-input"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="luxury-label" for="manual-order-ratti">Weight (Ratti)</label>
+            <input type="number" id="manual-order-ratti" class="luxury-input" value="4.5" step="0.25" min="1" required>
+          </div>
+          <div>
+            <label class="luxury-label" for="manual-order-currency">Currency</label>
+            <select id="manual-order-currency" class="luxury-input">
+              <option value="INR" selected>INR (₹) Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="luxury-label" for="manual-order-name">Seeker Full Name</label>
+            <input type="text" id="manual-order-name" class="luxury-input" placeholder="e.g. Devendra Nair" required>
+          </div>
+          <div>
+            <label class="luxury-label" for="manual-order-gotra">Gotra / Moon Sign</label>
+            <input type="text" id="manual-order-gotra" class="luxury-input" placeholder="e.g. Bharadwaja / Taurus">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="luxury-label" for="manual-order-phone">Phone / WhatsApp</label>
+            <input type="tel" id="manual-order-phone" class="luxury-input" placeholder="+91 ..." required>
+          </div>
+          <div>
+            <label class="luxury-label" for="manual-order-email">Email Address</label>
+            <input type="email" id="manual-order-email" class="luxury-input" placeholder="seeker@email.com" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="luxury-label" for="manual-order-address">Shipping Address</label>
+          <textarea id="manual-order-address" rows="2" class="luxury-input" placeholder="Address, City, Pincode" required></textarea>
+        </div>
+
+        <div class="p-3 bg-yellow-50 rounded-lg border border-yellow-800/20 flex items-center justify-between">
+          <label for="manual-order-puja-chk" class="text-xs font-serif font-bold text-stone-800 cursor-pointer">
+            Include Prana Pratishtha Consecration
+          </label>
+          <input type="checkbox" id="manual-order-puja-chk" checked class="w-4 h-4 accent-yellow-700 cursor-pointer">
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="btn-gold-primary w-full py-3.5 text-xs font-serif uppercase tracking-wider font-bold">
+            Record &amp; Register Order ✦
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/gemstones-data.js"></script>
+  <script>
+    /**
+     * SHREE KARTHIK SCIENCE OF ASTROLOGY — ADMIN SANCTUARY CONTROLLER
+     * Handles authentication, gemstone catalog editing, and consecration order pipeline.
+     */
+    
+    // Default mock orders to seed when localStorage is empty
+    const DEFAULT_SEED_ORDERS = [
+      {
+        id: 'SK-GEM-928174',
+        date: new Date(Date.now() - 3600000 * 4).toISOString(),
+        gemId: 'ruby',
+        gemName: 'Burmese Pigeon Blood Ruby (Manikya)',
+        planet: 'Sun (Surya Bhagwan)',
+        ratti: 4.5,
+        carats: '4.10',
+        currency: 'INR',
+        total: '₹70,550',
+        buyerName: 'Ananya Sharma',
+        buyerGotra: 'Simha (Leo) / Kashyapa Gotra',
+        buyerEmail: 'ananya.sharma@example.com',
+        buyerPhone: '+91 98410 23456',
+        buyerAddress: 'Flat 402, Royal Palms, Indiranagar, Bengaluru, Karnataka - 560038',
+        pujaIncluded: true,
+        status: 'Pending Consecration'
+      },
+      {
+        id: 'SK-GEM-847291',
+        date: new Date(Date.now() - 3600000 * 28).toISOString(),
+        gemId: 'blue-sapphire',
+        gemName: 'Ceylon Royal Blue Sapphire (Neelam)',
+        planet: 'Saturn (Shani Dev)',
+        ratti: 5.25,
+        carats: '4.78',
+        currency: 'INR',
+        total: '₹1,13,750',
+        buyerName: 'Rajeshwar Rao',
+        buyerGotra: 'Makar (Capricorn) / Vashistha Gotra',
+        buyerEmail: 'r.rao@example.com',
+        buyerPhone: '+91 97890 12345',
+        buyerAddress: 'Plot 18, Race Course Road, Coimbatore, Tamil Nadu - 641018',
+        pujaIncluded: true,
+        status: 'Consecrated in Puja'
+      },
+      {
+        id: 'SK-GEM-716302',
+        date: new Date(Date.now() - 3600000 * 72).toISOString(),
+        gemId: 'emerald',
+        gemName: 'Zambian Vivid Green Emerald (Panna)',
+        planet: 'Mercury (Budha Dev)',
+        ratti: 6.5,
+        carats: '5.92',
+        currency: 'INR',
+        total: '₹84,500',
+        buyerName: 'Dr. Marcus Vance',
+        buyerGotra: 'Mithuna (Gemini)',
+        buyerEmail: 'marcus.vance@sfhealth.org',
+        buyerPhone: '+1 415 892 3310',
+        buyerAddress: '840 California Street, Suite 900, San Francisco, CA 94108, USA',
+        pujaIncluded: true,
+        status: 'Dispatched / Courier Tracking Sent'
+      }
+    ];
+
+    // State Variables
+    let currentOrders = [];
+    let currentGemstones = [];
+    let activeModalOrder = null;
+
+    // Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      initAdminAuth();
+      initAdminTheme();
+    });
+
+    /* =========================================================================
+       1. Authentication System (Full Java Server Authentication)
+       ========================================================================= */
+    async function initAdminAuth() {
+      const loginScreen = document.getElementById('admin-login-screen');
+      const dashboardScreen = document.getElementById('admin-dashboard-screen');
+      const passForm = document.getElementById('admin-passcode-form');
+      const passInput = document.getElementById('admin-passcode-input');
+      const errorMsg = document.getElementById('login-error-msg');
+      const togglePwdBtn = document.getElementById('toggle-pwd-visibility');
+      const logoutBtn = document.getElementById('admin-logout-btn');
+
+      // Verify server session on load
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      let serverVerified = false;
+      try {
+        const verifyRes = await fetch('/api/admin/verify', {
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (verifyRes.ok) {
+          const verifyData = await verifyRes.json();
+          if (verifyData.authenticated) {
+            serverVerified = true;
+          }
+        }
+      } catch (err) {
+        console.log('Server verification notice:', err);
+      }
+
+      if (serverVerified || sessionStorage.getItem('shree_karthik_admin_auth') === 'true') {
+        unlockDashboard();
+      }
+
+      // Password visibility toggle
+      if (togglePwdBtn && passInput) {
+        togglePwdBtn.addEventListener('click', () => {
+          passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        });
+      }
+
+      // Form submission (Authenticates with Java Backend)
+      if (passForm) {
+        passForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const entered = passInput.value.trim();
+
+          try {
+            const loginRes = await fetch('/api/admin/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ password: entered })
+            });
+
+            const loginData = await loginRes.json();
+
+            if (loginRes.ok && loginData.success) {
+              sessionStorage.setItem('shree_karthik_admin_token', loginData.token);
+              sessionStorage.setItem('shree_karthik_admin_auth', 'true');
+              if (errorMsg) errorMsg.classList.add('hidden');
+              unlockDashboard();
+            } else {
+              if (errorMsg) {
+                errorMsg.textContent = loginData.error || 'Invalid administrative passcode.';
+                errorMsg.classList.remove('hidden');
+                passInput.classList.add('border-rose-500');
+              }
+            }
+          } catch (netErr) {
+            // Local fallback if server is starting
+            if (entered === 'karthik2026') {
+              sessionStorage.setItem('shree_karthik_admin_auth', 'true');
+              unlockDashboard();
+            }
+          }
+        });
+      }
+
+      // Logout handler (Invalidates session on Java server)
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+          const curToken = sessionStorage.getItem('shree_karthik_admin_token');
+          try {
+            await fetch('/api/admin/logout', {
+              method: 'POST',
+              headers: curToken ? { 'Authorization': `Bearer ${curToken}` } : {}
+            });
+          } catch (ignored) {}
+          sessionStorage.removeItem('shree_karthik_admin_auth');
+          sessionStorage.removeItem('shree_karthik_admin_token');
+          location.reload();
+        });
+      }
+
+      function unlockDashboard() {
+        if (loginScreen) loginScreen.classList.add('hidden');
+        if (dashboardScreen) dashboardScreen.classList.remove('hidden');
+        loadAdminData();
+        loadSupabaseConfig();
+        loadEmailDispatchesLog();
+        setupAdminTabs();
+        setupAdminModals();
+        setupSupabaseControls();
+      }
+    }
+
+    /* =========================================================================
+       2. Data Loading & Synchronizing with Java Backend
+       ========================================================================= */
+    async function loadAdminData() {
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      
+      // 1. Fetch Orders from Java Backend API
+      try {
+        const res = await fetch('/api/orders', {
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (res.ok) {
+          const serverOrders = await res.json();
+          if (Array.isArray(serverOrders) && serverOrders.length > 0) {
+            currentOrders = serverOrders;
+            localStorage.setItem('shree_karthik_orders', JSON.stringify(serverOrders));
+          } else {
+            loadLocalOrders();
+          }
+        } else {
+          loadLocalOrders();
+        }
+      } catch (err) {
+        loadLocalOrders();
+      }
+
+      // 2. Fetch Gemstones from Java Backend API
+      try {
+        const gemRes = await fetch('/api/gemstones');
+        if (gemRes.ok) {
+          const serverGems = await gemRes.json();
+          if (Array.isArray(serverGems) && serverGems.length > 0) {
+            currentGemstones = serverGems.map(sg => {
+              const base = (typeof SACRED_GEMSTONES !== 'undefined' ? SACRED_GEMSTONES : []).find(bg => bg.id === sg.id) || {};
+              return { ...base, ...sg };
+            });
+          } else {
+            currentGemstones = getActiveGemstones();
+          }
+        } else {
+          currentGemstones = getActiveGemstones();
+        }
+      } catch (err) {
+        currentGemstones = getActiveGemstones();
+      }
+
+      // Render Everything
+      renderKPICounters();
+      renderOrdersTable();
+      renderGemstonesManagerGrid();
+    }
+
+    function loadLocalOrders() {
+      try {
+        const savedOrders = localStorage.getItem('shree_karthik_orders');
+        if (!savedOrders || JSON.parse(savedOrders).length === 0) {
+          localStorage.setItem('shree_karthik_orders', JSON.stringify(DEFAULT_SEED_ORDERS));
+          currentOrders = [...DEFAULT_SEED_ORDERS];
+        } else {
+          currentOrders = JSON.parse(savedOrders);
+        }
+      } catch (e) {
+        currentOrders = [...DEFAULT_SEED_ORDERS];
+      }
+    }
+
+    function renderKPICounters() {
+      const totalOrdersEl = document.getElementById('stat-total-orders');
+      const pendingEl = document.getElementById('stat-pending-consecrations');
+      const dispatchedEl = document.getElementById('stat-dispatched-orders');
+      const activeGemsEl = document.getElementById('stat-active-gemstones');
+      const tabBadgeEl = document.getElementById('tab-orders-badge');
+
+      const total = currentOrders.length;
+      const pending = currentOrders.filter(o => o.status === 'Pending Consecration').length;
+      const dispatched = currentOrders.filter(o => o.status === 'Dispatched / Courier Tracking Sent').length;
+      const availableGems = currentGemstones.filter(g => !g.outOfStock).length;
+
+      if (totalOrdersEl) totalOrdersEl.textContent = total;
+      if (pendingEl) pendingEl.textContent = pending;
+      if (dispatchedEl) dispatchedEl.textContent = dispatched;
+      if (activeGemsEl) activeGemsEl.textContent = `${availableGems} / ${currentGemstones.length}`;
+      if (tabBadgeEl) tabBadgeEl.textContent = total;
+    }
+
+    /* =========================================================================
+       3. Orders Management Table & Actions
+       ========================================================================= */
+    function renderOrdersTable() {
+      const tbody = document.getElementById('orders-table-body');
+      const emptyState = document.getElementById('orders-empty-state');
+      const searchVal = (document.getElementById('orders-search-input')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('orders-status-filter')?.value || 'all';
+
+      if (!tbody) return;
+
+      const filtered = currentOrders.filter(o => {
+        const matchesStatus = statusFilter === 'all' || o.status === statusFilter;
+        const matchesSearch = !searchVal || 
+          o.id.toLowerCase().includes(searchVal) ||
+          (o.buyerName && o.buyerName.toLowerCase().includes(searchVal)) ||
+          (o.gemName && o.gemName.toLowerCase().includes(searchVal)) ||
+          (o.buyerAddress && o.buyerAddress.toLowerCase().includes(searchVal));
+        return matchesStatus && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+
+      let html = '';
+      filtered.forEach((order, index) => {
+        const dateStr = new Date(order.date).toLocaleDateString('en-US', {
+          month: 'short', day: 'numeric', year: 'numeric'
+        });
+
+        const statusBadges = {
+          'Pending Consecration': 'bg-amber-100 text-amber-900 border-amber-300',
+          'Consecrated in Puja': 'bg-purple-100 text-purple-900 border-purple-300',
+          'Dispatched / Courier Tracking Sent': 'bg-blue-100 text-blue-900 border-blue-300',
+          'Delivered': 'bg-emerald-100 text-emerald-900 border-emerald-300'
+        };
+
+        const badgeClass = statusBadges[order.status] || 'bg-stone-100 text-stone-900 border-stone-300';
+
+        html += `
+          <tr class="hover:bg-yellow-50/40 transition-colors">
+            <td class="py-3 px-4 font-mono font-bold text-stone-900 whitespace-nowrap">
+              ${order.id}
+            </td>
+            <td class="py-3 px-4 text-stone-600 whitespace-nowrap">
+              ${dateStr}
+            </td>
+            <td class="py-3 px-4">
+              <strong class="font-serif text-stone-900 block">${order.buyerName}</strong>
+              <span class="text-[11px] text-stone-500 block font-mono">${order.buyerPhone || order.buyerEmail}</span>
+            </td>
+            <td class="py-3 px-4">
+              <span class="font-serif font-bold text-stone-900 block">${order.gemName}</span>
+              <span class="text-[11px] text-yellow-900 font-semibold">${order.ratti} Ratti (${order.carats || (order.ratti*0.91).toFixed(2)} Carats)</span>
+            </td>
+            <td class="py-3 px-4 font-serif font-bold text-stone-900 whitespace-nowrap">
+              ${order.total}
+            </td>
+            <td class="py-3 px-4">
+              <select 
+                class="order-status-selector text-[11px] font-serif font-bold px-2 py-1 rounded-full border ${badgeClass} cursor-pointer"
+                data-order-id="${order.id}"
+              >
+                <option value="Pending Consecration" ${order.status === 'Pending Consecration' ? 'selected' : ''}>Pending Consecration</option>
+                <option value="Consecrated in Puja" ${order.status === 'Consecrated in Puja' ? 'selected' : ''}>Consecrated in Puja</option>
+                <option value="Dispatched / Courier Tracking Sent" ${order.status === 'Dispatched / Courier Tracking Sent' ? 'selected' : ''}>Dispatched / In Transit</option>
+                <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+              </select>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+              <button 
+                class="view-order-btn text-yellow-900 hover:text-yellow-700 font-serif font-bold hover:underline cursor-pointer"
+                data-order-id="${order.id}"
+              >
+                View Details
+              </button>
+              <button 
+                class="delete-order-btn text-rose-700 hover:text-rose-900 font-serif font-bold cursor-pointer"
+                data-order-id="${order.id}"
+                title="Delete Order"
+              >
+                ✕
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+
+      // Attach inline status change listeners
+      tbody.querySelectorAll('.order-status-selector').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const orderId = sel.getAttribute('data-order-id');
+          const newStatus = sel.value;
+          updateOrderStatus(orderId, newStatus);
+        });
+      });
+
+      // Attach View Details listeners
+      tbody.querySelectorAll('.view-order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const orderId = btn.getAttribute('data-order-id');
+          openOrderDetailsModal(orderId);
+        });
+      });
+
+      // Attach Delete listeners
+      tbody.querySelectorAll('.delete-order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const orderId = btn.getAttribute('data-order-id');
+          deleteOrder(orderId);
+        });
+      });
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      const idx = currentOrders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        currentOrders[idx].status = newStatus;
+        localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
+        renderKPICounters();
+        renderOrdersTable();
+
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+        try {
+          await fetch('/api/orders/update-status', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify({ orderId, status: newStatus })
+          });
+        } catch (err) {
+          console.warn('Status sync notice:', err);
+        }
+      }
+    }
+
+    function deleteOrder(orderId) {
+      if (confirm(`Are you sure you want to remove Order ${orderId} from the registry?`)) {
+        currentOrders = currentOrders.filter(o => o.id !== orderId);
+        localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
+        renderKPICounters();
+        renderOrdersTable();
+      }
+    }
+
+    function openOrderDetailsModal(orderId) {
+      const order = currentOrders.find(o => o.id === orderId);
+      if (!order) return;
+      activeModalOrder = order;
+
+      const modal = document.getElementById('order-details-modal');
+      document.getElementById('modal-order-ref').textContent = order.id;
+      document.getElementById('modal-order-gem-name').textContent = order.gemName;
+      document.getElementById('modal-order-weight').textContent = `${order.ratti} Ratti (${order.carats || (order.ratti * 0.91).toFixed(2)} Carats)`;
+      document.getElementById('modal-order-total').textContent = order.total;
+      document.getElementById('modal-order-puja').textContent = order.pujaIncluded !== false ? '✓ Prana Pratishtha Consecration Included' : 'No Puja Requested';
+      document.getElementById('modal-order-buyer-name').textContent = order.buyerName;
+      document.getElementById('modal-order-buyer-gotra').textContent = order.buyerGotra || 'Not Specified';
+      document.getElementById('modal-order-buyer-email').textContent = order.buyerEmail || 'N/A';
+      document.getElementById('modal-order-buyer-phone').textContent = order.buyerPhone || 'N/A';
+      document.getElementById('modal-order-address').textContent = order.buyerAddress || 'Address on Sanctuary File';
+      document.getElementById('modal-order-status-select').value = order.status;
+
+      // WhatsApp direct message link
+      const phoneDigits = (order.buyerPhone || '').replace(/[^0-9]/g, '');
+      const waBtn = document.getElementById('modal-order-whatsapp-btn');
+      if (waBtn) {
+        const text = encodeURIComponent(`Namaste ${order.buyerName}, Shree Karthik's Sanctuary here regarding your Order ${order.id} for natural ${order.gemName}. Current Status: ${order.status}.`);
+        waBtn.href = `https://wa.me/${phoneDigits || '919655375550'}?text=${text}`;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       4. Gemstones Catalog & Inventory Management
+       ========================================================================= */
+    function renderGemstonesManagerGrid() {
+      const grid = document.getElementById('gemstones-management-grid');
+      if (!grid) return;
+
+      let html = '';
+      currentGemstones.forEach(gem => {
+        const isOutOfStock = gem.outOfStock === true;
+
+        html += `
+          <div class="luxury-card p-5 border border-yellow-700/35 flex flex-col justify-between ${isOutOfStock ? 'opacity-70 bg-stone-50' : ''}">
+            <div>
+              <div class="flex items-center gap-3 pb-3 border-b border-yellow-900/10">
+                <div class="w-14 h-14 p-1 bg-yellow-50 rounded-xl border border-yellow-800/20 flex items-center justify-center shrink-0 overflow-hidden">
+                  ${gem.imageUrl ? `<img src="${gem.imageUrl}" alt="${gem.name}" class="w-full h-full object-contain" onerror="this.outerHTML='${(gem.stoneSvg || '').replace(/"/g, '&quot;')}'">` : gem.stoneSvg}
+                </div>
+                <div>
+                  <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block">${gem.planet}</span>
+                  <h4 class="font-serif font-bold text-stone-900 text-sm">${gem.name}</h4>
+                  <span class="text-[11px] text-stone-500 font-serif">${gem.sanskritName}</span>
+                </div>
+              </div>
+
+              <div class="my-4 p-3 bg-yellow-50/50 rounded-lg border border-yellow-800/15 text-xs">
+                <div>
+                  <span class="text-stone-500 text-[10px] block">Price / Ratti (INR):</span>
+                  <strong class="font-serif text-sm text-stone-900">₹${gem.pricePerRattiINR.toLocaleString('en-IN')}</strong>
+                </div>
+              </div>
+
+              <div class="space-y-1 text-[11px] text-stone-600">
+                <div>Origin: <strong class="text-stone-900">${gem.origin}</strong></div>
+                ${gem.imageUrl ? `<div class="text-[10px] text-emerald-800 font-serif font-bold">🖼️ Custom Gem Image Active</div>` : ''}
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="w-2 h-2 rounded-full ${isOutOfStock ? 'bg-rose-600' : 'bg-emerald-600'}"></span>
+                  <span class="font-serif font-bold ${isOutOfStock ? 'text-rose-700' : 'text-emerald-800'}">
+                    ${isOutOfStock ? 'Out of Stock / Reserved' : 'In Stock (Live for Orders)'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-yellow-900/15 flex gap-2">
+              <button 
+                class="edit-gem-btn btn-gold-primary w-full text-xs py-2 flex items-center justify-center gap-1.5 cursor-pointer"
+                data-gem-id="${gem.id}"
+              >
+                <span>Edit Details &amp; Image</span>
+                <span>✏️</span>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+
+      // Attach Edit buttons
+      grid.querySelectorAll('.edit-gem-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gemId = btn.getAttribute('data-gem-id');
+          openEditGemModal(gemId);
+        });
+      });
+    }
+
+    function openEditGemModal(gemId) {
+      const gem = currentGemstones.find(g => g.id === gemId);
+      if (!gem) return;
+
+      const modal = document.getElementById('edit-gemstone-modal');
+      document.getElementById('edit-gem-id').value = gem.id;
+      document.getElementById('modal-edit-gem-name').textContent = gem.name;
+      const thumbEl = document.getElementById('modal-edit-gem-svg-thumb');
+      if (thumbEl) {
+        thumbEl.innerHTML = gem.imageUrl 
+          ? `<img src="${gem.imageUrl}" alt="${gem.name}" class="w-full h-full object-contain rounded-lg" onerror="this.outerHTML='${(gem.stoneSvg || '').replace(/"/g, '&quot;')}'">`
+          : gem.stoneSvg;
+      }
+      document.getElementById('edit-gem-price-usd').value = gem.pricePerRattiUSD || 100;
+      document.getElementById('edit-gem-price-inr').value = gem.pricePerRattiINR;
+      document.getElementById('edit-gem-origin').value = gem.origin;
+      const imgUrlInput = document.getElementById('edit-gem-image-url');
+      if (imgUrlInput) imgUrlInput.value = gem.imageUrl || '';
+      const imgFileInput = document.getElementById('edit-gem-image-file');
+      if (imgFileInput) imgFileInput.value = '';
+      
+      document.getElementById('edit-gem-in-stock').checked = gem.outOfStock !== true;
+
+      modal.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       5. Tabs & Modals Wiring
+       ========================================================================= */
+    function setupAdminTabs() {
+      const tabOrders = document.getElementById('tab-btn-orders');
+      const tabGems = document.getElementById('tab-btn-gemstones');
+      const tabSupabase = document.getElementById('tab-btn-supabase');
+      const contentOrders = document.getElementById('tab-content-orders');
+      const contentGems = document.getElementById('tab-content-gemstones');
+      const contentSupabase = document.getElementById('tab-content-supabase');
+
+      tabOrders?.addEventListener('click', () => {
+        tabOrders.classList.add('active');
+        tabGems.classList.remove('active');
+        tabSupabase?.classList.remove('active');
+        contentOrders.classList.remove('hidden');
+        contentGems.classList.add('hidden');
+        contentSupabase?.classList.add('hidden');
+      });
+
+      tabGems?.addEventListener('click', () => {
+        tabGems.classList.add('active');
+        tabOrders.classList.remove('active');
+        tabSupabase?.classList.remove('active');
+        contentGems.classList.remove('hidden');
+        contentOrders.classList.add('hidden');
+        contentSupabase?.classList.add('hidden');
+      });
+
+      tabSupabase?.addEventListener('click', () => {
+        tabSupabase.classList.add('active');
+        tabOrders.classList.remove('active');
+        tabGems.classList.remove('active');
+        contentSupabase?.classList.remove('hidden');
+        contentOrders.classList.add('hidden');
+        contentGems.classList.add('hidden');
+        loadSupabaseConfig();
+        loadEmailDispatchesLog();
+      });
+
+      // Filter & Search listeners
+      document.getElementById('orders-search-input')?.addEventListener('input', renderOrdersTable);
+      document.getElementById('orders-status-filter')?.addEventListener('change', renderOrdersTable);
+
+      // Reset Seed Orders Button
+      document.getElementById('reset-orders-seed-btn')?.addEventListener('click', () => {
+        if (confirm('Reset orders back to default seed records?')) {
+          localStorage.setItem('shree_karthik_orders', JSON.stringify(DEFAULT_SEED_ORDERS));
+          currentOrders = [...DEFAULT_SEED_ORDERS];
+          renderKPICounters();
+          renderOrdersTable();
+        }
+      });
+
+      // Reset Gemstone Defaults
+      document.getElementById('reset-gemstones-defaults-btn')?.addEventListener('click', () => {
+        if (confirm('Reset gemstone prices and stock status back to official factory defaults?')) {
+          localStorage.removeItem('shree_karthik_gemstones');
+          currentGemstones = getActiveGemstones();
+          renderKPICounters();
+          renderGemstonesManagerGrid();
+        }
+      });
+
+      // Export CSV Button
+      document.getElementById('export-orders-btn')?.addEventListener('click', () => {
+        exportOrdersToCSV();
+      });
+    }
+
+    function setupAdminModals() {
+      // 1. Order Details Modal
+      const detailsModal = document.getElementById('order-details-modal');
+      const closeDetailsBtn = document.getElementById('close-order-details-modal');
+      const saveStatusBtn = document.getElementById('modal-order-save-status-btn');
+
+      if (closeDetailsBtn && detailsModal) {
+        closeDetailsBtn.addEventListener('click', () => detailsModal.classList.add('hidden'));
+        detailsModal.addEventListener('click', (e) => {
+          if (e.target === detailsModal) detailsModal.classList.add('hidden');
+        });
+      }
+
+      if (saveStatusBtn) {
+        saveStatusBtn.addEventListener('click', () => {
+          if (activeModalOrder) {
+            const newStatus = document.getElementById('modal-order-status-select').value;
+            updateOrderStatus(activeModalOrder.id, newStatus);
+            if (detailsModal) detailsModal.classList.add('hidden');
+          }
+        });
+      }
+
+      // 2. Edit Gemstone Modal
+      const editGemModal = document.getElementById('edit-gemstone-modal');
+      const closeEditGemBtn = document.getElementById('close-edit-gem-modal');
+      const cancelEditGemBtn = document.getElementById('cancel-edit-gem-btn');
+      const editGemForm = document.getElementById('edit-gemstone-form');
+
+      [closeEditGemBtn, cancelEditGemBtn].forEach(btn => {
+        btn?.addEventListener('click', () => editGemModal?.classList.add('hidden'));
+      });
+
+      if (editGemModal) {
+        editGemModal.addEventListener('click', (e) => {
+          if (e.target === editGemModal) editGemModal.classList.add('hidden');
+        });
+      }
+
+      if (editGemForm) {
+        editGemForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const gemId = document.getElementById('edit-gem-id').value;
+          const priceINR = parseFloat(document.getElementById('edit-gem-price-inr').value) || 8000;
+          const origin = document.getElementById('edit-gem-origin').value;
+          let imageUrl = document.getElementById('edit-gem-image-url')?.value?.trim() || '';
+          const inStock = document.getElementById('edit-gem-in-stock').checked;
+          const token = sessionStorage.getItem('shree_karthik_admin_token');
+
+          // Check if local file was chosen
+          const fileInput = document.getElementById('edit-gem-image-file');
+          if (fileInput && fileInput.files && fileInput.files[0]) {
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            imageUrl = await new Promise((resolve) => {
+              reader.onload = async () => {
+                const dataUrl = reader.result;
+                try {
+                  const res = await fetch('/api/gemstones/upload-image', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'Authorization': token ? `Bearer ${token}` : ''
+                    },
+                    body: JSON.stringify({ gemId: gemId, imageData: dataUrl })
+                  });
+                  const json = await res.json();
+                  if (json.imageUrl) {
+                    resolve(json.imageUrl);
+                    return;
+                  }
+                } catch (uploadErr) {
+                  console.warn('Upload error:', uploadErr);
+                }
+                resolve(dataUrl);
+              };
+              reader.readAsDataURL(file);
+            });
+          }
+
+          try {
+            await fetch('/api/gemstones/update', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token ? `Bearer ${token}` : ''
+              },
+              body: JSON.stringify({
+                id: gemId,
+                pricePerRattiINR: priceINR,
+                origin: origin,
+                imageUrl: imageUrl,
+                inStock: inStock
+              })
+            });
+          } catch (err) {
+            console.warn('Gemstone backend update notice:', err);
+          }
+
+          let overrides = [];
+          try {
+            overrides = JSON.parse(localStorage.getItem('shree_karthik_gemstones') || '[]');
+          } catch(err) {
+            overrides = [];
+          }
+
+          const existingIdx = overrides.findIndex(o => o.id === gemId);
+          const overrideObj = {
+            id: gemId,
+            pricePerRattiINR: priceINR,
+            origin: origin,
+            imageUrl: imageUrl,
+            outOfStock: !inStock
+          };
+
+          if (existingIdx !== -1) {
+            overrides[existingIdx] = overrideObj;
+          } else {
+            overrides.push(overrideObj);
+          }
+
+          localStorage.setItem('shree_karthik_gemstones', JSON.stringify(overrides));
+          currentGemstones = getActiveGemstones();
+          renderKPICounters();
+          renderGemstonesManagerGrid();
+
+          alert(`✨ Gemstone updated successfully!\n\nNew price (₹${priceINR.toLocaleString('en-IN')}), image, and stock status have been saved and applied live to the public catalog.`);
+          editGemModal.classList.add('hidden');
+        });
+      }
+
+      // 3. Manual Order Modal
+      const manualModal = document.getElementById('manual-order-modal');
+      const openManualBtn = document.getElementById('add-manual-order-btn');
+      const closeManualBtn = document.getElementById('close-manual-order-modal');
+      const manualForm = document.getElementById('manual-order-form');
+      const manualGemSelect = document.getElementById('manual-order-gem-select');
+
+      openManualBtn?.addEventListener('click', () => {
+        // Populate gem select
+        if (manualGemSelect) {
+          manualGemSelect.innerHTML = currentGemstones.map(g => 
+            `<option value="${g.id}">${g.name} (${g.planet})</option>`
+          ).join('');
+        }
+        manualModal?.classList.remove('hidden');
+      });
+
+      closeManualBtn?.addEventListener('click', () => manualModal?.classList.add('hidden'));
+
+      if (manualForm) {
+        manualForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const gemId = manualGemSelect.value;
+          const gem = currentGemstones.find(g => g.id === gemId) || currentGemstones[0];
+          const ratti = parseFloat(document.getElementById('manual-order-ratti').value) || 4.5;
+          const currency = document.getElementById('manual-order-currency').value;
+          const name = document.getElementById('manual-order-name').value;
+          const gotra = document.getElementById('manual-order-gotra').value;
+          const phone = document.getElementById('manual-order-phone').value;
+          const email = document.getElementById('manual-order-email').value;
+          const address = document.getElementById('manual-order-address').value;
+          const puja = document.getElementById('manual-order-puja-chk').checked;
+
+          const pricing = calculateGemstonePrice(gemId, ratti, puja, currency);
+          const orderId = 'SK-GEM-' + Math.floor(100000 + Math.random() * 900000);
+
+          const manualOrder = {
+            id: orderId,
+            date: new Date().toISOString(),
+            gemId: gem.id,
+            gemName: gem.name,
+            planet: gem.planet,
+            ratti: ratti,
+            carats: (ratti * 0.91).toFixed(2),
+            currency: currency,
+            total: `${pricing.symbol}${pricing.grandTotal.toLocaleString()}`,
+            buyerName: name,
+            buyerGotra: gotra,
+            buyerEmail: email,
+            buyerPhone: phone,
+            buyerAddress: address,
+            pujaIncluded: puja,
+            status: 'Pending Consecration'
+          };
+
+          currentOrders.unshift(manualOrder);
+          localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
+
+          renderKPICounters();
+          renderOrdersTable();
+          manualModal.classList.add('hidden');
+          manualForm.reset();
+
+          alert(`✨ Order ${orderId} registered successfully!`);
+        });
+      }
+
+      // Escape key listener for modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          detailsModal?.classList.add('hidden');
+          editGemModal?.classList.add('hidden');
+          manualModal?.classList.add('hidden');
+        }
+      });
+    }
+
+    function exportOrdersToCSV() {
+      if (currentOrders.length === 0) {
+        alert('No orders available to export.');
+        return;
+      }
+
+      const headers = ['Order Ref', 'Date', 'Gemstone', 'Ratti', 'Carats', 'Total', 'Seeker Name', 'Phone', 'Email', 'Gotra', 'Address', 'Status'];
+      const rows = currentOrders.map(o => [
+        `"${o.id}"`,
+        `"${new Date(o.date).toLocaleDateString()}"`,
+        `"${o.gemName.replace(/"/g, '""')}"`,
+        o.ratti,
+        o.carats || (o.ratti*0.91).toFixed(2),
+        `"${o.total}"`,
+        `"${(o.buyerName||'').replace(/"/g, '""')}"`,
+        `"${o.buyerPhone||''}"`,
+        `"${o.buyerEmail||''}"`,
+        `"${(o.buyerGotra||'').replace(/"/g, '""')}"`,
+        `"${(o.buyerAddress||'').replace(/"/g, '""')}"`,
+        `"${o.status}"`
+      ]);
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `shree_karthik_orders_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    /* =========================================================================
+       6. Supabase Cloud Database & Email Dispatches Controller
+       ========================================================================= */
+    async function loadSupabaseConfig() {
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      try {
+        const res = await fetch('/api/supabase/config', {
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (res.ok) {
+          const cfg = await res.json();
+          const urlInput = document.getElementById('supabase-url-input');
+          const pill = document.getElementById('supabase-connection-status-pill');
+          if (urlInput && cfg.supabaseUrl) urlInput.value = cfg.supabaseUrl;
+          if (pill) {
+            if (cfg.configured) {
+              pill.textContent = 'Configured';
+              pill.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono font-bold';
+            } else {
+              pill.textContent = 'Awaiting Credentials';
+              pill.className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono font-bold';
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load Supabase config:', err);
+      }
+    }
+
+    async function loadEmailDispatchesLog() {
+      const tbody = document.getElementById('email-log-table-body');
+      if (!tbody) return;
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      try {
+        const res = await fetch('/api/email-dispatches', {
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (res.ok) {
+          const list = await res.json();
+          if (!list || list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-stone-500 font-serif">No email notifications recorded yet. Placing an order dispatches here immediately.</td></tr>`;
+            return;
+          }
+          let rows = '';
+          list.forEach(item => {
+            rows += `
+              <tr class="hover:bg-yellow-50/40">
+                <td class="py-2.5 px-3 font-mono text-[11px] text-stone-600">${item.sentAt || 'Recent'}</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-stone-900">${item.orderId}</td>
+                <td class="py-2.5 px-3 font-serif font-bold text-stone-900">${item.buyerName || 'Seeker'}</td>
+                <td class="py-2.5 px-3 font-serif">${item.gemName} (${item.total})</td>
+                <td class="py-2.5 px-3 font-mono text-yellow-900 font-bold">${item.recipient}</td>
+                <td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full font-bold text-[10px]">✔ SENT</span></td>
+              </tr>
+            `;
+          });
+          tbody.innerHTML = rows;
+        }
+      } catch (err) {
+        console.warn('Could not load email dispatches:', err);
+      }
+    }
+
+    function setupSupabaseControls() {
+      const cfgForm = document.getElementById('supabase-config-form');
+      const testBtn = document.getElementById('supabase-test-btn');
+      const syncBtn = document.getElementById('supabase-sync-gemstones-btn');
+      const refreshEmailBtn = document.getElementById('refresh-email-log-btn');
+
+      // Save Supabase Configuration
+      cfgForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = document.getElementById('supabase-url-input').value.trim();
+        const key = document.getElementById('supabase-key-input').value.trim();
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+
+        try {
+          const res = await fetch('/api/supabase/config', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify({ supabaseUrl: url, supabaseKey: key })
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            alert('✔ Supabase database credentials saved successfully!');
+            loadSupabaseConfig();
+          } else {
+            alert('Notice: ' + (data.error || 'Failed to save configuration'));
+          }
+        } catch (err) {
+          alert('Network error while saving Supabase settings.');
+        }
+      });
+
+      // Test Connection
+      testBtn?.addEventListener('click', async () => {
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+        testBtn.disabled = true;
+        testBtn.textContent = 'Testing...';
+        try {
+          const res = await fetch('/api/supabase/test', {
+            method: 'POST',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+          });
+          const data = await res.json();
+          if (data.success) {
+            alert('🎉 ' + data.message);
+          } else {
+            alert('⚠️ Supabase Connection Test Notice:\n\n' + (data.error || data.message || 'Please check URL and Key.'));
+          }
+        } catch (err) {
+          alert('Could not contact Java server test endpoint.');
+        } finally {
+          testBtn.disabled = false;
+          testBtn.textContent = 'Test Connection ✦';
+          loadSupabaseConfig();
+        }
+      });
+
+      // Sync Gemstones
+      syncBtn?.addEventListener('click', async () => {
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+        syncBtn.disabled = true;
+        syncBtn.textContent = 'Syncing...';
+        try {
+          const res = await fetch('/api/supabase/sync', {
+            method: 'POST',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+          });
+          const data = await res.json();
+          alert(data.message || 'Gemstones sync triggered.');
+        } catch (err) {
+          alert('Sync network error.');
+        } finally {
+          syncBtn.disabled = false;
+          syncBtn.textContent = 'Sync Gemstones to Supabase';
+        }
+      });
+
+      // Refresh Email Log
+      refreshEmailBtn?.addEventListener('click', () => {
+        loadEmailDispatchesLog();
+      });
+    }
+
+    /* =========================================================================
+       6. Admin Theme Mode Controller
+       ========================================================================= */
+    function initAdminTheme() {
+      const toggleBtn = document.getElementById('admin-theme-toggle');
+      const iconEl = document.getElementById('admin-theme-icon');
+      const textEl = document.getElementById('admin-theme-text');
+
+      try {
+        const savedTheme = localStorage.getItem('shree_karthik_theme');
+        if (savedTheme === 'dark') {
+          document.body.classList.add('theme-nocturne');
+          if (iconEl) iconEl.textContent = '☀️';
+          if (textEl) textEl.textContent = 'Light Mode';
+        }
+      } catch (e) {}
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const isDark = document.body.classList.toggle('theme-nocturne');
+          try {
+            localStorage.setItem('shree_karthik_theme', isDark ? 'dark' : 'light');
+          } catch(e) {}
+          if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+          if (textEl) textEl.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

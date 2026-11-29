@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | Shree Karthik Science of Astrology — Vedic Jyotish &amp; Energy Science</title>
+  <meta name="description" content="Discover the sacred lineage and vision of Shree Karthik Science of Astrology. Over 5+ years of dedicated practice, 200+ seekers guided, based in Coimbatore, Tamil Nadu.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="images/logo.png">
+
+  <!-- Suppress Tailwind Play CDN development warning in browser console -->
+  <script>
+    (function(){
+      const origWarn = console.warn;
+      console.warn = function(...args) {
+        if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+        origWarn.apply(console, args);
+      };
+    })();
+  </script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#FAF6EA',
+              100: '#F3E6C2',
+              200: '#E6CB85',
+              300: '#D1A848',
+              400: '#B8861B',
+              500: '#9B6E13',
+              600: '#825A0B',
+              700: '#6A4706',
+              800: '#523503',
+              900: '#382301',
+            }
+          },
+          fontFamily: {
+            serif: ['Arial', 'Helvetica', 'sans-serif'],
+            decorative: ['Arial', 'Helvetica', 'sans-serif'],
+            script: ['Arial', 'Helvetica', 'sans-serif'],
+            sans: ['Arial', 'Helvetica', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Luxury White & Dark Gold Stylesheet -->
+  <link rel="stylesheet" href="css/luxury-gold.css">
+</head>
+<body class="relative selection:bg-yellow-200 selection:text-yellow-900">
+
+  <!-- Interactive Canvas for Celestial Constellations -->
+  <canvas id="celestial-canvas"></canvas>
+
+  <!-- Ambient Gold Light Glow Orbs -->
+  <div class="gold-ambient-glow" style="top: -100px; left: 10%;"></div>
+  <div class="gold-ambient-glow" style="top: 800px; right: 5%;"></div>
+
+  <!-- MAIN NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-yellow-700/35 shadow-sm transition-all">
+    <div class="luxury-container py-3 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-full border-2 border-yellow-700 bg-gradient-to-br from-yellow-100 via-amber-200 to-yellow-600 flex items-center justify-center shadow-md shadow-yellow-800/30 group-hover:scale-105 transition-transform overflow-hidden p-0.5">
+          <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-stone-950 font-serif font-black text-xl\'>ॐ</span>'">
+        </div>
+        <div>
+          <span class="font-serif font-black tracking-[0.16em] text-base sm:text-lg gold-gradient-text block leading-tight">
+            SHREE KARTHIK
+          </span>
+          <span class="text-[10px] uppercase font-serif tracking-[0.24em] text-yellow-900 block font-bold">
+            Science of Astrology
+          </span>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden xl:flex items-center gap-5 text-[11px] font-serif uppercase tracking-wider font-bold text-stone-700 whitespace-nowrap">
+        <a href="/" class="nav-link hover:text-yellow-900 transition-colors">Home</a>
+        <a href="/about" class="nav-link active text-yellow-900 font-extrabold transition-colors">About</a>
+        <a href="/#services-showcase" class="nav-link hover:text-yellow-900 transition-colors">Our Services</a>
+        <a href="/#gemstones-section" class="nav-link hover:text-yellow-900 transition-colors flex items-center gap-1.5">
+          <span>Gemstones</span>
+          <span class="text-[9px] bg-yellow-100 text-yellow-950 px-2 py-0.5 rounded-full border border-yellow-600/40 font-bold uppercase tracking-wider">Order Gems</span>
+        </a>
+        <a href="/contact" class="nav-link hover:text-yellow-900 transition-colors">Contact</a>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Dark Mode / Light Mode Toggle Button -->
+        <button id="toggle-theme-btn" class="py-1.5 px-3 rounded-full border border-yellow-700/40 bg-yellow-50/70 hover:bg-yellow-100/80 transition-colors flex items-center gap-1.5 text-[11px] text-yellow-950 cursor-pointer shadow-sm font-serif font-bold whitespace-nowrap" title="Toggle Dark / Light Mode">
+          <span id="theme-btn-icon" class="text-sm">🌙</span>
+          <span id="theme-btn-text" class="tracking-wide uppercase">Dark Mode</span>
+        </button>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button id="mobile-menu-btn" class="xl:hidden p-2 rounded-lg border border-yellow-700/40 text-stone-800 hover:text-yellow-900 hover:bg-yellow-50/60" aria-label="Toggle Navigation Menu">
+          <span class="text-xl">☰</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="hidden xl:hidden border-t border-yellow-700/30 bg-white/98 backdrop-blur-lg px-6 py-5 space-y-4 shadow-xl">
+      <div class="flex flex-col space-y-3 font-serif text-sm font-bold uppercase tracking-wider text-stone-800">
+        <a href="/" class="hover:text-yellow-900 py-1">Home</a>
+        <a href="/about" class="text-yellow-900 py-1 font-black">About Us</a>
+        <a href="/#services-showcase" class="hover:text-yellow-900 py-1">Our 6 Services</a>
+        <a href="/#gemstones-section" class="hover:text-yellow-900 py-1 flex items-center justify-between">
+          <span>Precious Gemstones</span>
+          <span class="text-[9px] bg-yellow-200 text-yellow-950 px-2 py-0.5 rounded-full">Order Gems</span>
+        </a>
+        <a href="/contact" class="hover:text-yellow-900 py-1">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ABOUT HERO BANNER -->
+  <section class="py-20 sacred-grid-bg border-b border-yellow-800/25 relative overflow-hidden">
+    <div class="luxury-container text-center max-w-4xl mx-auto space-y-5">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-yellow-700/40 text-[11px] font-serif font-bold text-yellow-950 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-yellow-700"></span>
+        Authentic Vedic Wisdom • Modern Scientific Understanding
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-black text-stone-900 leading-tight">
+        About <span class="gold-gradient-text gold-shimmer-text">Shree Karthik</span> Science of Astrology
+      </h1>
+
+      <p class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-serif">
+        "Aligning your life with celestial wisdom. We believe that astrology is not merely about predicting the future—it is about empowering individuals to make informed decisions and live harmoniously with cosmic rhythms."
+      </p>
+
+      <!-- Stats Grid from Existing Site -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 max-w-3xl mx-auto">
+        <div class="luxury-card p-5 text-center">
+          <div class="font-serif text-3xl sm:text-4xl font-black gold-gradient-text">5+</div>
+          <div class="text-[11px] font-serif uppercase tracking-wider text-stone-600 mt-1 font-bold">Years of Dedicated Practice</div>
+        </div>
+        <div class="luxury-card p-5 text-center">
+          <div class="font-serif text-3xl sm:text-4xl font-black gold-gradient-text">200+</div>
+          <div class="text-[11px] font-serif uppercase tracking-wider text-stone-600 mt-1 font-bold">Seekers Guided Harmoniously</div>
+        </div>
+        <div class="luxury-card p-5 text-center">
+          <div class="font-serif text-3xl sm:text-4xl font-black gold-gradient-text">100%</div>
+          <div class="text-[11px] font-serif uppercase tracking-wider text-stone-600 mt-1 font-bold">Lab Certified Gemstones</div>
+        </div>
+        <div class="luxury-card p-5 text-center">
+          <div class="font-serif text-3xl sm:text-4xl font-black gold-gradient-text">16</div>
+          <div class="text-[11px] font-serif uppercase tracking-wider text-stone-600 mt-1 font-bold">Zone Non-Demolition Vastu</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUR STORY & SACRED MISSION -->
+  <section class="py-20 bg-white border-b border-yellow-800/25">
+    <div class="luxury-container">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6">
+          <span class="text-xs font-serif uppercase tracking-[0.25em] text-yellow-900 font-bold block">Our Sacred Heritage</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">
+            A Perfect Blend of <span class="gold-gradient-text">Ancient Vedic Wisdom</span> &amp; Modern Astrometry
+          </h2>
+
+          <p class="text-stone-700 text-sm leading-relaxed">
+            With over <strong>5+ years of dedicated practice and rigorous study</strong>, Shree Karthik Science of Astrology represents a seamless fusion of ancient Vedic wisdom and contemporary astrological knowledge. Founded by Shree Karthik and headquartered in the cultural sanctuary of <strong>Coimbatore, Tamil Nadu</strong>, our mission is to eliminate fear, fatalism, and superstition from astrology.
+          </p>
+
+          <p class="text-stone-700 text-sm leading-relaxed">
+            We have had the privilege of guiding over <strong>200+ clients</strong> across India, Singapore, the United Arab Emirates, Europe, and North America. Whether resolving intricate career deadlocks, calculating the auspicious muhurta for marriage, harmonizing conflicting name vibrations, or prescribing certified natural gemstones, our consultations provide pragmatic, actionable, and spiritually uplifting clarity.
+          </p>
+
+          <div class="p-5 rounded-2xl bg-[#F8F4EA]/70 border border-yellow-800/25 space-y-2">
+            <h4 class="font-serif font-bold text-stone-900 text-sm text-yellow-900">Why Seekers Trust Shree Karthik Science of Astrology</h4>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              We never perform fear-based predictions. Every astrological reading is approached with deep mathematical reverence, high-precision sidereal calculations, and ethical responsibility, accompanied by time-tested, practical non-demolition remedies.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="luxury-card p-8 sm:p-10 border-2 border-yellow-700 shadow-2xl relative gold-corners">
+            <h3 class="font-serif text-2xl font-bold text-stone-900 mb-6 text-center">
+              The 4 Sacred Pillars of Our Sanctuary
+            </h3>
+
+            <div class="space-y-4">
+              <div class="flex items-start gap-4 p-4 rounded-xl bg-white border border-yellow-800/20">
+                <div class="w-10 h-10 rounded-full bg-yellow-100 border border-yellow-700 flex items-center justify-center text-yellow-900 font-bold shrink-0">✓</div>
+                <div>
+                  <h4 class="font-serif font-bold text-stone-900 text-sm">Certified Vedic Astrology Practitioners</h4>
+                  <p class="text-xs text-stone-600 mt-1">Mastery over Parashari Horary, Nirayana Lahiri Sidereal Calculations, and Krishnamurti Padhdhati (KP 1-249) sub-lord division.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4 p-4 rounded-xl bg-white border border-yellow-800/20">
+                <div class="w-10 h-10 rounded-full bg-yellow-100 border border-yellow-700 flex items-center justify-center text-yellow-900 font-bold shrink-0">✓</div>
+                <div>
+                  <h4 class="font-serif font-bold text-stone-900 text-sm">5+ Years Combined Experience</h4>
+                  <p class="text-xs text-stone-600 mt-1">Hundreds of life destiny maps, horary verifications, and planetary transit audits conducted with exact precision.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4 p-4 rounded-xl bg-white border border-yellow-800/20">
+                <div class="w-10 h-10 rounded-full bg-yellow-100 border border-yellow-700 flex items-center justify-center text-yellow-900 font-bold shrink-0">✓</div>
+                <div>
+                  <h4 class="font-serif font-bold text-stone-900 text-sm">Personalized Spiritual Guidance &amp; Vastu</h4>
+                  <p class="text-xs text-stone-600 mt-1">Tailored remedial mantras, charitable timing, and 16-zone non-demolition space energy harmonization without tearing down walls.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4 p-4 rounded-xl bg-white border border-yellow-800/20">
+                <div class="w-10 h-10 rounded-full bg-yellow-100 border border-yellow-700 flex items-center justify-center text-yellow-900 font-bold shrink-0">✓</div>
+                <div>
+                  <h4 class="font-serif font-bold text-stone-900 text-sm">Authenticated Gemstone Consecration</h4>
+                  <p class="text-xs text-stone-600 mt-1">Natural authentic gemstones (pure stones with zero ornaments or metal bands) consecrated with Vedic Prana Pratishtha.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT SHREE KARTHIK SCIENCE OF ASTROLOGY (FROM HOMEPAGE INCLUDING PROFILE & IMAGE) -->
+  <section id="about" class="py-20 bg-[#FCFBF7] border-b border-yellow-800/25">
+    <div class="luxury-container">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-50 border border-yellow-700/40 text-[11px] font-serif font-bold text-yellow-950 shadow-sm">
+            <span>🌟 Cosmic Guidance</span>
+            <span>•</span>
+            <span>Coimbatore, Tamil Nadu</span>
+          </div>
+
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">
+            About <span class="gold-gradient-text">Shree Karthik Science of Astrology</span>
+          </h2>
+
+          <p class="text-stone-700 text-sm leading-relaxed">
+            With over <strong>5+ years of dedicated practice and study</strong>, Shree Karthik Science of Astrology represents a perfect blend of ancient Vedic wisdom and contemporary astrological knowledge. We believe that astrology is not merely about predicting the future—it is about empowering individuals to make informed decisions and live harmoniously with cosmic rhythms.
+          </p>
+
+          <p class="text-stone-700 text-sm leading-relaxed">
+            Our expert astrologers have helped over <strong>200+ clients</strong> navigate life's complex challenges and unlock their true potential. We provide personalized guidance through birth chart analysis, horoscope readings, numerological insights, and spiritual remedies including authentic gemstone recommendations.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div class="p-3.5 rounded-xl bg-yellow-50/50 border border-yellow-800/20 text-xs font-serif font-bold text-stone-800 flex items-center gap-2">
+              <span class="text-yellow-700 text-base">✓</span>
+              <span>Certified Vedic Astrology Practitioners</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-yellow-50/50 border border-yellow-800/20 text-xs font-serif font-bold text-stone-800 flex items-center gap-2">
+              <span class="text-yellow-700 text-base">✓</span>
+              <span>5+ Years Combined Experience</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-yellow-50/50 border border-yellow-800/20 text-xs font-serif font-bold text-stone-800 flex items-center gap-2">
+              <span class="text-yellow-700 text-base">✓</span>
+              <span>Personalized Spiritual Guidance</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-yellow-50/50 border border-yellow-800/20 text-xs font-serif font-bold text-stone-800 flex items-center gap-2">
+              <span class="text-yellow-700 text-base">✓</span>
+              <span>Authenticated Gemstone Services</span>
+            </div>
+          </div>
+
+          <div class="pt-4 flex flex-wrap gap-4">
+            <a href="/contact" class="btn-gold-primary text-xs py-3 px-6">
+              <span>Book a Consultation →</span>
+            </a>
+            <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology" target="_blank" rel="noopener noreferrer" class="btn-whatsapp text-xs py-3 px-6">
+              <span>💬 WhatsApp Us</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="luxury-card p-8 border-2 border-yellow-700 shadow-xl bg-gradient-to-b from-white to-yellow-50/50 text-center space-y-6">
+            <div class="w-24 h-24 mx-auto rounded-full border-2 border-yellow-700 bg-yellow-100 flex items-center justify-center overflow-hidden p-1 shadow-lg shadow-yellow-800/20">
+              <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-black text-3xl\'>ॐ</span>'">
+            </div>
+
+            <div>
+              <h3 class="font-serif text-xl font-bold gold-gradient-text">Shree Karthik</h3>
+              <p class="text-xs text-yellow-900 font-serif font-bold uppercase tracking-widest mt-1">Founder &amp; Principal Astrologer</p>
+            </div>
+
+            <div class="text-xs text-stone-600 leading-relaxed italic border-y border-yellow-800/20 py-4">
+              "Aligning your life with celestial wisdom. We illuminate the cosmic forces shaping your reality so you can act with absolute confidence and peace."
+            </div>
+
+            <div class="text-xs text-stone-700 space-y-1 font-serif">
+              <div>📍 <strong>Sanctuary:</strong> Coimbatore, Tamil Nadu, India</div>
+              <div>📱 <strong>Direct:</strong> +91 96553 75550</div>
+              <div>📧 <strong>Email:</strong> shreekarthikscienceofastrology@gmail.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SANCTUARY HEADQUARTERS & CONTACT CTA BANNER -->
+  <section class="py-20 bg-[#F8F4EA]/70 border-b border-yellow-800/25">
+    <div class="luxury-container text-center max-w-3xl mx-auto space-y-6">
+      <span class="text-xs font-serif uppercase tracking-[0.25em] text-yellow-900 font-bold">Connect With Us</span>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">
+        Ready to Begin Your <span class="gold-gradient-text">Astrological Journey?</span>
+      </h2>
+      <p class="text-stone-600 text-sm leading-relaxed">
+        Located in Coimbatore, Tamil Nadu, we welcome seekers for direct in-person sanctuary readings as well as international video consultations. Connect with Shree Karthik today.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+        <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology%2C%20I%20would%20like%20to%20book%20a%20consultation." target="_blank" rel="noopener noreferrer" class="btn-whatsapp text-xs py-3.5 px-6 text-sm">
+          <span>💬 Start WhatsApp Chat (+91 96553 75550)</span>
+        </a>
+        <a href="/contact" class="btn-gold-primary text-xs py-3.5 px-6">
+          <span>View Contact Sanctuary Details →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-yellow-800/30 pt-16 pb-12 relative z-20">
+    <div class="luxury-container">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-yellow-900/15">
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border border-yellow-700 bg-yellow-100 flex items-center justify-center overflow-hidden p-0.5">
+              <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-bold text-lg\'>ॐ</span>'">
+            </div>
+            <span class="font-serif font-black tracking-[0.16em] gold-gradient-text">SHREE KARTHIK SCIENCE OF ASTROLOGY</span>
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed max-w-sm">
+            Professional astrology services dedicated to guiding your life through ancient Vedic wisdom and modern astronomical understanding.
+          </p>
+          <div class="text-[11px] text-yellow-900 font-serif font-bold space-y-1">
+            <div>📧 Email: <a href="mailto:shreekarthikscienceofastrology@gmail.com" class="hover:underline">shreekarthikscienceofastrology@gmail.com</a></div>
+            <div>📱 WhatsApp / Phone: <a href="https://wa.me/919655375550" class="hover:underline">+91 96553 75550</a></div>
+            <div>📍 Location: Coimbatore, Tamil Nadu, India</div>
+          </div>
+        </div>
+
+        <div class="md:col-span-3 space-y-2 text-xs">
+          <h4 class="font-serif font-bold uppercase tracking-wider text-stone-900 text-sm mb-3">Quick Links</h4>
+          <div><a href="/" class="text-stone-600 hover:text-yellow-900 transition-colors">Home</a></div>
+          <div><a href="/about" class="text-stone-600 hover:text-yellow-900 transition-colors font-bold text-yellow-900">About Shree Karthik</a></div>
+          <div><a href="/#services-showcase" class="text-stone-600 hover:text-yellow-900 transition-colors">Our 6 Core Services</a></div>
+          <div><a href="/#gemstones-section" class="text-stone-600 hover:text-yellow-900 transition-colors">Gemstones</a></div>
+          <div><a href="/contact" class="text-stone-600 hover:text-yellow-900 transition-colors">Contact &amp; Location</a></div>
+          <div><a href="/admin" class="text-stone-600 hover:text-yellow-900 transition-colors">Admin Sanctuary</a></div>
+        </div>
+
+        <div class="md:col-span-4 space-y-3">
+          <h4 class="font-serif font-bold uppercase tracking-wider text-stone-900 text-sm mb-2">WhatsApp Direct Connect</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Get personalized guidance about consultations, predictions, and gemstones directly on WhatsApp with Shree Karthik.
+          </p>
+          <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology" target="_blank" rel="noopener noreferrer" class="btn-whatsapp text-xs py-3 px-5 inline-flex items-center gap-2">
+            <span>💬 Open WhatsApp (+91 96553 75550)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-4">
+        <p>© 2026 Shree Karthik Science of Astrology. All rights reserved. Crafted with White &amp; Antique Gold Majesty. In partnership with <a href="https://www.netcraftstudios.org" target="_blank" class="text-yellow-900 font-bold hover:underline">Netcraft Studios</a>.</p>
+        <div class="flex items-center gap-6 font-serif">
+          <a href="/" class="hover:text-yellow-900">Home Sanctuary</a>
+          <a href="/about" class="hover:text-yellow-900">About</a>
+          <a href="/contact" class="hover:text-yellow-900">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/app.js"></script>
+</body>
+</html>

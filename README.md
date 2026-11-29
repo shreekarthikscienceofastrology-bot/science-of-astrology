@@ -1,0 +1,109 @@
+# ✦ Shree Karthik Science of Astrology
+
+> **A Luxury White & Gold Celestial Astrological Web Portal**  
+> Guided by **Acharya Shree Karthik** — Vedic Jyotish, Certified Royal Gemologist & Vastu Shastra Master.
+
+---
+
+## 🌟 Overview
+
+**Shree Karthik Science of Astrology** is a luxury web portal designed in an imperial **White and Gold** aesthetic. Bridging ancient Vedic Jyotish, astronomical ephemerides, sacred geometry, and metaphysical mineralogy, the platform provides deep personal insight, divine horary answers, consecrated gemstone ordering, and spatial energy harmonization.
+
+---
+
+## ⚜️ The 6 Sacred Astrological Pillars
+
+1. **Birth Chart (Janam Kundli)**
+   - Mathematical astronomical calculation using **Vedic Sidereal (Nirayana / Lahiri Ayanamsha)** and **Western Tropical (Sayana)** systems.
+   - Interactive SVG Visualizations: **Vedic North Indian Diamond Kundli** and **Western 360° Circular Natal Wheel**.
+   - Full Navagraha ephemeris table: Signs, exact degrees, houses, 27 Nakshatras & Padas, and Essential Dignities (*Exalted, Own Sign, Debilitated*).
+   - Vimshottari Mahadasha timeline and printable birth certificate.
+
+2. **Horoscope & Natal Ephemeris**
+   - Daily, weekly, and monthly ephemeris forecasts for all 12 sovereign zodiac signs (Aries through Pisces).
+   - 4 Gold Energy Vectors: **Love & Romance**, **Career & Enterprise**, **Financial Inflow**, and **Pranic Vitality**.
+   - Auspicious Sanskrit mantras, ruling planets, lucky gems, and lucky numbers.
+
+3. **Number Prasanam (Horary Prashna Shastra)**
+   - Based on the renowned **KP 1-249 Sub-Lord & Kerala Ashtamangala Horary** systems.
+   - Seekers choose a seed number (1 to 249) or click **"🎲 Divine Pick"** to freeze the celestial clock and reveal the ruling Star Lord, Sub-Lord, activated house, and exact outcome verdict for their specific query.
+   - Includes quick-pick buttons for auspicious Vedic master numbers (`#9`, `#21`, `#27`, `#54`, `#108`, `#144`, `#216`, `#249`).
+
+4. **Vedic & Chaldean Numerology**
+   - Calculates **Mulank** (Psychic/Radical Number from birth day) and **Bhagyank** (Destiny/Life Path Number from complete date of birth).
+   - Real-time **Namank** (Name Vibration Number) using the ancient Chaldean alphabet matrix.
+   - Harmonic resonance score evaluating whether the seeker's name vibration aligns with their destiny, with Acharya Shree Karthik's phonetic spelling tuning advice.
+
+5. **Certified Gemologist & Luxury Online Boutique**
+   - 100% natural, untreated Navaratna gemstones hand-selected by Gemologist Acharya Shree Karthik.
+   - High-definition gemstone imagery with origin highlights (*Mogok Burma, Ceylon Sri Lanka, Zambian Mines, Kashmir Highlands*).
+   - Complete **Online Ordering System**:
+     - Custom Ratti / Carat weight selection.
+     - Custom settings: 22K Hallmarked Yellow Gold Ring, Pure 925 Silver Ring/Pendant, 18K White Gold, Panchadhatu, or Loose Gem.
+     - **Vedic Prana Pratishtha Consecration**: Energized in buyer's Gotra and Nakshatra before dispatch.
+     - Real-time multi-currency pricing switch: **USD ($)** and **INR (₹)**.
+
+6. **Vedic Vastu Shastra (16-Zone Energy Audit)**
+   - Spatial energy analysis for residential, luxury estate, and commercial premises.
+   - Directional zones: *North-East (Ishan Kon), East (Purva), South-East (Agneya), South (Dakshin), South-West (Nairruti), West (Pashchim), North-West (Vayavya), North (Uttar), and Center (Brahmasthan)*.
+   - Room placement suitability analysis with non-demolition energy correction remedies (*Pyramids, Copper Agni Helix, Parad Shivling, Crystal Lotus*).
+
+---
+
+## ✨ Additional Imperial Features
+
+- **Synastry & Compatibility Matcher**: Ashta Kuta principles comparing any two zodiac signs across 4 vectors.
+- **Live Moon Phase & 2026 Planetary Transits**: Real-time lunar illumination disk, age, and major epoch transit alerts (*Jupiter in Cancer, Saturn in Pisces, Rahu-Ketu axis*).
+- **3-Card Golden Celestial Oracle**: Interactive 3D cards with gold-embossed backs for Past, Present, and Future pulls.
+- **Web Audio 432Hz & 528Hz Harmonic Synthesizer**: Native in-browser harmonic sound generator with singing bowl chimes.
+- **Sunlight Gold vs. Nocturne Mode**: Light white & gold default theme with an optional night-sky velvet alternate.
+- **Floating Quick Consultation Pill**: One-click direct link to schedule sessions with Acharya Shree Karthik.
+
+---
+
+## 🚀 Getting Started
+
+### Local Development Server
+To launch the built-in server with automatic port recovery:
+
+```bash
+# Start server
+npm start
+# or
+node server.js
+```
+
+Open your browser to:
+**`http://localhost:3000`**
+
+Or double-click [index.html](file:///d:/Netcraft%20Studio/scienceofastrology/index.html) to open directly in any web browser.
+
+---
+
+## 📁 Architecture
+
+```
+d:\Netcraft Studio\scienceofastrology\
+├── index.html               # Main application and semantic structure
+├── server.js                # Port-adaptive Node.js HTTP server
+├── package.json             # NPM metadata and scripts
+├── README.md                # System documentation
+├── css/
+│   └── luxury-gold.css      # White & gold theme, gradients, shimmer & animations
+└── js/
+    ├── app.js               # Application orchestrator, canvas & event listeners
+    ├── zodiac-data.js       # Complete 12 signs data, mantras & forecasts
+    ├── kundli-engine.js     # Mathematical Kundli & Western SVG chart generator
+    ├── compatibility.js     # Synastry algorithm for 144 sign combinations
+    ├── prasanam-engine.js   # KP 1-249 Horary divination engine
+    ├── numerology-engine.js # Vedic & Chaldean name & birth numerology analyzer
+    ├── vastu-engine.js      # 16-zone spatial energy audit & remedial directory
+    ├── moon-transits.js     # Real-time lunar phase & 2026 ephemeris transits
+    ├── oracle-deck.js       # 3D Golden Tarot & Oracle card engine
+    ├── gemstones-data.js    # Certified Navaratna gemstones & live ordering engine
+    └── audio-synthesizer.js # Web Audio 432Hz / 528Hz cosmic harmonic soundscape
+```
+
+---
+
+*Shree Karthik Science of Astrology • Where Ancient Celestial Wisdom Meets Imperial Perfection.*

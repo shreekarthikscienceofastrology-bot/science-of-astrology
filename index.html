@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shree Karthik Science of Astrology | Birth Chart, Horoscope, Number Prasanam, Numerology, Gemstone, Vastu</title>
+  <meta name="description" content="Shree Karthik Science of Astrology — Premier Luxury Vedic Astrology sanctuary by Shree Karthik. Our 6 Services: Birth Chart, Horoscope or Natal Chart, Number Prasanam, Numerology, Gemstone, and Vastu. Coimbatore, Tamil Nadu.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="images/logo.png">
+
+  <!-- Suppress Tailwind Play CDN development warning in browser console -->
+  <script>
+    (function(){
+      const origWarn = console.warn;
+      console.warn = function(...args) {
+        if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+        origWarn.apply(console, args);
+      };
+    })();
+  </script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#FAF6EA',
+              100: '#F3E6C2',
+              200: '#E6CB85',
+              300: '#D1A848',
+              400: '#B8861B',
+              500: '#9B6E13',
+              600: '#825A0B',
+              700: '#6A4706',
+              800: '#523503',
+              900: '#382301',
+            }
+          },
+          fontFamily: {
+            serif: ['Arial', 'Helvetica', 'sans-serif'],
+            decorative: ['Arial', 'Helvetica', 'sans-serif'],
+            script: ['Arial', 'Helvetica', 'sans-serif'],
+            sans: ['Arial', 'Helvetica', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Luxury White & Dark Gold Stylesheet -->
+  <link rel="stylesheet" href="css/luxury-gold.css">
+</head>
+<body class="relative selection:bg-yellow-200 selection:text-yellow-900">
+
+  <!-- Interactive Canvas for Celestial Constellations -->
+  <canvas id="celestial-canvas"></canvas>
+
+  <!-- Ambient Gold Light Glow Orbs -->
+  <div class="gold-ambient-glow" style="top: -100px; left: 10%;"></div>
+  <div class="gold-ambient-glow" style="top: 800px; right: 5%;"></div>
+  <div class="gold-ambient-glow" style="top: 2200px; left: 5%;"></div>
+
+  <!-- REFINED MAIN NAVIGATION BAR WITH OFFICIAL LOGO & COMPLETE ROUTES -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-yellow-700/35 shadow-sm transition-all">
+    <div class="luxury-container py-3 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-full border-2 border-yellow-700 bg-gradient-to-br from-yellow-100 via-amber-200 to-yellow-600 flex items-center justify-center shadow-md shadow-yellow-800/30 group-hover:scale-105 transition-transform overflow-hidden p-0.5">
+          <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-stone-950 font-serif font-black text-xl\'>ॐ</span>'">
+        </div>
+        <div>
+          <span class="font-serif font-black tracking-[0.16em] text-base sm:text-lg gold-gradient-text block leading-tight">
+            SHREE KARTHIK
+          </span>
+          <span class="text-[10px] uppercase font-serif tracking-[0.24em] text-yellow-900 block font-bold">
+            Science of Astrology
+          </span>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden xl:flex items-center gap-5 text-[11px] font-serif uppercase tracking-wider font-bold text-stone-700 whitespace-nowrap">
+        <a href="/" class="nav-link active text-yellow-900 font-extrabold transition-colors">Home</a>
+        <a href="/about" class="nav-link hover:text-yellow-900 transition-colors">About</a>
+        <a href="#services-showcase" class="nav-link hover:text-yellow-900 transition-colors">Our Services</a>
+        <a href="#gemstones-section" class="nav-link hover:text-yellow-900 transition-colors">Gemstones</a>
+        <a href="/contact" class="nav-link hover:text-yellow-900 transition-colors">Contact</a>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Dark Mode / Light Mode Toggle Button -->
+        <button id="toggle-theme-btn" class="py-1.5 px-3 rounded-full border border-yellow-700/40 bg-yellow-50/70 hover:bg-yellow-100/80 transition-colors flex items-center gap-1.5 text-[11px] text-yellow-950 cursor-pointer shadow-sm font-serif font-bold whitespace-nowrap" title="Toggle Dark / Light Mode">
+          <span id="theme-btn-icon" class="text-sm">🌙</span>
+          <span id="theme-btn-text" class="tracking-wide uppercase">Dark Mode</span>
+        </button>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button id="mobile-menu-btn" class="xl:hidden p-2 rounded-lg border border-yellow-700/40 text-stone-800 hover:text-yellow-900 hover:bg-yellow-50/60" aria-label="Toggle Navigation Menu">
+          <span class="text-xl">☰</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="hidden xl:hidden border-t border-yellow-700/30 bg-white/98 backdrop-blur-lg px-6 py-5 space-y-4 shadow-xl">
+      <div class="flex flex-col space-y-3 font-serif text-sm font-bold uppercase tracking-wider text-stone-800">
+        <a href="/" class="text-yellow-900 py-1 font-black">Home</a>
+        <a href="/about" class="hover:text-yellow-900 py-1">About Us</a>
+        <a href="#services-showcase" class="hover:text-yellow-900 py-1">Our 6 Core Services</a>
+        <a href="#gemstones-section" class="hover:text-yellow-900 py-1">Gemstones</a>
+        <a href="/contact" class="hover:text-yellow-900 py-1">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative pt-12 pb-20 overflow-hidden sacred-grid-bg">
+    <div class="luxury-container">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Hero Text Column -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-yellow-700/35 text-[11px] font-serif font-bold text-yellow-950 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-yellow-700 animate-ping"></span>
+            Shree Karthik • Vedic Astrometry &amp; Energy Science
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.15]">
+            <span class="gold-gradient-text">Shree Karthik</span> <span class="gold-gradient-text gold-shimmer-text">Science of Astrology</span>
+          </h1>
+
+          <p class="text-stone-600 text-sm sm:text-base leading-relaxed max-w-xl mx-auto lg:mx-0">
+            Welcome to the sanctuary of authentic Vedic wisdom, celestial astrometry, and cosmic alignment. Headquartered in Coimbatore, Tamil Nadu, we provide master-level life destiny readings, precision horary divination, certified gemstone consecration, and 16-zone spatial energy harmonization.
+          </p>
+
+          <!-- 6 Core Services Quick Links -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+            <a href="#birth-chart" class="text-[11px] font-serif font-bold px-3.5 py-1.5 rounded-full bg-white border border-yellow-700/40 text-yellow-950 shadow-sm hover:border-yellow-600 hover:scale-105 transition-all">✦ Birth Chart</a>
+            <a href="#horoscopes-section" class="text-[11px] font-serif font-bold px-3.5 py-1.5 rounded-full bg-white border border-yellow-700/40 text-yellow-950 shadow-sm hover:border-yellow-600 hover:scale-105 transition-all">✦ Horoscope / Natal Chart</a>
+            <a href="#prasanam-section" class="text-[11px] font-serif font-bold px-3.5 py-1.5 rounded-full bg-amber-50 border border-yellow-700/50 text-amber-950 shadow-sm hover:border-yellow-600 hover:scale-105 transition-all">✦ Number Prasanam</a>
+            <a href="#numerology-section" class="text-[11px] font-serif font-bold px-3.5 py-1.5 rounded-full bg-amber-50 border border-yellow-700/50 text-amber-950 shadow-sm hover:border-yellow-600 hover:scale-105 transition-all">✦ Numerology</a>
+            <a href="#gemstones-section" class="text-[11px] font-serif font-bold px-3.5 py-1.5 rounded-full bg-yellow-100/90 border border-yellow-700 text-yellow-950 shadow-sm hover:border-yellow-800 hover:scale-105 transition-all">✦ Gemstone (Order Gems)</a>
+            <a href="#vastu-section" class="text-[11px] font-serif font-bold px-3.5 py-1.5 rounded-full bg-white border border-yellow-700/40 text-yellow-950 shadow-sm hover:border-yellow-600 hover:scale-105 transition-all">✦ Vastu</a>
+          </div>
+
+          <!-- CTAs -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-3">
+            <a href="#services-showcase" class="btn-gold-primary">
+              <span>Explore Our Services</span>
+              <span class="text-sm">✦</span>
+            </a>
+            <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology%2C%20I%20would%20like%20to%20inquire%20about%20a%20consultation." target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+              <span>💬 WhatsApp Consult</span>
+            </a>
+          </div>
+
+          <!-- Trust & Authenticity Badges -->
+          <div class="pt-6 border-t border-yellow-900/15 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
+            <div>
+              <div class="font-serif text-lg sm:text-xl font-bold text-yellow-900">5+ Years</div>
+              <div class="text-[10px] text-stone-500 uppercase tracking-wider font-semibold">Vedic Mastery</div>
+            </div>
+            <div>
+              <div class="font-serif text-lg sm:text-xl font-bold text-yellow-900">200+ Seekers</div>
+              <div class="text-[10px] text-stone-500 uppercase tracking-wider font-semibold">Guided Harmoniously</div>
+            </div>
+            <div>
+              <div class="font-serif text-lg sm:text-xl font-bold text-yellow-900">100% Pure</div>
+              <div class="text-[10px] text-stone-500 uppercase tracking-wider font-semibold">Certified Gemstones</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Central Astrolabe with Dark Gold Accents -->
+        <div class="lg:col-span-5 flex justify-center relative">
+          <div class="relative w-[380px] h-[380px] sm:w-[440px] sm:h-[440px] flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-yellow-300/30 via-amber-200/20 to-transparent blur-3xl pointer-events-none"></div>
+
+            <div class="absolute inset-0 rounded-full border-2 border-yellow-700/35 rotate-astrolabe-slow pointer-events-none">
+              <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-yellow-600 border-2 border-yellow-800 shadow-md"></div>
+              <div class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-yellow-500 border-2 border-yellow-800 shadow-md"></div>
+            </div>
+
+            <div class="absolute w-[340px] h-[340px] rounded-full border border-yellow-700/40 rotate-astrolabe-reverse pointer-events-none border-dashed"></div>
+
+            <div class="hero-astrolabe-center w-56 h-56 rounded-full bg-gradient-to-br from-white via-yellow-50 to-amber-100 border-2 border-yellow-700 shadow-2xl flex flex-col items-center justify-center text-center p-5 z-20 float-gentle">
+              <span class="text-4xl text-yellow-900 font-serif mb-1">ॐ</span>
+              <h3 class="font-serif text-sm font-black gold-gradient-text tracking-wider">SHREE KARTHIK</h3>
+              <p class="text-[9px] text-yellow-900 font-serif tracking-widest uppercase mt-0.5 font-bold">SCIENCE OF ASTROLOGY</p>
+              <div class="w-14 h-0.5 bg-gradient-to-r from-transparent via-yellow-700 to-transparent my-2"></div>
+              <span class="text-[10px] text-stone-700 font-mono font-bold">Coimbatore • Tamil Nadu</span>
+            </div>
+
+            <div id="hero-astrolabe-glyphs" class="absolute inset-0 pointer-events-auto">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEDICATED SECTION: OUR SERVICES OVERVIEW -->
+  <section id="services-showcase" class="py-16 bg-white/70 border-b border-yellow-800/25 relative">
+    <div class="luxury-container">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-serif uppercase tracking-[0.25em] text-yellow-900 font-bold">Shree Karthik Science of Astrology</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 mt-2">
+          Our <span class="gold-gradient-text">Services</span>
+        </h2>
+        <p class="text-stone-600 text-sm mt-3">
+          Explore the six dedicated pillars of authentic Vedic knowledge, astrometry, and cosmic energy science provided by Shree Karthik.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- 1. Birth Chart -->
+        <div class="service-showcase-card group">
+          <div class="service-icon-pedestal">🪐</div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 01</span>
+          <h3 class="font-serif text-xl font-bold text-stone-900 mb-2 group-hover:text-yellow-900 transition-colors">Birth Chart Reading</h3>
+          <p class="text-xs text-stone-600 leading-relaxed mb-6">
+            Comprehensive natal chart analysis to understand your unique cosmic blueprint.
+          </p>
+          <a href="#birth-chart" class="btn-gold-outline text-xs py-2 px-5 inline-flex items-center gap-1.5">
+            <span>Read Service Details</span>
+            <span>→</span>
+          </a>
+        </div>
+
+        <!-- 2. Horoscope Consultation -->
+        <div class="service-showcase-card group">
+          <div class="service-icon-pedestal">☀️</div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 02</span>
+          <h3 class="font-serif text-xl font-bold text-stone-900 mb-2 group-hover:text-yellow-900 transition-colors">Horoscope Consultation</h3>
+          <p class="text-xs text-stone-600 leading-relaxed mb-6">
+            Personalized horoscope readings for daily, monthly, and yearly guidance.
+          </p>
+          <a href="#horoscopes-section" class="btn-gold-outline text-xs py-2 px-5 inline-flex items-center gap-1.5">
+            <span>Read Service Details</span>
+            <span>→</span>
+          </a>
+        </div>
+
+        <!-- 3. Number Prasanam -->
+        <div class="service-showcase-card group border-amber-300 bg-amber-50/20">
+          <div class="service-icon-pedestal bg-gradient-to-br from-amber-100 to-yellow-300">🔢</div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-amber-900 font-bold block mb-1">Service 03</span>
+          <h3 class="font-serif text-xl font-bold text-stone-900 mb-2 group-hover:text-yellow-900 transition-colors">Number Prasanam</h3>
+          <p class="text-xs text-stone-600 leading-relaxed mb-6">
+            Divine numerical divination for clarity on specific life questions.
+          </p>
+          <a href="#prasanam-section" class="btn-gold-primary text-xs py-2 px-5 inline-flex items-center gap-1.5">
+            <span>Read Service Details</span>
+            <span>✦</span>
+          </a>
+        </div>
+
+        <!-- 4. Numerology -->
+        <div class="service-showcase-card group">
+          <div class="service-icon-pedestal">✨</div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 04</span>
+          <h3 class="font-serif text-xl font-bold text-stone-900 mb-2 group-hover:text-yellow-900 transition-colors">Numerology</h3>
+          <p class="text-xs text-stone-600 leading-relaxed mb-6">
+            Unlock the power of numbers to understand your destiny and life purpose.
+          </p>
+          <a href="#numerology-section" class="btn-gold-outline text-xs py-2 px-5 inline-flex items-center gap-1.5">
+            <span>Read Service Details</span>
+            <span>→</span>
+          </a>
+        </div>
+
+        <!-- 5. Gemstone -->
+        <div class="service-showcase-card group border-2 border-yellow-700 shadow-md bg-gradient-to-b from-white to-yellow-50/40">
+          <div class="service-icon-pedestal bg-gradient-to-br from-yellow-200 to-amber-500">💎</div>
+          <span class="text-[10px] uppercase tracking-widest text-yellow-950 font-bold block mb-1">Service 05</span>
+          <h3 class="text-xl font-bold text-stone-900 mb-2 group-hover:text-yellow-900 transition-colors">Gemstone</h3>
+          <p class="text-xs text-stone-600 leading-relaxed mb-6">
+            Expert guidance on selecting and wearing appropriate gemstones.
+          </p>
+          <a href="#gemstones-section" class="btn-gold-primary text-xs py-2 px-5 inline-flex items-center gap-1.5">
+            <span>Explore Gemstones</span>
+            <span>💎</span>
+          </a>
+        </div>
+
+        <!-- 6. Vastu Consultation -->
+        <div class="service-showcase-card group">
+          <div class="service-icon-pedestal">🏠</div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 06</span>
+          <h3 class="font-serif text-xl font-bold text-stone-900 mb-2 group-hover:text-yellow-900 transition-colors">Vastu Consultation</h3>
+          <p class="text-xs text-stone-600 leading-relaxed mb-6">
+            Ancient science of spatial harmony for your home and workplace.
+          </p>
+          <a href="#vastu-section" class="btn-gold-outline text-xs py-2 px-5 inline-flex items-center gap-1.5">
+            <span>Read Service Details</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ON-PAGE ABOUT SECTION (REFERENCING REAL FACTS FROM EXISTING WEBSITE) -->
+  <section id="about" class="py-20 bg-white border-b border-yellow-800/25">
+    <div class="luxury-container">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-50 border border-yellow-700/40 text-[11px] font-serif font-bold text-yellow-950 shadow-sm">
+            <span>🌟 Cosmic Guidance</span>
+            <span>•</span>
+            <span>Coimbatore, Tamil Nadu</span>
+          </div>
+
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">
+            About <span class="gold-gradient-text">Shree Karthik Science of Astrology</span>
+          </h2>
+
+          <p class="text-stone-700 text-sm leading-relaxed">
+            With over <strong>5+ years of dedicated practice and study</strong>, Shree Karthik Science of Astrology represents a perfect blend of ancient Vedic wisdom and contemporary astrological knowledge. We believe that astrology is not merely about predicting the future—it is about empowering individuals to make informed decisions and live harmoniously with cosmic rhythms.
+          </p>
+
+          <p class="text-stone-700 text-sm leading-relaxed">
+            Our expert astrologers have helped over <strong>200+ clients</strong> navigate life's complex challenges and unlock their true potential. We provide personalized guidance through birth chart analysis, horoscope readings, numerological insights, and spiritual remedies including authentic gemstone recommendations.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div class="p-3.5 rounded-xl bg-yellow-50/50 border border-yellow-800/20 text-xs font-serif font-bold text-stone-800 flex items-center gap-2">
+              <span class="text-yellow-700 text-base">✓</span>
+              <span>Certified Vedic Astrology Practitioners</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-yellow-50/50 border border-yellow-800/20 text-xs font-serif font-bold text-stone-800 flex items-center gap-2">
+              <span class="text-yellow-700 text-base">✓</span>
+              <span>5+ Years Combined Experience</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-yellow-50/50 border border-yellow-800/20 text-xs font-serif font-bold text-stone-800 flex items-center gap-2">
+              <span class="text-yellow-700 text-base">✓</span>
+              <span>Personalized Spiritual Guidance</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-yellow-50/50 border border-yellow-800/20 text-xs font-serif font-bold text-stone-800 flex items-center gap-2">
+              <span class="text-yellow-700 text-base">✓</span>
+              <span>Authenticated Gemstone Services</span>
+            </div>
+          </div>
+
+          <div class="pt-4 flex flex-wrap gap-4">
+            <a href="/about" class="btn-gold-primary text-xs py-3 px-6">
+              <span>Read Full Sanctuary Story →</span>
+            </a>
+            <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology" target="_blank" rel="noopener noreferrer" class="btn-whatsapp text-xs py-3 px-6">
+              <span>💬 WhatsApp Us</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="luxury-card p-8 border-2 border-yellow-700 shadow-xl bg-gradient-to-b from-white to-yellow-50/50 text-center space-y-6">
+            <div class="w-24 h-24 mx-auto rounded-full border-2 border-yellow-700 bg-yellow-100 flex items-center justify-center overflow-hidden p-1 shadow-lg shadow-yellow-800/20">
+              <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-black text-3xl\'>ॐ</span>'">
+            </div>
+
+            <div>
+              <h3 class="font-serif text-xl font-bold gold-gradient-text">Shree Karthik</h3>
+              <p class="text-xs text-yellow-900 font-serif font-bold uppercase tracking-widest mt-1">Founder &amp; Principal Astrologer</p>
+            </div>
+
+            <div class="text-xs text-stone-600 leading-relaxed italic border-y border-yellow-800/20 py-4">
+              "Aligning your life with celestial wisdom. We illuminate the cosmic forces shaping your reality so you can act with absolute confidence and peace."
+            </div>
+
+            <div class="text-xs text-stone-700 space-y-1 font-serif">
+              <div>📍 <strong>Sanctuary:</strong> Coimbatore, Tamil Nadu, India</div>
+              <div>📱 <strong>Direct:</strong> +91 96553 75550</div>
+              <div>📧 <strong>Email:</strong> shreekarthikscienceofastrology@gmail.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SERVICE 01: BIRTH CHART READING
+       ========================================================================= -->
+  <section id="birth-chart" class="py-16 bg-[#F8F4EA]/60 border-b border-yellow-800/25 relative">
+    <div class="luxury-container">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 01</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-stone-900">
+            Birth Chart <span class="gold-gradient-text">Reading</span>
+          </h2>
+          <p class="text-stone-600 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
+            Comprehensive natal chart analysis to understand your unique cosmic blueprint.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs text-stone-700 mb-8">
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Detailed Planetary Positions</span>
+            <p class="text-stone-600 leading-relaxed">Exact mathematical calculations of planetary degrees, signs, and celestial coordinates at your exact birth moment.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ House Placements &amp; Aspects</span>
+            <p class="text-stone-600 leading-relaxed">Deep evaluation of all 12 astrological houses, mutual planetary aspects (Drishti), and functional significators.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Career &amp; Financial Insights</span>
+            <p class="text-stone-600 leading-relaxed">Pinpointing auspicious profession fields, wealth accumulation yogas, business acumen, and commercial growth.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Personality Traits &amp; Strengths</span>
+            <p class="text-stone-600 leading-relaxed">Uncovering core temperament, subconscious strengths, psychological tendencies, and intrinsic leadership talents.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Life Path &amp; Destiny Analysis</span>
+            <p class="text-stone-600 leading-relaxed">Mapping your karmic purpose, spiritual destiny, and life milestones through the Vimshottari Mahadasha timeline.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Personalized Recommendations</span>
+            <p class="text-stone-600 leading-relaxed">Actionable Vedic guidance, auspicious muhurtas, lifestyle alignments, and tailored spiritual remedies.</p>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <a href="#contact" class="btn-gold-primary text-xs py-3 px-8 inline-flex items-center gap-1.5 font-bold shadow-md">
+            <span>Inquire About Birth Chart Reading</span>
+            <span>✦</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SERVICE 02: HOROSCOPE CONSULTATION
+       ========================================================================= -->
+  <section id="horoscopes-section" class="py-16 bg-white border-b border-yellow-800/25 relative">
+    <div class="luxury-container">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 02</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-stone-900">
+            Horoscope <span class="gold-gradient-text">Consultation</span>
+          </h2>
+          <p class="text-stone-600 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
+            Personalized horoscope readings for daily, monthly, and yearly guidance.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs text-stone-700 mb-8">
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Daily Horoscope Predictions</span>
+            <p class="text-stone-600 leading-relaxed">Real-time daily lunar transit tracking to navigate day-to-day interactions, communications, and priorities.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Monthly &amp; Yearly Forecasts</span>
+            <p class="text-stone-600 leading-relaxed">Comprehensive medium- and long-term astrological roadmaps for Saturn (Shani), Jupiter, and Rahu-Ketu transitions.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Lucky Days &amp; Numbers</span>
+            <p class="text-stone-600 leading-relaxed">Personalized auspicious days, planetary horas, and resonant numbers tailored to amplify your success.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Auspicious Timings (Muhurat)</span>
+            <p class="text-stone-600 leading-relaxed">Precision calculation of ideal planetary windows for weddings, new business launches, agreements, and travels.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Relationship Compatibility</span>
+            <p class="text-stone-600 leading-relaxed">Synastry analysis and Kundli Milan evaluating emotional affinity, spiritual harmony, and partnership endurance.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Business &amp; Career Guidance</span>
+            <p class="text-stone-600 leading-relaxed">Astrological strategy for career changes, corporate ventures, investments, and overcoming occupational hurdles.</p>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <a href="#contact" class="btn-gold-primary text-xs py-3 px-8 inline-flex items-center gap-1.5 font-bold shadow-md">
+            <span>Inquire About Horoscope Consultation</span>
+            <span>✦</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SERVICE 03: NUMBER PRASANAM
+       ========================================================================= -->
+  <section id="prasanam-section" class="py-16 bg-[#F8F4EA]/60 border-b border-yellow-800/25 relative">
+    <div class="luxury-container">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 03</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-stone-900">
+            Number <span class="gold-gradient-text">Prasanam</span>
+          </h2>
+          <p class="text-stone-600 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
+            Divine numerical divination for clarity on specific life questions.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs text-stone-700 mb-8">
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Numbered Question Oracle Reading</span>
+            <p class="text-stone-600 leading-relaxed">Sacred horary science using seeker-chosen seed numbers from 1 to 249 to lock cosmic coordinates instantly.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Quick Divination Insights</span>
+            <p class="text-stone-600 leading-relaxed">Fast, direct cosmic assessment bypassing birth chart dependencies for urgent dilemmas needing rapid answers.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Spiritual Guidance on Decisions</span>
+            <p class="text-stone-600 leading-relaxed">Illuminating the unseen karmic forces and consequences surrounding high-stakes choices and forks in the road.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Yes/No Answer Divination</span>
+            <p class="text-stone-600 leading-relaxed">Unambiguous divine verdicts on queries regarding approvals, legal battles, health recovery, and offers.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Clarity on Life Situations</span>
+            <p class="text-stone-600 leading-relaxed">Unraveling complex personal, familial, or professional standstills with clear celestial perspective.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Immediate Spiritual Guidance</span>
+            <p class="text-stone-600 leading-relaxed">Practical spiritual solace and exact timing indicators on when favorable developments will materialize.</p>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <a href="#contact" class="btn-gold-primary text-xs py-3 px-8 inline-flex items-center gap-1.5 font-bold shadow-md">
+            <span>Inquire About Number Prasanam</span>
+            <span>✦</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SERVICE 04: NUMEROLOGY
+       ========================================================================= -->
+  <section id="numerology-section" class="py-16 bg-white border-b border-yellow-800/25 relative">
+    <div class="luxury-container">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 04</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-stone-900">
+            <span class="gold-gradient-text">Numerology</span>
+          </h2>
+          <p class="text-stone-600 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
+            Unlock the power of numbers to understand your destiny and life purpose.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs text-stone-700 mb-8">
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Life Path Number Analysis</span>
+            <p class="text-stone-600 leading-relaxed">Decoding the overarching vibration calculated from your birth date, defining your journey and life lessons.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Destiny Number Reading</span>
+            <p class="text-stone-600 leading-relaxed">Calculating Bhagyank to reveal your ultimate karmic purpose, potential achievements, and highest destiny.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Expression Number Insights</span>
+            <p class="text-stone-600 leading-relaxed">Evaluating how your innate capabilities and mental faculties express themselves in society and commerce.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Name Numerology Consultation</span>
+            <p class="text-stone-600 leading-relaxed">Chaldean sound frequency audit of your personal and brand name with subtle letter balancing for harmony.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Personal Year Predictions</span>
+            <p class="text-stone-600 leading-relaxed">9-year epicycle calculations determining whether the current year favors expansion, consolidation, or introspection.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Numerological Timing Guidance</span>
+            <p class="text-stone-600 leading-relaxed">Strategic dates and periods for signatures, investments, vehicle purchases, and life transformations.</p>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <a href="#contact" class="btn-gold-primary text-xs py-3 px-8 inline-flex items-center gap-1.5 font-bold shadow-md">
+            <span>Inquire About Numerology Consultation</span>
+            <span>✦</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SERVICE 05: GEMSTONE
+       ========================================================================= -->
+  <section id="gemstones-section" class="py-16 bg-[#F8F4EA]/70 border-b border-yellow-800/25 relative">
+    <div class="luxury-container">
+      <div class="max-w-4xl mx-auto text-center mb-10">
+        <span class="text-xs uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 05</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-stone-900">
+          <span class="gold-gradient-text">Gemstone</span>
+        </h2>
+        <p class="text-stone-600 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
+          Expert guidance on selecting and wearing appropriate gemstones.
+        </p>
+
+        <!-- 6 Gemstone Features -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs text-stone-700 my-8 text-left">
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Gemstone Selection Based on Birth Chart</span>
+            <p class="text-stone-600 leading-relaxed">Precision matching with your ascendant, beneficial yogakaraka planets, and planetary weaknesses.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Quality &amp; Authenticity Verification</span>
+            <p class="text-stone-600 leading-relaxed">Natural authentic crystals selected for vibrational purity, color saturation, and planetary energy resonance.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Proper Wearing Rituals &amp; Timings</span>
+            <p class="text-stone-600 leading-relaxed">Exact Vedic procedures, auspicious weekday horas, and consecration mantras for initial wearing.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Planetary Remedy Recommendations</span>
+            <p class="text-stone-600 leading-relaxed">Harnessing optical and crystalline wavelengths to balance afflicted planetary rays safely and effectively.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Detailed Gemstone Benefits Guide</span>
+            <p class="text-stone-600 leading-relaxed">In-depth insights into each gemstone's influence on health, financial prosperity, intellect, and longevity.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Authentic Sourcing Assistance</span>
+            <p class="text-stone-600 leading-relaxed">Direct sanctuary supply of pure natural Navaratna stones with certified Prana Pratishtha Puja.</p>
+          </div>
+        </div>
+
+        <!-- Trust Highlights & Currency Note -->
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-stone-800 font-bold">
+          <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> 100% Natural Certified Gemstones</span>
+          <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> Authentic Vedic Planetary Alignment</span>
+          <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> Prana Pratishtha Consecration</span>
+          <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> All Prices Strictly in INR (₹)</span>
+        </div>
+      </div>
+
+      <!-- Gemstones Grid (Populated via JS with Pure Gemstone Visuals & Order Buttons) -->
+      <div id="gemstones-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SERVICE 06: VASTU CONSULTATION
+       ========================================================================= -->
+  <section id="vastu-section" class="py-16 bg-white border-b border-yellow-800/25 relative">
+    <div class="luxury-container">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs uppercase tracking-widest text-yellow-900 font-bold block mb-1">Service 06</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-stone-900">
+            Vastu <span class="gold-gradient-text">Consultation</span>
+          </h2>
+          <p class="text-stone-600 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
+            Ancient science of spatial harmony for your home and workplace.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs text-stone-700 mb-8">
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Home Layout Optimization</span>
+            <p class="text-stone-600 leading-relaxed">Harmonizing master bedrooms, kitchens, living halls, and entrances to enhance domestic serenity.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Direction-Based Recommendations</span>
+            <p class="text-stone-600 leading-relaxed">Balancing the 16 compass zones with specific attention to Ishan (NE), Agneya (SE), and Nairutya (SW).</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Color &amp; Element Guidance</span>
+            <p class="text-stone-600 leading-relaxed">Balancing the five Pancha Maha Bhutas (Water, Air, Fire, Earth, Space) via natural wall tones and finishes.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Furniture Placement Advice</span>
+            <p class="text-stone-600 leading-relaxed">Strategic orientation of work desks, sleeping positions, and cash lockers for maximum vitality and wealth.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Energy Flow Enhancement</span>
+            <p class="text-stone-600 leading-relaxed">Signature non-demolition energy helixes, brass partitions, and cosmic yantras to clear blocked pathways.</p>
+          </div>
+          <div class="luxury-card p-4 border border-yellow-800/20">
+            <span class="text-yellow-900 font-bold block text-xs mb-1">▸ Business Space Improvement</span>
+            <p class="text-stone-600 leading-relaxed">Corporate and factory spatial audits to boost employee productivity, client goodwill, and profitability.</p>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <a href="#contact" class="btn-gold-primary text-xs py-3 px-8 inline-flex items-center gap-1.5 font-bold shadow-md">
+            <span>Inquire About Vastu Consultation</span>
+            <span>✦</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ON-PAGE CONTACT & INQUIRY SECTION -->
+  <section id="contact" class="py-20 bg-white border-t border-yellow-800/25">
+    <div class="luxury-container">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs font-serif uppercase tracking-[0.25em] text-yellow-900 font-bold">Get in Touch</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 mt-2">
+          Connect with <span class="gold-gradient-text">Our Sanctuary</span>
+        </h2>
+        <p class="text-stone-600 text-sm mt-3">
+          Ready to start your astrological journey? Connect directly with Shree Karthik via WhatsApp, email, or send an inquiry below.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start max-w-5xl mx-auto">
+        <!-- Direct Coordinates -->
+        <div class="lg:col-span-5 space-y-4">
+          <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology" target="_blank" rel="noopener noreferrer" class="luxury-card p-5 block group hover:border-yellow-700 transition-all">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-300 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+                💬
+              </div>
+              <div>
+                <span class="text-[10px] font-serif uppercase tracking-wider text-emerald-800 font-bold block">WhatsApp Concierge</span>
+                <div class="font-serif text-base font-bold text-stone-900 group-hover:text-yellow-900">+91 96553 75550</div>
+              </div>
+            </div>
+          </a>
+
+          <a href="mailto:shreekarthikscienceofastrology@gmail.com" class="luxury-card p-5 block group hover:border-yellow-700 transition-all">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-yellow-50 border border-yellow-300 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+                📧
+              </div>
+              <div>
+                <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block">Official Email</span>
+                <div class="font-serif text-xs sm:text-sm font-bold text-stone-900 group-hover:text-yellow-900 break-all">shreekarthikscienceofastrology@gmail.com</div>
+              </div>
+            </div>
+          </a>
+
+          <div class="luxury-card p-5">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-yellow-50 border border-yellow-300 flex items-center justify-center text-2xl shrink-0">
+                📍
+              </div>
+              <div>
+                <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block">Physical Location</span>
+                <div class="font-serif text-sm font-bold text-stone-900">Coimbatore, Tamil Nadu, India</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 text-center">
+            <a href="/contact" class="btn-gold-outline w-full text-xs py-3 text-center">
+              <span>View Full Contact Page &amp; Hours →</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <div class="lg:col-span-7">
+          <div class="luxury-card p-6 sm:p-8 border-2 border-yellow-700 shadow-xl gold-corners">
+            <h3 class="font-serif text-xl font-bold text-stone-900 mb-4">Send a Direct Message</h3>
+
+            <form id="sanctuary-contact-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="luxury-label" for="contact-name">Your Full Name *</label>
+                  <input type="text" id="contact-name" class="luxury-input" placeholder="e.g. Anand Varma" required>
+                </div>
+                <div>
+                  <label class="luxury-label" for="contact-phone">WhatsApp / Phone *</label>
+                  <input type="tel" id="contact-phone" class="luxury-input" placeholder="+91 96553 75550" required>
+                </div>
+              </div>
+
+              <div>
+                <label class="luxury-label" for="contact-email">Email Address *</label>
+                <input type="email" id="contact-email" class="luxury-input" placeholder="your@email.com" required>
+              </div>
+
+              <div>
+                <label class="luxury-label" for="contact-service">Service of Interest</label>
+                <select id="contact-service" class="luxury-input">
+                  <option value="Birth Chart (Janam Kundli) Reading">Birth Chart (Janam Kundli) Reading</option>
+                  <option value="Horoscope or Natal Chart Transit Forecast">Horoscope or Natal Chart Transit Forecast</option>
+                  <option value="Number Prasanam (KP 1-249 Horary Inquiry)">Number Prasanam (KP 1-249 Horary Inquiry)</option>
+                  <option value="Vedic &amp; Chaldean Numerology Alignment">Vedic &amp; Chaldean Numerology Alignment</option>
+                  <option value="Gemstone Inquiry &amp; Order">Gemstone Inquiry &amp; Order</option>
+                  <option value="16-Zone Vastu Shastra Site / Blueprint Audit">16-Zone Vastu Shastra Site / Blueprint Audit</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="luxury-label" for="contact-message">Inquiry / Birth Details (DOB, Time, Place) *</label>
+                <textarea id="contact-message" rows="3" class="luxury-input" placeholder="How may Shree Karthik assist your life path?" required></textarea>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                <button type="submit" class="btn-gold-primary flex-1 py-3 text-xs">
+                  <span>Send Sanctuary Message ✦</span>
+                </button>
+                <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology" target="_blank" rel="noopener noreferrer" class="btn-whatsapp py-3 px-5 text-xs justify-center">
+                  <span>💬 WhatsApp</span>
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GEMSTONE ORDERING & CHECKOUT MODAL -->
+  <div id="gemstone-order-modal" class="fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white max-w-2xl w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-6 sm:p-8 relative my-8">
+      <button id="close-gem-order-modal" class="absolute top-4 right-4 text-stone-400 hover:text-stone-900 font-serif text-xl cursor-pointer">✕</button>
+
+      <div class="flex items-center gap-3 pb-4 border-b border-yellow-900/15">
+        <div class="w-10 h-10 rounded-full bg-yellow-100 border border-yellow-600 flex items-center justify-center text-lg">💎</div>
+        <div>
+          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Certified Vedic Gemstone</span>
+          <h3 id="order-modal-gem-title" class="font-serif text-xl font-bold text-stone-900">Burmese Pigeon Blood Ruby</h3>
+          <p id="order-modal-gem-origin" class="text-xs text-stone-500 font-serif">Mogok, Burma • Natural Gemstone</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-6 items-center">
+        <!-- Gemstone Visual Preview -->
+        <div class="md:col-span-5 rounded-xl border border-yellow-800/30 h-44 bg-gradient-to-b from-[#FFFDF7] to-[#F5ECE0] relative flex items-center justify-center p-4">
+          <div id="order-modal-gem-svg" class="w-36 h-36 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Cost of Gemstone Summary -->
+        <div class="md:col-span-7 p-6 rounded-xl bg-yellow-50/80 border border-yellow-800/30 flex flex-col justify-center space-y-2">
+          <span class="text-xs text-stone-500 uppercase font-serif font-bold tracking-wider block">Cost of Gemstone</span>
+          <div class="flex items-baseline gap-2">
+            <span id="order-price-grand-total" class="font-serif text-3xl font-black gold-gradient-text">₹67,050</span>
+            <span class="text-xs text-yellow-950 font-bold bg-yellow-100 border border-yellow-700/40 px-2 py-0.5 rounded">INR (₹)</span>
+          </div>
+          <p class="text-[11px] text-stone-600">Pure natural Vedic gemstone tailored to selected weight.</p>
+        </div>
+      </div>
+
+      <!-- Checkout Form -->
+      <form id="gemstone-checkout-form" class="space-y-4">
+        <div>
+          <label class="luxury-label" for="order-gem-ratti">Selected Weight (Ratti / Carat)</label>
+          <select id="order-gem-ratti" class="luxury-input"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="luxury-label" for="order-buyer-name">Seeker Full Name</label>
+            <input type="text" id="order-buyer-name" class="luxury-input" placeholder="e.g. Anand Varma" required>
+          </div>
+          <div>
+            <label class="luxury-label" for="order-buyer-gotra">Gotra / Birth Moon Sign (Optional)</label>
+            <input type="text" id="order-buyer-gotra" class="luxury-input" placeholder="e.g. Kashyapa / Leo (Simha)">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="luxury-label" for="order-buyer-email">Email for Lab Certificate</label>
+            <input type="email" id="order-buyer-email" class="luxury-input" placeholder="your@email.com" required>
+          </div>
+          <div>
+            <label class="luxury-label" for="order-buyer-phone">Phone / WhatsApp</label>
+            <input type="tel" id="order-buyer-phone" class="luxury-input" placeholder="+91 / +1 ..." required>
+          </div>
+        </div>
+
+        <div>
+          <label class="luxury-label" for="order-buyer-address">Complete Shipping Address (Insured Courier)</label>
+          <textarea id="order-buyer-address" rows="2" class="luxury-input" placeholder="Street Address, City, Postal Code, Country" required></textarea>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="btn-gold-primary w-full py-3.5 text-xs font-serif uppercase tracking-wider font-bold">
+            Confirm &amp; Place Gemstone Order ✦
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FLOATING QUICK CONSULTATION ACTION BUTTON -->
+  <div class="floating-gold-pill">
+    <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology%2C%20I%20would%20like%20to%20consult%20with%20you." target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-5 py-3 rounded-full font-serif font-bold text-xs uppercase tracking-wider shadow-2xl border border-emerald-400 hover:scale-105 transition-transform">
+      <span class="text-base">💬</span>
+      <span>Chat on WhatsApp</span>
+    </a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-yellow-800/30 pt-16 pb-12 relative z-20">
+    <div class="luxury-container">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-yellow-900/15">
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border border-yellow-700 bg-yellow-100 flex items-center justify-center overflow-hidden p-0.5">
+              <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-bold text-lg\'>ॐ</span>'">
+            </div>
+            <span class="font-serif font-black tracking-[0.16em] gold-gradient-text">SHREE KARTHIK SCIENCE OF ASTROLOGY</span>
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed max-w-sm">
+            Professional astrology services dedicated to guiding your life through ancient Vedic wisdom and modern astronomical understanding.
+          </p>
+          <div class="text-[11px] text-yellow-900 font-serif font-bold space-y-1">
+            <div>📧 Email: <a href="mailto:shreekarthikscienceofastrology@gmail.com" class="hover:underline">shreekarthikscienceofastrology@gmail.com</a></div>
+            <div>📱 WhatsApp / Phone: <a href="https://wa.me/919655375550" class="hover:underline">+91 96553 75550</a></div>
+            <div>📍 Location: Coimbatore, Tamil Nadu, India</div>
+          </div>
+        </div>
+
+        <div class="md:col-span-3 space-y-2 text-xs">
+          <h4 class="font-serif font-bold uppercase tracking-wider text-stone-900 text-sm mb-3">Quick Navigation</h4>
+          <div><a href="/" class="text-stone-600 hover:text-yellow-900 transition-colors">Home</a></div>
+          <div><a href="/about" class="text-stone-600 hover:text-yellow-900 transition-colors font-bold text-yellow-900">About Shree Karthik</a></div>
+          <div><a href="#services-showcase" class="text-stone-600 hover:text-yellow-900 transition-colors">Our 6 Core Services</a></div>
+          <div><a href="#gemstones-section" class="text-stone-600 hover:text-yellow-900 transition-colors">Gemstones</a></div>
+          <div><a href="/contact" class="text-stone-600 hover:text-yellow-900 transition-colors font-bold text-yellow-900">Contact &amp; Location</a></div>
+          <div><a href="/admin" class="text-stone-600 hover:text-yellow-900 transition-colors">Admin Sanctuary</a></div>
+        </div>
+
+        <div class="md:col-span-4 space-y-3">
+          <h4 class="font-serif font-bold uppercase tracking-wider text-stone-900 text-sm mb-2">WhatsApp Direct Connect</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Get personalized guidance about consultations, predictions, and gemstones directly on WhatsApp with Shree Karthik.
+          </p>
+          <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology" target="_blank" rel="noopener noreferrer" class="btn-whatsapp text-xs py-3 px-5 inline-flex items-center gap-2">
+            <span>💬 Open WhatsApp (+91 96553 75550)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-4">
+        <p>© 2026 Shree Karthik Science of Astrology. All rights reserved. Crafted with White &amp; Antique Gold Majesty. In partnership with <a href="https://www.netcraftstudios.org" target="_blank" class="text-yellow-900 font-bold hover:underline">Netcraft Studios</a>.</p>
+        <div class="flex items-center gap-6 font-serif">
+          <a href="/" class="hover:text-yellow-900">Home Sanctuary</a>
+          <a href="/about" class="hover:text-yellow-900">About</a>
+          <a href="/contact" class="hover:text-yellow-900">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core Scripts -->
+  <script src="js/zodiac-data.js"></script>
+  <script src="js/gemstones-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

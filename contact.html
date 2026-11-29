@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | Shree Karthik Science of Astrology — Coimbatore, Tamil Nadu</title>
+  <meta name="description" content="Contact Shree Karthik. Connect directly via WhatsApp (+91 96553 75550), email, or visit our sanctuary in Coimbatore, Tamil Nadu for authentic Vedic consultations.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="images/logo.png">
+
+  <!-- Suppress Tailwind Play CDN development warning in browser console -->
+  <script>
+    (function(){
+      const origWarn = console.warn;
+      console.warn = function(...args) {
+        if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+        origWarn.apply(console, args);
+      };
+    })();
+  </script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#FAF6EA',
+              100: '#F3E6C2',
+              200: '#E6CB85',
+              300: '#D1A848',
+              400: '#B8861B',
+              500: '#9B6E13',
+              600: '#825A0B',
+              700: '#6A4706',
+              800: '#523503',
+              900: '#382301',
+            }
+          },
+          fontFamily: {
+            serif: ['Arial', 'Helvetica', 'sans-serif'],
+            decorative: ['Arial', 'Helvetica', 'sans-serif'],
+            script: ['Arial', 'Helvetica', 'sans-serif'],
+            sans: ['Arial', 'Helvetica', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Luxury White & Dark Gold Stylesheet -->
+  <link rel="stylesheet" href="css/luxury-gold.css">
+</head>
+<body class="relative selection:bg-yellow-200 selection:text-yellow-900">
+
+  <!-- Interactive Canvas for Celestial Constellations -->
+  <canvas id="celestial-canvas"></canvas>
+
+  <!-- Ambient Gold Light Glow Orbs -->
+  <div class="gold-ambient-glow" style="top: -100px; left: 10%;"></div>
+  <div class="gold-ambient-glow" style="top: 800px; right: 5%;"></div>
+
+  <!-- MAIN NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-yellow-700/35 shadow-sm transition-all">
+    <div class="luxury-container py-3 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-full border-2 border-yellow-700 bg-gradient-to-br from-yellow-100 via-amber-200 to-yellow-600 flex items-center justify-center shadow-md shadow-yellow-800/30 group-hover:scale-105 transition-transform overflow-hidden p-0.5">
+          <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-stone-950 font-serif font-black text-xl\'>ॐ</span>'">
+        </div>
+        <div>
+          <span class="font-serif font-black tracking-[0.16em] text-base sm:text-lg gold-gradient-text block leading-tight">
+            SHREE KARTHIK
+          </span>
+          <span class="text-[10px] uppercase font-serif tracking-[0.24em] text-yellow-900 block font-bold">
+            Science of Astrology
+          </span>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden xl:flex items-center gap-5 text-[11px] font-serif uppercase tracking-wider font-bold text-stone-700 whitespace-nowrap">
+        <a href="/" class="nav-link hover:text-yellow-900 transition-colors">Home</a>
+        <a href="/about" class="nav-link hover:text-yellow-900 transition-colors">About</a>
+        <a href="/#services-showcase" class="nav-link hover:text-yellow-900 transition-colors">Our Services</a>
+        <a href="/#gemstones-section" class="nav-link hover:text-yellow-900 transition-colors flex items-center gap-1.5">
+          <span>Gemstones</span>
+          <span class="text-[9px] bg-yellow-100 text-yellow-950 px-2 py-0.5 rounded-full border border-yellow-600/40 font-bold uppercase tracking-wider">Order Gems</span>
+        </a>
+        <a href="/contact" class="nav-link active text-yellow-900 font-extrabold transition-colors">Contact</a>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Dark Mode / Light Mode Toggle Button -->
+        <button id="toggle-theme-btn" class="py-1.5 px-3 rounded-full border border-yellow-700/40 bg-yellow-50/70 hover:bg-yellow-100/80 transition-colors flex items-center gap-1.5 text-[11px] text-yellow-950 cursor-pointer shadow-sm font-serif font-bold whitespace-nowrap" title="Toggle Dark / Light Mode">
+          <span id="theme-btn-icon" class="text-sm">🌙</span>
+          <span id="theme-btn-text" class="tracking-wide uppercase">Dark Mode</span>
+        </button>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button id="mobile-menu-btn" class="xl:hidden p-2 rounded-lg border border-yellow-700/40 text-stone-800 hover:text-yellow-900 hover:bg-yellow-50/60" aria-label="Toggle Navigation Menu">
+          <span class="text-xl">☰</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="hidden xl:hidden border-t border-yellow-700/30 bg-white/98 backdrop-blur-lg px-6 py-5 space-y-4 shadow-xl">
+      <div class="flex flex-col space-y-3 font-serif text-sm font-bold uppercase tracking-wider text-stone-800">
+        <a href="/" class="hover:text-yellow-900 py-1">Home</a>
+        <a href="/about" class="hover:text-yellow-900 py-1">About Us</a>
+        <a href="/#services-showcase" class="hover:text-yellow-900 py-1">Our 6 Services</a>
+        <a href="/#gemstones-section" class="hover:text-yellow-900 py-1 flex items-center justify-between">
+          <span>Precious Gemstones</span>
+          <span class="text-[9px] bg-yellow-200 text-yellow-950 px-2 py-0.5 rounded-full">Order Gems</span>
+        </a>
+        <a href="/contact" class="text-yellow-900 py-1 font-black">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTACT HERO BANNER -->
+  <section class="py-20 sacred-grid-bg border-b border-yellow-800/25 relative overflow-hidden">
+    <div class="luxury-container text-center max-w-4xl mx-auto space-y-4">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-yellow-700/40 text-[11px] font-serif font-bold text-yellow-950 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-yellow-700 animate-pulse"></span>
+        Direct Seeker Concierge • Confidential &amp; Reverent
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-black text-stone-900 leading-tight">
+        Get in <span class="gold-gradient-text gold-shimmer-text">Touch</span>
+      </h1>
+
+      <p class="text-stone-700 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-serif">
+        "Ready to start your astrological journey? Connect with Shree Karthik today for personal guidance about consultations, predictions, and authentic gemstones."
+      </p>
+    </div>
+  </section>
+
+  <!-- CONTACT DETAILS & INTERACTIVE INQUIRY FORM -->
+  <section class="py-20 bg-white border-b border-yellow-800/25">
+    <div class="luxury-container">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <!-- Direct Contact Cards Column -->
+        <div class="lg:col-span-5 space-y-6">
+          <span class="text-xs font-serif uppercase tracking-[0.25em] text-yellow-900 font-bold block">Sanctuary Coordinates</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 leading-tight">
+            Connect Directly with <span class="gold-gradient-text">Shree Karthik</span>
+          </h2>
+
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Whether you reside in Tamil Nadu or anywhere across the globe, we offer direct in-person sanctuary sessions, encrypted video appointments, and prompt WhatsApp voice guidance.
+          </p>
+
+          <!-- Contact Cards -->
+          <div class="space-y-4 pt-2">
+            <!-- WhatsApp & Phone -->
+            <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology%2C%20I%20would%20like%20to%20inquire%20about%20a%20consultation." target="_blank" rel="noopener noreferrer" class="luxury-card p-5 block group hover:border-yellow-700 transition-all">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-300 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+                  💬
+                </div>
+                <div>
+                  <span class="text-[10px] font-serif uppercase tracking-wider text-emerald-800 font-bold block">WhatsApp &amp; Voice Call</span>
+                  <div class="font-serif text-lg font-bold text-stone-900 group-hover:text-yellow-900 mt-0.5">+91 96553 75550</div>
+                  <p class="text-[11px] text-stone-500 mt-1">Instant messaging &amp; audio message consultations</p>
+                </div>
+              </div>
+            </a>
+
+            <!-- Email -->
+            <a href="mailto:shreekarthikscienceofastrology@gmail.com" class="luxury-card p-5 block group hover:border-yellow-700 transition-all">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full bg-yellow-50 border border-yellow-300 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+                  📧
+                </div>
+                <div>
+                  <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block">Official Sanctuary Email</span>
+                  <div class="font-serif text-sm sm:text-base font-bold text-stone-900 group-hover:text-yellow-900 mt-0.5 break-all">shreekarthikscienceofastrology@gmail.com</div>
+                </div>
+              </div>
+            </a>
+
+            <!-- Physical Location -->
+            <div class="luxury-card p-5">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full bg-yellow-50 border border-yellow-300 flex items-center justify-center text-2xl shrink-0">
+                  📍
+                </div>
+                <div>
+                  <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block">Physical Location</span>
+                  <div class="font-serif text-base font-bold text-stone-900 mt-0.5">Coimbatore, Tamil Nadu, India</div>
+                  <p class="text-[11px] text-stone-500 mt-1">In-person consultations by consecrated prior appointment</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Consultation Hours -->
+            <div class="luxury-card p-5 bg-[#F8F4EA]/50">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full bg-yellow-100 border border-yellow-400 flex items-center justify-center text-2xl shrink-0">
+                  ⏳
+                </div>
+                <div class="text-xs">
+                  <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block">Consultation Hours (IST)</span>
+                  <div class="font-bold text-stone-900 mt-1">Monday – Saturday: 09:00 AM to 08:00 PM</div>
+                  <div class="text-stone-600 mt-0.5">Sunday: 10:00 AM to 02:00 PM (Prior Appointment)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Inquiry / Appointment Form Column -->
+        <div class="lg:col-span-7">
+          <div class="luxury-card p-8 sm:p-10 border-2 border-yellow-700 shadow-2xl relative gold-corners">
+            <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block mb-1">Send a Reverent Inquiry</span>
+            <h3 class="font-serif text-2xl font-bold text-stone-900 mb-2">
+              Book Appointment or Inquire
+            </h3>
+            <p class="text-xs text-stone-600 mb-6 leading-relaxed">
+              Fill in your details below. Once submitted, our concierge will respond promptly, and you may also transmit the details directly to Shree Karthik's WhatsApp.
+            </p>
+
+            <form id="sanctuary-contact-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="luxury-label" for="contact-name">Your Full Name *</label>
+                  <input type="text" id="contact-name" class="luxury-input" placeholder="e.g. Ramesh Krishnan" required>
+                </div>
+                <div>
+                  <label class="luxury-label" for="contact-phone">WhatsApp / Phone Number *</label>
+                  <input type="tel" id="contact-phone" class="luxury-input" placeholder="+91 96553 75550" required>
+                </div>
+              </div>
+
+              <div>
+                <label class="luxury-label" for="contact-email">Email Address *</label>
+                <input type="email" id="contact-email" class="luxury-input" placeholder="your@email.com" required>
+              </div>
+
+              <div>
+                <label class="luxury-label" for="contact-service">Service of Interest</label>
+                <select id="contact-service" class="luxury-input">
+                  <option value="Birth Chart (Janam Kundli) Reading">Birth Chart (Janam Kundli) Reading</option>
+                  <option value="Horoscope or Natal Chart Transit Forecast">Horoscope or Natal Chart Transit Forecast</option>
+                  <option value="Number Prasanam (KP 1-249 Horary Inquiry)">Number Prasanam (KP 1-249 Horary Inquiry)</option>
+                  <option value="Vedic &amp; Chaldean Numerology Alignment">Vedic &amp; Chaldean Numerology Alignment</option>
+                  <option value="Gemstone Inquiry &amp; Order">Gemstone Inquiry &amp; Order</option>
+                  <option value="16-Zone Vastu Shastra Site / Blueprint Audit">16-Zone Vastu Shastra Site / Blueprint Audit</option>
+                  <option value="Master Guidance (Kundli + Gems + Dasha)">Master Guidance (Kundli + Gems + Dasha)</option>
+                  <option value="General Spiritual Guidance">General Spiritual Guidance</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="luxury-label" for="contact-message">Inquiry / Birth Particulars (Date, Time, Place) *</label>
+                <textarea id="contact-message" rows="4" class="luxury-input" placeholder="Please describe your key questions or include Date of Birth, Exact Time, and City of Birth..." required></textarea>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                <button type="submit" class="btn-gold-primary flex-1 py-3.5 text-xs font-serif uppercase tracking-wider font-bold">
+                  <span>Send Sanctuary Message ✦</span>
+                </button>
+                <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology%2C%20I%20would%20like%20to%20book%20a%20consultation." target="_blank" rel="noopener noreferrer" class="btn-whatsapp py-3.5 px-6 text-xs justify-center">
+                  <span>💬 Chat on WhatsApp</span>
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-yellow-800/30 pt-16 pb-12 relative z-20">
+    <div class="luxury-container">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-yellow-900/15">
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border border-yellow-700 bg-yellow-100 flex items-center justify-center overflow-hidden p-0.5">
+              <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-bold text-lg\'>ॐ</span>'">
+            </div>
+            <span class="font-serif font-black tracking-[0.16em] gold-gradient-text">SHREE KARTHIK SCIENCE OF ASTROLOGY</span>
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed max-w-sm">
+            Professional astrology services dedicated to guiding your life through ancient Vedic wisdom and modern astronomical understanding.
+          </p>
+          <div class="text-[11px] text-yellow-900 font-serif font-bold space-y-1">
+            <div>📧 Email: <a href="mailto:shreekarthikscienceofastrology@gmail.com" class="hover:underline">shreekarthikscienceofastrology@gmail.com</a></div>
+            <div>📱 WhatsApp / Phone: <a href="https://wa.me/919655375550" class="hover:underline">+91 96553 75550</a></div>
+            <div>📍 Location: Coimbatore, Tamil Nadu, India</div>
+          </div>
+        </div>
+
+        <div class="md:col-span-3 space-y-2 text-xs">
+          <h4 class="font-serif font-bold uppercase tracking-wider text-stone-900 text-sm mb-3">Quick Links</h4>
+          <div><a href="/" class="text-stone-600 hover:text-yellow-900 transition-colors">Home</a></div>
+          <div><a href="/about" class="text-stone-600 hover:text-yellow-900 transition-colors">About Shree Karthik</a></div>
+          <div><a href="/#services-showcase" class="text-stone-600 hover:text-yellow-900 transition-colors">Our 6 Core Services</a></div>
+          <div><a href="/#gemstones-section" class="text-stone-600 hover:text-yellow-900 transition-colors">Gemstones</a></div>
+          <div><a href="/contact" class="text-stone-600 hover:text-yellow-900 transition-colors font-bold text-yellow-900">Contact &amp; Location</a></div>
+          <div><a href="/admin" class="text-stone-600 hover:text-yellow-900 transition-colors">Admin Sanctuary</a></div>
+        </div>
+
+        <div class="md:col-span-4 space-y-3">
+          <h4 class="font-serif font-bold uppercase tracking-wider text-stone-900 text-sm mb-2">WhatsApp Direct Connect</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Get personalized guidance about consultations, predictions, and gemstones directly on WhatsApp with Shree Karthik.
+          </p>
+          <a href="https://wa.me/919655375550?text=Hello%20Shree%20Karthik%20Science%20of%20Astrology" target="_blank" rel="noopener noreferrer" class="btn-whatsapp text-xs py-3 px-5 inline-flex items-center gap-2">
+            <span>💬 Open WhatsApp (+91 96553 75550)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-4">
+        <p>© 2026 Shree Karthik Science of Astrology. All rights reserved. Crafted with White &amp; Antique Gold Majesty. In partnership with <a href="https://www.netcraftstudios.org" target="_blank" class="text-yellow-900 font-bold hover:underline">Netcraft Studios</a>.</p>
+        <div class="flex items-center gap-6 font-serif">
+          <a href="/" class="hover:text-yellow-900">Home Sanctuary</a>
+          <a href="/about" class="hover:text-yellow-900">About</a>
+          <a href="/contact" class="hover:text-yellow-900">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/app.js"></script>
+</body>
+</html>
