@@ -24,7 +24,7 @@ class MoonTransitEngine {
     let spiritualAction = 'Seed new aspirations, consecrate sacred goals, and practice silent meditation.';
 
     if (moonAge < 1.84566) {
-      phaseName = 'New Moon (Amavasya)';
+      phaseName = 'New Moon';
       phaseCode = 'new';
     } else if (moonAge < 5.53699) {
       phaseName = 'Waxing Crescent';
@@ -42,7 +42,7 @@ class MoonTransitEngine {
       phaseDescription = 'The moon swells with luminous gold energy, refining all works.';
       spiritualAction = 'Fine-tune creative endeavors, practice patience, and cultivate gratitude.';
     } else if (moonAge < 16.61096) {
-      phaseName = 'Full Moon (Purnima)';
+      phaseName = 'Full Moon';
       phaseCode = 'full';
       phaseDescription = 'Peak radiance. The full disc casts sovereign light over all creation.';
       spiritualAction = 'Celebrate culminations, charge crystals under lunar beams, and radiate magnanimity.';
@@ -62,7 +62,7 @@ class MoonTransitEngine {
       phaseDescription = 'The gentle surrender before the cosmic rebirth.';
       spiritualAction = 'Deep restorative rest, dreamwork, surrender to divine order, and spiritual bathing.';
     } else {
-      phaseName = 'New Moon (Amavasya)';
+      phaseName = 'New Moon';
       phaseCode = 'new';
     }
 
@@ -79,7 +79,7 @@ class MoonTransitEngine {
       moonAgeDays: moonAge.toFixed(1),
       illumination,
       moonSign: moonSign.name,
-      moonSignSanskrit: moonSign.sanskrit,
+      moonSignSanskrit: moonSign.name,
       phaseDescription,
       spiritualAction
     };
@@ -88,7 +88,7 @@ class MoonTransitEngine {
   static getMajorTransits() {
     return [
       {
-        planet: 'Jupiter (Guru)',
+        planet: 'Jupiter',
         status: 'Exalted Momentum',
         badge: 'Benefic Ray',
         zodiacPlacement: 'Gemini entering Cancer',
@@ -96,10 +96,10 @@ class MoonTransitEngine {
         icon: '♃'
       },
       {
-        planet: 'Saturn (Shani)',
+        planet: 'Saturn',
         status: 'Karmic Crucible',
         badge: 'Major Transit',
-        zodiacPlacement: 'Pisces (Meena Rashi)',
+        zodiacPlacement: 'Pisces',
         significance: 'Spiritual restructuring of the collective psyche. Dissolves illusions and anchors genuine contemplative mastery and compassionate service into tangible reality.',
         icon: '♄'
       },
@@ -112,7 +112,7 @@ class MoonTransitEngine {
         icon: '☊'
       },
       {
-        planet: 'Mercury (Budha)',
+        planet: 'Mercury',
         status: 'Upcoming Retrograde',
         badge: 'Introspection Window',
         zodiacPlacement: 'Air & Earth Sign Cycles',

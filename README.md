@@ -35,13 +35,9 @@
    - Harmonic resonance score evaluating whether the seeker's name vibration aligns with their destiny, with Acharya Shree Karthik's phonetic spelling tuning advice.
 
 5. **Certified Gemologist & Luxury Online Boutique**
-   - 100% natural, untreated Navaratna gemstones hand-selected by Gemologist Acharya Shree Karthik.
-   - High-definition gemstone imagery with origin highlights (*Mogok Burma, Ceylon Sri Lanka, Zambian Mines, Kashmir Highlands*).
-   - Complete **Online Ordering System**:
-     - Custom Ratti / Carat weight selection.
-     - Custom settings: 22K Hallmarked Yellow Gold Ring, Pure 925 Silver Ring/Pendant, 18K White Gold, Panchadhatu, or Loose Gem.
-     - **Vedic Prana Pratishtha Consecration**: Energized in buyer's Gotra and Nakshatra before dispatch.
-     - Real-time multi-currency pricing switch: **USD ($)** and **INR (₹)**.
+   - Gemstones are published to the catalog through the Admin page.
+   - The catalog and checkout use the same fixed INR price entered by the Admin.
+   - Orders include the selected gemstone, customer details, shipping address, and consecration request.
 
 6. **Vedic Vastu Shastra (16-Zone Energy Audit)**
    - Spatial energy analysis for residential, luxury estate, and commercial premises.
@@ -77,6 +73,13 @@ Open your browser to:
 **`http://localhost:3000`**
 
 Or double-click [index.html](file:///d:/Netcraft%20Studio/scienceofastrology/index.html) to open directly in any web browser.
+
+### SMTP Email Configuration
+The Java backend reads SMTP settings from the root `.env` file. The file is ignored by Git so credentials are not committed. Enter the sending mailbox and its app-specific password in `.env`, then restart the Java backend. The recipient for contact inquiries and gemstone order notifications is `shreekarthikscienceofastrology@gmail.com`. Admin notifications and customer order/contact confirmations use branded HTML emails with a plain-text fallback.
+
+For Gmail, use `smtp.gmail.com` on port `465`, and create an App Password for the sending account. Never use your regular Gmail password or commit `.env`.
+
+Start the Java backend using `run-server.bat`; it serves the admin route and APIs. If another server already occupies port 3000, run `run-server.bat 3001` to use port 3001, then open `http://localhost:3001/updates` for the admin page.
 
 ---
 

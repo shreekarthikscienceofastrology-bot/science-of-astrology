@@ -53,9 +53,9 @@ const ZODIAC_NAMES = [
   'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
 ];
 
-const SANSKRIT_ZODIAC = [
-  'Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya',
-  'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'
+const ENGLISH_ZODIAC = [
+  'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+  'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
 ];
 
 /**
@@ -140,13 +140,13 @@ class AstroCalculator {
     // Planets list
     const planetsRaw = [
       { name: 'Ascendant', deg: finalAsc, sanskrit: 'Lagna' },
-      { name: 'Sun', deg: adjust(sunTrop), sanskrit: 'Surya' },
-      { name: 'Moon', deg: adjust(moonTrop), sanskrit: 'Chandra' },
-      { name: 'Mercury', deg: adjust(mercTrop), sanskrit: 'Budha' },
-      { name: 'Venus', deg: adjust(venTrop), sanskrit: 'Shukra' },
-      { name: 'Mars', deg: adjust(marsTrop), sanskrit: 'Mangala' },
-      { name: 'Jupiter', deg: adjust(jupTrop), sanskrit: 'Guru' },
-      { name: 'Saturn', deg: adjust(satTrop), sanskrit: 'Shani' },
+      { name: 'Sun', deg: adjust(sunTrop), sanskrit: 'Sun' },
+      { name: 'Moon', deg: adjust(moonTrop), sanskrit: 'Moon' },
+      { name: 'Mercury', deg: adjust(mercTrop), sanskrit: 'Mercury' },
+      { name: 'Venus', deg: adjust(venTrop), sanskrit: 'Venus' },
+      { name: 'Mars', deg: adjust(marsTrop), sanskrit: 'Mars' },
+      { name: 'Jupiter', deg: adjust(jupTrop), sanskrit: 'Jupiter' },
+      { name: 'Saturn', deg: adjust(satTrop), sanskrit: 'Saturn' },
       { name: 'Rahu', deg: adjust(rahuTrop), sanskrit: 'Rahu' },
       { name: 'Ketu', deg: adjust(ketuTrop), sanskrit: 'Ketu' },
       { name: 'Uranus', deg: adjust(uranTrop), sanskrit: 'Uranus' },
@@ -173,33 +173,33 @@ class AstroCalculator {
       // Dignities
       let dignity = 'Neutral';
       if (p.name === 'Sun') {
-        if (signIndex === 0) dignity = 'Exalted (Uchcha)';
-        else if (signIndex === 4) dignity = 'Own Sign (Swakshetra)';
-        else if (signIndex === 6) dignity = 'Debilitated (Neecha)';
+        if (signIndex === 0) dignity = 'Exalted';
+        else if (signIndex === 4) dignity = 'Own Sign';
+        else if (signIndex === 6) dignity = 'Debilitated';
       } else if (p.name === 'Moon') {
-        if (signIndex === 1) dignity = 'Exalted (Uchcha)';
-        else if (signIndex === 3) dignity = 'Own Sign (Swakshetra)';
-        else if (signIndex === 7) dignity = 'Debilitated (Neecha)';
+        if (signIndex === 1) dignity = 'Exalted';
+        else if (signIndex === 3) dignity = 'Own Sign';
+        else if (signIndex === 7) dignity = 'Debilitated';
       } else if (p.name === 'Jupiter') {
-        if (signIndex === 3) dignity = 'Exalted (Uchcha)';
-        else if (signIndex === 8 || signIndex === 11) dignity = 'Own Sign (Swakshetra)';
-        else if (signIndex === 9) dignity = 'Debilitated (Neecha)';
+        if (signIndex === 3) dignity = 'Exalted';
+        else if (signIndex === 8 || signIndex === 11) dignity = 'Own Sign';
+        else if (signIndex === 9) dignity = 'Debilitated';
       } else if (p.name === 'Venus') {
-        if (signIndex === 11) dignity = 'Exalted (Uchcha)';
-        else if (signIndex === 1 || signIndex === 6) dignity = 'Own Sign (Swakshetra)';
-        else if (signIndex === 5) dignity = 'Debilitated (Neecha)';
+        if (signIndex === 11) dignity = 'Exalted';
+        else if (signIndex === 1 || signIndex === 6) dignity = 'Own Sign';
+        else if (signIndex === 5) dignity = 'Debilitated';
       } else if (p.name === 'Saturn') {
-        if (signIndex === 6) dignity = 'Exalted (Uchcha)';
-        else if (signIndex === 9 || signIndex === 10) dignity = 'Own Sign (Swakshetra)';
-        else if (signIndex === 0) dignity = 'Debilitated (Neecha)';
+        if (signIndex === 6) dignity = 'Exalted';
+        else if (signIndex === 9 || signIndex === 10) dignity = 'Own Sign';
+        else if (signIndex === 0) dignity = 'Debilitated';
       } else if (p.name === 'Mars') {
-        if (signIndex === 9) dignity = 'Exalted (Uchcha)';
-        else if (signIndex === 0 || signIndex === 7) dignity = 'Own Sign (Swakshetra)';
-        else if (signIndex === 3) dignity = 'Debilitated (Neecha)';
+        if (signIndex === 9) dignity = 'Exalted';
+        else if (signIndex === 0 || signIndex === 7) dignity = 'Own Sign';
+        else if (signIndex === 3) dignity = 'Debilitated';
       } else if (p.name === 'Mercury') {
         if (signIndex === 5) dignity = 'Exalted & Own Sign';
-        else if (signIndex === 2) dignity = 'Own Sign (Swakshetra)';
-        else if (signIndex === 11) dignity = 'Debilitated (Neecha)';
+        else if (signIndex === 2) dignity = 'Own Sign';
+        else if (signIndex === 11) dignity = 'Debilitated';
       }
 
       return {
@@ -207,7 +207,7 @@ class AstroCalculator {
         symbol: PLANET_SYMBOLS[p.name] || '★',
         signIndex,
         signName: ZODIAC_NAMES[signIndex],
-        sanskritSign: SANSKRIT_ZODIAC[signIndex],
+        sanskritSign: ENGLISH_ZODIAC[signIndex],
         formattedDeg: `${degInt}° ${minInt}'`,
         house,
         nakshatraName: nakshatra.name,
@@ -345,7 +345,7 @@ class AstroCalculator {
 
         <!-- Center Sacred Golden Seal -->
         <circle cx="200" cy="200" r="18" fill="rgba(212,175,55,0.12)" stroke="url(#kundliBorderGold)" stroke-width="1.5" />
-        <text x="200" y="205" text-anchor="middle" font-size="13" fill="#B88E28">ॐ</text>
+        <text x="200" y="205" text-anchor="middle" font-size="13" fill="#B88E28">SK</text>
       </svg>
     `;
   }

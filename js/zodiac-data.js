@@ -7,11 +7,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'aries',
     name: 'Aries',
-    sanskrit: 'Mesha (मेष)',
+    sanskrit: 'Aries',
     dates: 'March 21 - April 19',
     element: 'Fire',
     modality: 'Cardinal',
-    ruler: 'Mars (Mangala)',
+    ruler: 'Mars',
     symbol: '♈',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 0-7 7c0 4 3 6 7 11 4-5 7-7 7-11a7 7 0 0 0-7-7z"/><path d="M5 10c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>`,
     quality: 'Initiator & Pioneer',
@@ -28,7 +28,7 @@ const ZODIAC_SIGNS = [
         career: 95,
         wealth: 84,
         vitality: 92,
-        mantra: 'Om Kram Kreem Kroum Sah Bhaumaya Namaha'
+        mantra: 'I act with courage and clear purpose.'
       },
       tomorrow: {
         text: 'The lunar transit shifts focus toward your material foundation. Channel your dynamic momentum into securing contracts and grounding creative breakthroughs.',
@@ -36,7 +36,7 @@ const ZODIAC_SIGNS = [
         career: 90,
         wealth: 91,
         vitality: 86,
-        mantra: 'Om Agnaye Namaha'
+        mantra: 'I meet each challenge with steady confidence.'
       },
       weekly: {
         text: 'A profound cosmic surge of Martian resolve empowers you this week. Planetary aspects favor courageous diplomacy and resolving ancestral or long-standing negotiations.',
@@ -59,11 +59,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'taurus',
     name: 'Taurus',
-    sanskrit: 'Vrishabha (वृषभ)',
+    sanskrit: 'Taurus',
     dates: 'April 20 - May 20',
     element: 'Earth',
     modality: 'Fixed',
-    ruler: 'Venus (Shukra)',
+    ruler: 'Venus',
     symbol: '♉',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M6 4a6 6 0 0 0 12 0"/></svg>`,
     quality: 'Sovereign Builder',
@@ -80,7 +80,7 @@ const ZODIAC_SIGNS = [
         career: 86,
         wealth: 96,
         vitality: 88,
-        mantra: 'Om Shum Shukraya Namaha'
+        mantra: 'I welcome balance, beauty, and stability.'
       },
       tomorrow: {
         text: 'A day to savor the fruits of deliberate labor. Reconnect with tactile earth energies and enjoy restorative luxury with those who honor your peace.',
@@ -88,7 +88,7 @@ const ZODIAC_SIGNS = [
         career: 84,
         wealth: 92,
         vitality: 90,
-        mantra: 'Om Shri Lakshmi Namaha'
+        mantra: 'I value patience and lasting abundance.'
       },
       weekly: {
         text: 'Venusian grace elevates your communication channels. Expect unexpected dividends from past sound investments and peaceful resolutions in domestic matters.',
@@ -111,11 +111,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'gemini',
     name: 'Gemini',
-    sanskrit: 'Mithuna (मिथुन)',
+    sanskrit: 'Gemini',
     dates: 'May 21 - June 20',
     element: 'Air',
     modality: 'Mutable',
-    ruler: 'Mercury (Budha)',
+    ruler: 'Mercury',
     symbol: '♊',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4c8 2 8 2 16 0"/><path d="M4 20c8-2 8-2 16 0"/><line x1="8" y1="4" x2="8" y2="20"/><line x1="16" y1="4" x2="16" y2="20"/></svg>`,
     quality: 'Cosmic Weaver of Intellect',
@@ -132,7 +132,7 @@ const ZODIAC_SIGNS = [
         career: 96,
         wealth: 88,
         vitality: 90,
-        mantra: 'Om Bum Budhaya Namaha'
+        mantra: 'I communicate with clarity and curiosity.'
       },
       tomorrow: {
         text: 'Your communicative charm peaks as the Moon casts golden light on your conversational sphere. Speak your deepest truths with confidence.',
@@ -140,7 +140,7 @@ const ZODIAC_SIGNS = [
         career: 94,
         wealth: 86,
         vitality: 88,
-        mantra: 'Om Saraswatyai Namaha'
+        mantra: 'I learn with an open and focused mind.'
       },
       weekly: {
         text: 'A brilliant week for publishing, networking, and synthesising diverse streams of information. Your wit captures the ear of influential patrons.',
@@ -163,11 +163,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'cancer',
     name: 'Cancer',
-    sanskrit: 'Karka (कर्क)',
+    sanskrit: 'Cancer',
     dates: 'June 21 - July 22',
     element: 'Water',
     modality: 'Cardinal',
-    ruler: 'Moon (Chandra)',
+    ruler: 'Moon',
     symbol: '♋',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="9" r="4"/><circle cx="17" cy="15" r="4"/><path d="M7 5a9 9 0 0 1 9 9"/><path d="M17 19a9 9 0 0 1-9-9"/></svg>`,
     quality: 'Intuitive Guardian of Soul',
@@ -184,7 +184,7 @@ const ZODIAC_SIGNS = [
         career: 84,
         wealth: 89,
         vitality: 87,
-        mantra: 'Om Som Somaya Namaha'
+        mantra: 'I trust my intuition and honor my feelings.'
       },
       tomorrow: {
         text: 'Sanctify your home environment with aromatic essences and golden candlelight. Healing generational emotional currents brings immense serenity.',
@@ -192,7 +192,7 @@ const ZODIAC_SIGNS = [
         career: 82,
         wealth: 87,
         vitality: 89,
-        mantra: 'Om Chandraya Namaha'
+        mantra: 'I create a calm and caring space.'
       },
       weekly: {
         text: 'Intuition guides your professional decisions with laser accuracy. A family legacy matter or property investment receives favorable celestial benedictions.',
@@ -215,11 +215,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'leo',
     name: 'Leo',
-    sanskrit: 'Simha (सिंह)',
+    sanskrit: 'Leo',
     dates: 'July 23 - August 22',
     element: 'Fire',
     modality: 'Fixed',
-    ruler: 'Sun (Surya)',
+    ruler: 'Sun',
     symbol: '♌',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="3"/><path d="M9 16c2.5 0 4.5-2 4.5-5 0-3.5 2-6 5.5-6s5 2 5 5-2 6-4 8"/></svg>`,
     quality: 'Solar Monarch of Light',
@@ -236,7 +236,7 @@ const ZODIAC_SIGNS = [
         career: 99,
         wealth: 94,
         vitality: 98,
-        mantra: 'Om Hram Hreem Hroum Sah Suryaya Namaha'
+        mantra: 'I lead with warmth, courage, and generosity.'
       },
       tomorrow: {
         text: 'A golden opportunity to bestow generosity upon those around you. Magnanimity multiplies your celestial fortune tenfold under this planetary transit.',
@@ -244,7 +244,7 @@ const ZODIAC_SIGNS = [
         career: 97,
         wealth: 92,
         vitality: 96,
-        mantra: 'Om Suryaya Namaha'
+        mantra: 'I express my strengths with confidence.'
       },
       weekly: {
         text: 'Your creative projects catch fire with brilliance. VIPs, executives, and mentors recognize your undeniable merit and offer strategic alliances.',
@@ -267,11 +267,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'virgo',
     name: 'Virgo',
-    sanskrit: 'Kanya (कन्या)',
+    sanskrit: 'Virgo',
     dates: 'August 23 - September 22',
     element: 'Earth',
     modality: 'Mutable',
-    ruler: 'Mercury (Budha)',
+    ruler: 'Mercury',
     symbol: '♍',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14"/><path d="M8 5v14"/><path d="M12 5v14c0 3 2 4 4 4s4-1 4-4v-7c0-2-1-3-3-3s-3 1-3 3"/><path d="M4 5c0 3 2 4 4 4s4-1 4-4"/></svg>`,
     quality: 'Sacred Alchemist of Precision',
@@ -288,7 +288,7 @@ const ZODIAC_SIGNS = [
         career: 97,
         wealth: 93,
         vitality: 90,
-        mantra: 'Om Bum Budhaya Namaha'
+        mantra: 'I bring care and clarity to each task.'
       },
       tomorrow: {
         text: 'Harmonize the physical vessel through wholesome Ayurvedic nourishment and mind-quieting contemplation. Your body signals its precise wellness needs.',
@@ -296,7 +296,7 @@ const ZODIAC_SIGNS = [
         career: 94,
         wealth: 91,
         vitality: 92,
-        mantra: 'Om Dhanvantaraye Namaha'
+        mantra: 'I support my well-being through thoughtful choices.'
       },
       weekly: {
         text: 'Flawless execution is your hallmark this week. Colleagues look to your discernment for strategic direction; your solutions prevent costly missteps.',
@@ -319,11 +319,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'libra',
     name: 'Libra',
-    sanskrit: 'Tula (तुला)',
+    sanskrit: 'Libra',
     dates: 'September 23 - October 22',
     element: 'Air',
     modality: 'Cardinal',
-    ruler: 'Venus (Shukra)',
+    ruler: 'Venus',
     symbol: '♎',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M4 21h16"/><path d="M6 17a6 6 0 0 1 12 0"/></svg>`,
     quality: 'Harmonizer of Sacred Balance',
@@ -340,7 +340,7 @@ const ZODIAC_SIGNS = [
         career: 89,
         wealth: 91,
         vitality: 89,
-        mantra: 'Om Shum Shukraya Namaha'
+        mantra: 'I choose fairness, harmony, and honest connection.'
       },
       tomorrow: {
         text: 'Surround yourself with harmonious environments, sacred geometry, and soothing music. Your aesthetic decisions today will bring enduring admiration.',
@@ -348,7 +348,7 @@ const ZODIAC_SIGNS = [
         career: 90,
         wealth: 92,
         vitality: 91,
-        mantra: 'Om Shanti Shanti Shanti'
+        mantra: 'I bring peace to my thoughts and relationships.'
       },
       weekly: {
         text: 'Contracts signed and alliances forged this week possess exceptional longevity. Your natural diplomacy dissolves long-standing friction effortlessly.',
@@ -371,7 +371,7 @@ const ZODIAC_SIGNS = [
   {
     id: 'scorpio',
     name: 'Scorpio',
-    sanskrit: 'Vrischika (वृश्चिक)',
+    sanskrit: 'Scorpio',
     dates: 'October 23 - November 21',
     element: 'Water',
     modality: 'Fixed',
@@ -392,7 +392,7 @@ const ZODIAC_SIGNS = [
         career: 96,
         wealth: 98,
         vitality: 94,
-        mantra: 'Om Kraam Kreem Kroum Sah Bhaumaya Namaha'
+        mantra: 'I transform challenges into purposeful growth.'
       },
       tomorrow: {
         text: 'A profound spiritual renewal calls you into introspective meditation. Release past energetic attachments into the purifying fire of awareness.',
@@ -400,7 +400,7 @@ const ZODIAC_SIGNS = [
         career: 94,
         wealth: 96,
         vitality: 93,
-        mantra: 'Om Namah Shivaya'
+        mantra: 'I release what no longer serves me.'
       },
       weekly: {
         text: 'Your magnetic presence is irresistible. Secrets come to light that work distinctly in your favor; handle this power with nobility and silence.',
@@ -423,11 +423,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'sagittarius',
     name: 'Sagittarius',
-    sanskrit: 'Dhanu (धनु)',
+    sanskrit: 'Sagittarius',
     dates: 'November 22 - December 21',
     element: 'Fire',
     modality: 'Mutable',
-    ruler: 'Jupiter (Guru / Brihaspati)',
+    ruler: 'Jupiter',
     symbol: '♐',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/><line x1="9" y1="15" x2="15" y2="9"/></svg>`,
     quality: 'Philosopher of Infinite Horizons',
@@ -444,7 +444,7 @@ const ZODIAC_SIGNS = [
         career: 95,
         wealth: 94,
         vitality: 96,
-        mantra: 'Om Gram Greem Groum Sah Gurave Namaha'
+        mantra: 'I expand my understanding with wisdom and optimism.'
       },
       tomorrow: {
         text: 'An expansive mind sees opportunities where others see obstacles. Share your cosmic optimism with a weary soul who seeks your guidance.',
@@ -452,7 +452,7 @@ const ZODIAC_SIGNS = [
         career: 93,
         wealth: 95,
         vitality: 95,
-        mantra: 'Om Gurave Namaha'
+        mantra: 'I pursue knowledge with an open heart.'
       },
       weekly: {
         text: 'Jupiterian abundance flows unimpeded. Academic, legal, or publishing ventures cross the threshold into glorious success.',
@@ -475,11 +475,11 @@ const ZODIAC_SIGNS = [
   {
     id: 'capricorn',
     name: 'Capricorn',
-    sanskrit: 'Makara (मकर)',
+    sanskrit: 'Capricorn',
     dates: 'December 22 - January 19',
     element: 'Earth',
     modality: 'Cardinal',
-    ruler: 'Saturn (Shani)',
+    ruler: 'Saturn',
     symbol: '♑',
     glyph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14l6-6 4 4 6-6"/><circle cx="18" cy="18" r="3"/><path d="M20 15v3"/></svg>`,
     quality: 'Master of Time & Empire',
@@ -496,7 +496,7 @@ const ZODIAC_SIGNS = [
         career: 99,
         wealth: 96,
         vitality: 92,
-        mantra: 'Om Sham Shanaishcharaya Namaha'
+        mantra: 'I build lasting results through patience and discipline.'
       },
       tomorrow: {
         text: 'Focus on building sustainable systems. The architecture of your routine today guarantees financial and structural freedom tomorrow.',
@@ -504,7 +504,7 @@ const ZODIAC_SIGNS = [
         career: 97,
         wealth: 95,
         vitality: 91,
-        mantra: 'Om Shrim Shanaishcharaya Namaha'
+        mantra: 'I make steady progress toward meaningful goals.'
       },
       weekly: {
         text: 'Your patience yields monumental dividends. A milestone project reaches fruition, cementing your reputation as an undeniable authority.',
@@ -527,7 +527,7 @@ const ZODIAC_SIGNS = [
   {
     id: 'aquarius',
     name: 'Aquarius',
-    sanskrit: 'Kumbha (कुम्भ)',
+    sanskrit: 'Aquarius',
     dates: 'January 20 - February 18',
     element: 'Air',
     modality: 'Fixed',
@@ -548,7 +548,7 @@ const ZODIAC_SIGNS = [
         career: 96,
         wealth: 92,
         vitality: 91,
-        mantra: 'Om Ram Rahave Namaha'
+        mantra: 'I welcome new ideas that benefit the wider community.'
       },
       tomorrow: {
         text: 'Bring your humanitarian ethos into practical action. Connecting disparate groups creates an empowering collective resonance.',
@@ -556,7 +556,7 @@ const ZODIAC_SIGNS = [
         career: 95,
         wealth: 91,
         vitality: 90,
-        mantra: 'Om Sham Shanaishcharaya Namaha'
+        mantra: 'I turn original thinking into thoughtful action.'
       },
       weekly: {
         text: 'Uranian flashes of insight illuminate innovative revenue streams. Breakthroughs in digital realms, science, or progressive philanthropy.',
@@ -579,7 +579,7 @@ const ZODIAC_SIGNS = [
   {
     id: 'pisces',
     name: 'Pisces',
-    sanskrit: 'Meena (मीन)',
+    sanskrit: 'Pisces',
     dates: 'February 19 - March 20',
     element: 'Water',
     modality: 'Mutable',
@@ -600,7 +600,7 @@ const ZODIAC_SIGNS = [
         career: 89,
         wealth: 90,
         vitality: 92,
-        mantra: 'Om Gram Greem Groum Sah Gurave Namaha'
+        mantra: 'I meet each day with compassion and imagination.'
       },
       tomorrow: {
         text: 'Immerse your spirit in sacred sound baths or peaceful water sanctuaries. Compassion softens all boundaries and heals karmic knots.',
@@ -608,7 +608,7 @@ const ZODIAC_SIGNS = [
         career: 88,
         wealth: 89,
         vitality: 94,
-        mantra: 'Om Namo Bhagavate Vasudevaya'
+        mantra: 'I find strength in kindness and connection.'
       },
       weekly: {
         text: 'Creative and mystical inspirations reach an exquisite crescendo. Your artistic creations touch the hearts of many with divine grace.',

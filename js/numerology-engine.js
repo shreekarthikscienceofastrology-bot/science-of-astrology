@@ -17,15 +17,15 @@ class NumerologyEngine {
   };
 
   static PLANETARY_NUMBERS = {
-    1: { ruler: 'Sun (Surya)', element: 'Fire', quality: 'Executive Leadership, Sovereignty, Innovation', luckyDays: 'Sunday', luckyColor: 'Gold & Solar Orange', gem: 'Ruby' },
-    2: { ruler: 'Moon (Chandra)', element: 'Water', quality: 'Empathy, Diplomatic Grace, Creative Intuition', luckyDays: 'Monday', luckyColor: 'White & Cream', gem: 'Natural Pearl' },
+    1: { ruler: 'Sun', element: 'Fire', quality: 'Executive Leadership, Sovereignty, Innovation', luckyDays: 'Sunday', luckyColor: 'Gold & Solar Orange', gem: 'Ruby' },
+    2: { ruler: 'Moon', element: 'Water', quality: 'Empathy, Diplomatic Grace, Creative Intuition', luckyDays: 'Monday', luckyColor: 'White & Cream', gem: 'Natural Pearl' },
     3: { ruler: 'Jupiter (Brihaspati)', element: 'Ether', quality: 'Wisdom, Expansion, Teaching, Generosity', luckyDays: 'Thursday', luckyColor: 'Yellow & Saffron', gem: 'Yellow Sapphire' },
     4: { ruler: 'Rahu (Uranus)', element: 'Air', quality: 'Breakthrough Innovation, Strategy, Unconventional Path', luckyDays: 'Saturday', luckyColor: 'Electric Blue & Slate', gem: 'Hessonite' },
-    5: { ruler: 'Mercury (Budha)', element: 'Earth', quality: 'Commerce, Rapid Intellect, Eloquence, Versatility', luckyDays: 'Wednesday', luckyColor: 'Emerald Green', gem: 'Emerald' },
-    6: { ruler: 'Venus (Shukra)', element: 'Water', quality: 'Luxury, Harmony, Aesthetic Magnetism, Romance', luckyDays: 'Friday', luckyColor: 'Champagne & White', gem: 'Diamond' },
+    5: { ruler: 'Mercury', element: 'Earth', quality: 'Commerce, Rapid Intellect, Eloquence, Versatility', luckyDays: 'Wednesday', luckyColor: 'Emerald Green', gem: 'Emerald' },
+    6: { ruler: 'Venus', element: 'Water', quality: 'Luxury, Harmony, Aesthetic Magnetism, Romance', luckyDays: 'Friday', luckyColor: 'Champagne & White', gem: 'Diamond' },
     7: { ruler: 'Ketu (Neptune)', element: 'Ether', quality: 'Deep Mysticism, Occult Research, Spiritual Insight', luckyDays: 'Monday & Thursday', luckyColor: 'Light Green & Gold', gem: 'Cat\'s Eye' },
-    8: { ruler: 'Saturn (Shani)', element: 'Earth', quality: 'Enduring Empires, Karma, Mastery of Time, Real Estate', luckyDays: 'Saturday', luckyColor: 'Deep Blue & Dark Slate', gem: 'Blue Sapphire' },
-    9: { ruler: 'Mars (Mangala)', element: 'Fire', quality: 'Courage, Universal Humanitarianism, Valor, Stamina', luckyDays: 'Tuesday', luckyColor: 'Crimson & Coral Red', gem: 'Red Coral' }
+    8: { ruler: 'Saturn', element: 'Earth', quality: 'Enduring Empires, Karma, Mastery of Time, Real Estate', luckyDays: 'Saturday', luckyColor: 'Deep Blue & Dark Slate', gem: 'Blue Sapphire' },
+    9: { ruler: 'Mars', element: 'Fire', quality: 'Courage, Universal Humanitarianism, Valor, Stamina', luckyDays: 'Tuesday', luckyColor: 'Crimson & Coral Red', gem: 'Red Coral' }
   };
 
   static reduceToSingleDigit(num) {

@@ -1,16 +1,16 @@
 /**
  * SHREE KARTHIK SCIENCE OF ASTROLOGY
- * Vedic Vastu Shastra 16-Zone Energy Engine & Remedial Directory
+ * Vedic Spatial Energy 16-Zone Engine & Remedial Directory
  */
 
 const VASTU_ZONES = [
   {
     id: 'north-east',
-    name: 'North-East (Ishan Kon - ईशान्य)',
+    name: 'North-East',
     deity: 'Lord Shiva & Brihaspati',
     element: 'Water / Pure Ether',
     energyColor: '#E2EEFF',
-    idealFor: 'Puja Room, Meditation Hall, Underground Water Tank, Open Porch',
+    idealFor: 'Prayer Room, Meditation Hall, Underground Water Tank, Open Porch',
     strictlyAvoid: 'Toilets, Kitchen, Heavy Staircase, Master Bedroom, Overhead Tank',
     significance: 'The supreme spiritual corner of the premises. Governs mental clarity, spiritual awakening, children\'s success, and divine prosperity.',
     doshaEffect: 'Blockages here cause severe mental confusion, neurological strain, and heavy medical expenses.',
@@ -18,7 +18,7 @@ const VASTU_ZONES = [
   },
   {
     id: 'east',
-    name: 'East (Purva - पूर्व)',
+    name: 'East',
     deity: 'Lord Indra & Surya Dev',
     element: 'Air / Light Fire',
     energyColor: '#FFF8E1',
@@ -30,7 +30,7 @@ const VASTU_ZONES = [
   },
   {
     id: 'south-east',
-    name: 'South-East (Agneya Kon - आग्नेय)',
+    name: 'South-East',
     deity: 'Lord Agni & Shukra (Venus)',
     element: 'Fire (Agni Tatva)',
     energyColor: '#FFE0B2',
@@ -42,7 +42,7 @@ const VASTU_ZONES = [
   },
   {
     id: 'south',
-    name: 'South (Dakshin - दक्षिण)',
+    name: 'South',
     deity: 'Lord Yama & Mangala (Mars)',
     element: 'Earth / Fire',
     energyColor: '#FFCDD2',
@@ -54,7 +54,7 @@ const VASTU_ZONES = [
   },
   {
     id: 'south-west',
-    name: 'South-West (Nairruti Kon - नैऋत्य)',
+    name: 'South-West',
     deity: 'Nirriti & Rahu',
     element: 'Pure Earth (Prithvi Tatva)',
     energyColor: '#D7CCC8',
@@ -66,8 +66,8 @@ const VASTU_ZONES = [
   },
   {
     id: 'west',
-    name: 'West (Pashchim - पश्चिम)',
-    deity: 'Lord Varuna & Shani (Saturn)',
+    name: 'West',
+    deity: 'Lord Varuna & Saturn',
     element: 'Space / Metal',
     energyColor: '#CFD8DC',
     idealFor: 'Children\'s Study Room, Dining Room, Profit Realization Safe, Overhead Water Tank',
@@ -78,7 +78,7 @@ const VASTU_ZONES = [
   },
   {
     id: 'north-west',
-    name: 'North-West (Vayavya Kon - वायव्य)',
+    name: 'North-West',
     deity: 'Lord Vayu & Chandra (Moon)',
     element: 'Air (Vayu Tatva)',
     energyColor: '#ECEFF1',
@@ -90,7 +90,7 @@ const VASTU_ZONES = [
   },
   {
     id: 'north',
-    name: 'North (Uttar - उत्तर)',
+    name: 'North',
     deity: 'Lord Kuber & Budha (Mercury)',
     element: 'Water (Jal Tatva)',
     energyColor: '#E0F2F1',
@@ -102,7 +102,7 @@ const VASTU_ZONES = [
   },
   {
     id: 'brahmasthan',
-    name: 'Center / Brahmasthan (ब्रह्मस्थान)',
+    name: 'Center',
     deity: 'Lord Brahma (Creator)',
     element: 'Pure Ether / Cosmic Consciousness',
     energyColor: '#FFFDE7',
@@ -136,7 +136,7 @@ class VastuAnalyzer {
         favorable: ['north-east', 'east', 'north'],
         neutral: ['west'],
         unfavorable: ['south-west', 'south', 'south-east'],
-        guidance: 'The divine sanctum thrives in the Ishan Kon (North-East) where cosmic magnetic energy enters.'
+        guidance: 'The sacred space thrives in the North-East, where balanced natural light and airflow support a calm environment.'
       },
       'cash-locker': {
         favorable: ['north', 'south-west'],
@@ -148,7 +148,7 @@ class VastuAnalyzer {
         favorable: ['north-east', 'north', 'east'],
         neutral: ['west'],
         unfavorable: ['south-west', 'south-east'],
-        guidance: 'The main threshold (Simha Dwara) welcomes Lakshmi when placed in auspicious northern or eastern padas.'
+        guidance: 'A main entrance placed on a suitable northern or eastern section can support a welcoming and balanced space.'
       }
     };
 

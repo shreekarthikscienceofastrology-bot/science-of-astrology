@@ -7,7 +7,7 @@ const ORACLE_CARDS = [
   {
     id: 'sun',
     number: 'XIX',
-    name: 'The Golden Sun (Surya)',
+    name: 'The Golden Sun',
     ruler: 'The Sun (Leo)',
     symbol: '☉',
     element: 'Fire',
@@ -31,7 +31,7 @@ const ORACLE_CARDS = [
   {
     id: 'magician',
     number: 'I',
-    name: 'The Alchemist (Budha)',
+    name: 'The Alchemist',
     ruler: 'Mercury (Gemini / Virgo)',
     symbol: '☿',
     element: 'Air / Earth',
@@ -43,7 +43,7 @@ const ORACLE_CARDS = [
   {
     id: 'high-priestess',
     number: 'II',
-    name: 'The High Priestess (Chandra)',
+    name: 'The High Priestess',
     ruler: 'The Moon (Cancer)',
     symbol: '☽',
     element: 'Water',
@@ -67,7 +67,7 @@ const ORACLE_CARDS = [
   {
     id: 'empress',
     number: 'III',
-    name: 'The Empress (Shukra)',
+    name: 'The Empress',
     ruler: 'Venus (Taurus / Libra)',
     symbol: '♀',
     element: 'Earth',
@@ -79,7 +79,7 @@ const ORACLE_CARDS = [
   {
     id: 'hierophant',
     number: 'V',
-    name: 'The Cosmic Sage (Guru)',
+    name: 'The Cosmic Sage',
     ruler: 'Jupiter & Taurus',
     symbol: '♃',
     element: 'Earth',
@@ -91,7 +91,7 @@ const ORACLE_CARDS = [
   {
     id: 'world',
     number: 'XXI',
-    name: 'The Cosmic Sphere (Moksha)',
+    name: 'The Cosmic Sphere (Liberation)',
     ruler: 'Saturn & The Universe',
     symbol: '🪐',
     element: 'Earth / Ether',

@@ -53,7 +53,7 @@
   </script>
 
   <!-- Luxury White & Dark Gold Stylesheet -->
-  <link rel="stylesheet" href="css/luxury-gold.css">
+  <link rel="stylesheet" href="css/luxury-gold.css?v=responsive-english-20261130">
   
   <style>
     .admin-tab-btn.active {
@@ -66,6 +66,46 @@
       border-color: #E6CB85;
       background: rgba(184, 134, 27, 0.18);
       color: #FAF7F0;
+    }
+
+    @media (max-width: 640px) {
+      #admin-header-inner {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      #admin-header-inner > div:first-child {
+        min-width: 0;
+        flex: 1 1 100%;
+      }
+      #admin-header-inner > div:first-child span.gold-gradient-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      #admin-header-controls {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      #admin-tabs {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+      }
+      #admin-tabs .admin-tab-btn {
+        flex: 0 0 auto;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        white-space: nowrap;
+      }
+      #admin-dashboard-screen main {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      .luxury-card {
+        min-width: 0;
+      }
+      #admin-login-screen > div.luxury-card {
+        padding: 1.5rem;
+      }
     }
   </style>
 </head>
@@ -81,7 +121,7 @@
     <div class="luxury-card max-w-md w-full p-8 sm:p-10 text-center border-2 border-yellow-700 shadow-2xl relative z-10 gold-corners bg-white">
       <!-- Sacred Emblem / Logo -->
       <div class="w-16 h-16 mx-auto mb-4 rounded-full border-2 border-yellow-700 bg-yellow-50 flex items-center justify-center p-1 shadow-md">
-        <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-black text-2xl\'>ॐ</span>'">
+        <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-black text-2xl\'>SK</span>'">
       </div>
 
       <span class="text-xs uppercase font-serif tracking-[0.25em] text-yellow-900 font-bold block mb-1">
@@ -91,7 +131,7 @@
         Sanctuary Control
       </h1>
       <p class="text-xs text-stone-600 mb-6">
-        Protected space for managing certified Navaratna gemstones, pricing schedules, and customer consecration orders.
+        Protected space for managing the nine planetary gemstones, pricing schedules, and customer consecration orders.
       </p>
 
       <form id="admin-passcode-form" class="space-y-4">
@@ -133,9 +173,6 @@
       </div>
 
       <!-- Quick Hint for Reviewers -->
-      <div class="mt-3 text-[10px] text-stone-400 italic">
-        Default administrative passcode: <code class="font-mono bg-yellow-100/70 text-yellow-950 px-1.5 py-0.5 rounded font-bold">karthik2026</code>
-      </div>
     </div>
   </div>
 
@@ -146,12 +183,12 @@
     
     <!-- Top Administrative Header -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-yellow-800/25 px-4 sm:px-8 py-3.5 shadow-sm">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div id="admin-header-inner" class="max-w-7xl mx-auto flex items-center justify-between gap-4">
         
         <!-- Logo & Title -->
         <div class="flex items-center gap-3">
           <a href="/" class="w-10 h-10 rounded-full border border-yellow-700 bg-yellow-50 flex items-center justify-center p-0.5 shrink-0 shadow-sm">
-            <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-bold text-lg\'>ॐ</span>'">
+            <img src="images/logo.png" alt="Shree Karthik Logo" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\'text-yellow-950 font-serif font-bold text-lg\'>SK</span>'">
           </a>
           <div>
             <div class="flex items-center gap-2">
@@ -169,7 +206,7 @@
         </div>
 
         <!-- Right Controls -->
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div id="admin-header-controls" class="flex items-center gap-2 sm:gap-3">
           <!-- Back to Public Website -->
           <a href="/" class="btn-gold-outline text-[11px] py-1.5 px-3 whitespace-nowrap hidden md:inline-flex items-center gap-1.5">
             <span>← Public Site</span>
@@ -205,7 +242,7 @@
 
         <!-- Stat 2: Pending Consecration -->
         <div class="luxury-card p-5 border border-yellow-700/30 bg-gradient-to-br from-white to-amber-50/40">
-          <span class="text-[10px] font-serif uppercase tracking-wider text-amber-900 font-bold block mb-1">Awaiting Puja</span>
+          <span class="text-[10px] font-serif uppercase tracking-wider text-amber-900 font-bold block mb-1">Awaiting Ritual</span>
           <div id="stat-pending-consecrations" class="font-serif text-3xl font-black text-amber-800">0</div>
           <span class="text-[11px] text-stone-500 mt-1 block">Pending planetary hora</span>
         </div>
@@ -220,13 +257,13 @@
         <!-- Stat 4: Catalog Stock -->
         <div class="luxury-card p-5 border border-yellow-700/30 bg-gradient-to-br from-white to-yellow-50/40">
           <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block mb-1">Active Catalog</span>
-          <div id="stat-active-gemstones" class="font-serif text-3xl font-black text-stone-900">9 / 9</div>
-          <span class="text-[11px] text-stone-500 mt-1 block">Sacred Navaratna Gems</span>
+          <div id="stat-active-gemstones" class="font-serif text-3xl font-black text-stone-900">0</div>
+          <span class="text-[11px] text-stone-500 mt-1 block">Catalog entries</span>
         </div>
       </section>
 
       <!-- Navigation Tabs -->
-      <section class="border-b border-yellow-800/20 flex gap-2">
+      <section id="admin-tabs" class="border-b border-yellow-800/20 flex gap-2">
         <button 
           id="tab-btn-orders" 
           class="admin-tab-btn active px-5 py-3 rounded-t-xl border-t border-l border-r border-transparent font-serif text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
@@ -240,7 +277,7 @@
           class="admin-tab-btn px-5 py-3 rounded-t-xl border-t border-l border-r border-transparent font-serif text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer text-stone-600 hover:text-stone-900"
         >
           <span>💎 Gemstones Catalog &amp; Pricing</span>
-          <span class="bg-yellow-100 text-yellow-900 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">9 Gems</span>
+          <span class="bg-yellow-100 text-yellow-900 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full"></span>
         </button>
 
         <button 
@@ -275,7 +312,7 @@
             <select id="orders-status-filter" class="luxury-input py-2 text-xs w-auto">
               <option value="all">All Order Statuses</option>
               <option value="Pending Consecration">Pending Consecration</option>
-              <option value="Consecrated in Puja">Consecrated in Puja</option>
+              <option value="Consecrated in Puja">Consecration Complete</option>
               <option value="Dispatched / Courier Tracking Sent">Dispatched / In Transit</option>
               <option value="Delivered">Delivered</option>
             </select>
@@ -288,9 +325,6 @@
             </button>
             <button id="export-orders-btn" class="btn-gold-outline text-xs py-2 px-3 whitespace-nowrap">
               <span>Export CSV</span>
-            </button>
-            <button id="reset-orders-seed-btn" class="text-xs py-2 px-2.5 rounded-lg border border-stone-300 text-stone-600 hover:bg-stone-100" title="Restore Default Seed Orders">
-              ↺ Reset Seed
             </button>
           </div>
         </div>
@@ -320,7 +354,7 @@
           <div id="orders-empty-state" class="hidden py-16 text-center text-stone-500 space-y-2">
             <span class="text-3xl block">📭</span>
             <p class="font-serif font-bold text-sm text-stone-800">No Gemstone Orders Found</p>
-            <p class="text-xs">No orders match the selected search criteria.</p>
+            <p class="text-xs">New orders will appear here when they are placed.</p>
           </div>
         </div>
 
@@ -333,14 +367,16 @@
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl bg-yellow-50/50 border border-yellow-800/20">
           <div>
-            <h3 class="font-serif font-bold text-stone-900 text-base">Navaratna Pricing &amp; Availability Matrix</h3>
+            <h3 class="font-serif font-bold text-stone-900 text-base">Gemstone Pricing &amp; Availability</h3>
             <p class="text-xs text-stone-600">
               Modifications saved here immediately update the pricing and stock badges displayed on the live public website.
             </p>
           </div>
-          <button id="reset-gemstones-defaults-btn" class="btn-gold-outline text-xs py-2 px-3 whitespace-nowrap self-start sm:self-auto">
-            <span>↺ Reset Catalog Defaults</span>
-          </button>
+          <div class="flex gap-2 self-start sm:self-auto">
+            <button id="add-gemstone-btn" class="btn-gold-primary text-xs py-2 px-3 whitespace-nowrap">
+              <span>+ Add Gemstone</span>
+            </button>
+          </div>
         </div>
 
         <!-- Gemstones Management Grid -->
@@ -351,7 +387,7 @@
       </section>
 
       <!-- =====================================================================
-           TAB 3: SUPABASE DATABASE & REALTIME ORDER DISPATCHES
+           TAB 3: SUPABASE DATABASE
            ===================================================================== -->
       <section id="tab-content-supabase" class="hidden space-y-6">
         
@@ -400,42 +436,6 @@
           </form>
         </div>
 
-        <!-- Automated Order Email Notifications Card -->
-        <div class="luxury-card p-6 border border-yellow-700/30 bg-white space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-yellow-800/15">
-            <div>
-              <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Automated Dispatch Log</span>
-              <h3 class="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-                <span>📧 Order Notifications to shreekarthikastrology@gmail.com</span>
-              </h3>
-              <p class="text-xs text-stone-600 mt-0.5">
-                Real-time delivery log of gemstone purchase alerts dispatched directly to the official mailbox.
-              </p>
-            </div>
-            <button id="refresh-email-log-btn" class="btn-gold-outline text-xs py-1.5 px-3 self-start sm:self-auto">
-              <span>↻ Refresh Log</span>
-            </button>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-yellow-50/70 border-b border-yellow-800/20 text-yellow-950 font-serif font-bold uppercase tracking-wider text-[10px]">
-                  <th class="py-2.5 px-3">Timestamp</th>
-                  <th class="py-2.5 px-3">Order Ref</th>
-                  <th class="py-2.5 px-3">Seeker Name</th>
-                  <th class="py-2.5 px-3">Gemstone &amp; Total</th>
-                  <th class="py-2.5 px-3">Recipient Mailbox</th>
-                  <th class="py-2.5 px-3">Status</th>
-                </tr>
-              </thead>
-              <tbody id="email-log-table-body" class="divide-y divide-yellow-900/10">
-                <!-- Populated dynamically via JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
       </section>
 
     </main>
@@ -460,7 +460,7 @@
         <span class="text-2xl">📜</span>
         <div>
           <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Sanctuary Order Registry</span>
-          <h3 id="modal-order-ref" class="font-serif text-xl font-bold text-stone-900">SK-GEM-000000</h3>
+          <h3 id="modal-order-ref" class="font-serif text-xl font-bold text-stone-900"></h3>
         </div>
       </div>
 
@@ -468,13 +468,12 @@
         <div class="grid grid-cols-2 gap-4 p-4 rounded-xl bg-yellow-50/60 border border-yellow-800/20">
           <div>
             <span class="text-stone-500 block">Gemstone:</span>
-            <strong id="modal-order-gem-name" class="font-serif text-sm text-stone-900 block mt-0.5">Burmese Ruby</strong>
-            <span id="modal-order-weight" class="text-yellow-900 font-semibold text-[11px]">4.5 Ratti (4.10 Carats)</span>
+            <strong id="modal-order-gem-name" class="font-serif text-sm text-stone-900 block mt-0.5"></strong>
           </div>
           <div>
             <span class="text-stone-500 block">Total Investment:</span>
-            <strong id="modal-order-total" class="font-serif text-lg font-bold text-stone-900 block mt-0.5">₹70,550</strong>
-            <span id="modal-order-puja" class="text-emerald-800 font-semibold text-[11px]">✓ Prana Pratishtha Included</span>
+            <strong id="modal-order-total" class="font-serif text-lg font-bold text-stone-900 block mt-0.5"></strong>
+            <span id="modal-order-puja" class="text-emerald-800 font-semibold text-[11px]"></span>
           </div>
         </div>
 
@@ -483,37 +482,35 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <span class="text-stone-500 block">Seeker Name:</span>
-              <strong id="modal-order-buyer-name" class="text-stone-900">Ananya Sharma</strong>
+              <strong id="modal-order-buyer-name" class="text-stone-900"></strong>
             </div>
             <div>
-              <span class="text-stone-500 block">Birth Gotra / Nakshatra:</span>
-              <strong id="modal-order-buyer-gotra" class="text-stone-900">Simha / Leo</strong>
+              <span class="text-stone-500 block">Birth Star / Family Lineage:</span>
+              <strong id="modal-order-buyer-gotra" class="text-stone-900"></strong>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3 pt-1">
             <div>
               <span class="text-stone-500 block">Email Address:</span>
-              <span id="modal-order-buyer-email" class="text-stone-800 font-mono text-[11px]">email@example.com</span>
+              <span id="modal-order-buyer-email" class="text-stone-800 font-mono text-[11px]"></span>
             </div>
             <div>
               <span class="text-stone-500 block">Phone / WhatsApp:</span>
-              <span id="modal-order-buyer-phone" class="text-stone-800 font-mono text-[11px]">+91 98410 23456</span>
+              <span id="modal-order-buyer-phone" class="text-stone-800 font-mono text-[11px]"></span>
             </div>
           </div>
         </div>
 
         <div class="border-t border-yellow-900/10 pt-3">
           <span class="font-serif font-bold text-stone-900 block text-xs uppercase tracking-wider mb-1">Shipping &amp; Courier Destination</span>
-          <p id="modal-order-address" class="p-3 bg-stone-50 rounded-lg border border-stone-200 text-stone-700 font-mono text-[11px] whitespace-pre-line">
-            123 Sanctuary Way, Coimbatore
-          </p>
+          <p id="modal-order-address" class="p-3 bg-stone-50 rounded-lg border border-stone-200 text-stone-700 font-mono text-[11px] whitespace-pre-line"></p>
         </div>
 
         <div class="border-t border-yellow-900/10 pt-3">
           <label class="luxury-label" for="modal-order-status-select">Update Consecration Status</label>
           <select id="modal-order-status-select" class="luxury-input font-serif font-bold text-xs">
-            <option value="Pending Consecration">Pending Consecration (Awaiting Puja Hora)</option>
-            <option value="Consecrated in Puja">Consecrated in Puja (Prana Pratishtha Completed)</option>
+            <option value="Pending Consecration">Pending Consecration (Awaiting Ritual)</option>
+            <option value="Consecrated in Puja">Consecration Complete</option>
             <option value="Dispatched / Courier Tracking Sent">Dispatched / Courier Tracking Sent</option>
             <option value="Delivered">Delivered to Seeker</option>
           </select>
@@ -531,6 +528,40 @@
     </div>
   </div>
 
+  <!-- Modal: Add Gemstone -->
+  <div id="add-gemstone-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+      <button id="close-add-gem-modal" class="absolute top-4 right-4 text-stone-400 hover:text-stone-900 font-serif text-xl cursor-pointer">✕</button>
+      <div class="pb-4 border-b border-yellow-900/15">
+        <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">New Catalog Entry</span>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Add Gemstone</h3>
+      </div>
+      <form id="add-gemstone-form" class="space-y-4 py-4 text-xs">
+        <div>
+          <label class="luxury-label" for="add-gem-name">Gemstone Name</label>
+          <input type="text" id="add-gem-name" class="luxury-input" required placeholder="Gemstone name">
+        </div>
+        <div>
+          <label class="luxury-label" for="add-gem-price">Price (INR ₹)</label>
+          <input type="number" id="add-gem-price" class="luxury-input" step="any" required>
+        </div>
+        <div>
+          <label class="luxury-label" for="add-gem-description">Description</label>
+          <textarea id="add-gem-description" class="luxury-input" rows="3" required placeholder="Describe this gemstone"></textarea>
+        </div>
+        <div>
+          <label class="luxury-label" for="add-gem-image-file">Gemstone Image</label>
+          <input type="file" id="add-gem-image-file" accept="image/png,image/jpeg,image/webp" class="luxury-input text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-serif file:font-bold file:bg-yellow-100 file:text-yellow-950 hover:file:bg-yellow-200 cursor-pointer" required>
+          <p class="text-[10px] text-stone-500 mt-1">Image is compressed and saved in this browser.</p>
+        </div>
+        <div class="pt-3 flex gap-3">
+          <button type="button" id="cancel-add-gem-btn" class="btn-gold-outline flex-1 py-3 text-xs">Cancel</button>
+          <button type="submit" class="btn-gold-primary flex-1 py-3 text-xs">Add Gemstone ✦</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Edit Gemstone Price & Stock -->
   <div id="edit-gemstone-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white max-w-lg w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-6 sm:p-8 relative">
@@ -540,7 +571,7 @@
         <div id="modal-edit-gem-svg-thumb" class="w-12 h-12 flex items-center justify-center shrink-0"></div>
         <div>
           <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Edit Catalog Gemstone</span>
-          <h3 id="modal-edit-gem-name" class="font-serif text-xl font-bold text-stone-900">Burmese Ruby</h3>
+          <h3 id="modal-edit-gem-name" class="font-serif text-xl font-bold text-stone-900"></h3>
         </div>
       </div>
 
@@ -549,26 +580,20 @@
 
         <div class="grid grid-cols-1 gap-4">
           <div>
-            <label class="luxury-label" for="edit-gem-price-inr">Price Per Ratti (INR ₹)</label>
-            <input type="number" id="edit-gem-price-inr" class="luxury-input" min="500" step="100" required>
-            <input type="hidden" id="edit-gem-price-usd" value="100">
+            <label class="luxury-label" for="edit-gem-price-inr">Price (INR ₹)</label>
+            <input type="number" id="edit-gem-price-inr" class="luxury-input" step="any" required>
           </div>
         </div>
 
         <div>
-          <label class="luxury-label" for="edit-gem-origin">Geographic Origin</label>
-          <input type="text" id="edit-gem-origin" class="luxury-input" required>
+          <label class="luxury-label" for="edit-gem-description">Description</label>
+          <textarea id="edit-gem-description" class="luxury-input" rows="3" required></textarea>
         </div>
 
         <div>
-          <label class="luxury-label" for="edit-gem-image-url">Gemstone Image URL (Online / Supabase Storage)</label>
-          <input type="url" id="edit-gem-image-url" class="luxury-input text-xs" placeholder="https://... or /images/gemstones/ruby.png">
-        </div>
-
-        <div>
-          <label class="luxury-label" for="edit-gem-image-file">Upload Image File (Device to Server)</label>
-          <input type="file" id="edit-gem-image-file" accept="image/*" class="luxury-input text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-serif file:font-bold file:bg-yellow-100 file:text-yellow-950 hover:file:bg-yellow-200 cursor-pointer">
-          <p class="text-[10px] text-stone-500 mt-1">Accepts PNG, JPG, WEBP. Uploaded images instantly sync to public gemstone showcase.</p>
+          <label class="luxury-label" for="edit-gem-image-file">Gemstone Image</label>
+          <input type="file" id="edit-gem-image-file" accept="image/png,image/jpeg,image/webp" class="luxury-input text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-serif file:font-bold file:bg-yellow-100 file:text-yellow-950 hover:file:bg-yellow-200 cursor-pointer">
+          <p class="text-[10px] text-stone-500 mt-1">Choose a replacement image to save it in this browser.</p>
         </div>
 
         
@@ -615,27 +640,21 @@
           <select id="manual-order-gem-select" class="luxury-input"></select>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="luxury-label" for="manual-order-ratti">Weight (Ratti)</label>
-            <input type="number" id="manual-order-ratti" class="luxury-input" value="4.5" step="0.25" min="1" required>
-          </div>
-          <div>
-            <label class="luxury-label" for="manual-order-currency">Currency</label>
-            <select id="manual-order-currency" class="luxury-input">
-              <option value="INR" selected>INR (₹) Only</option>
-            </select>
-          </div>
+        <div>
+          <label class="luxury-label" for="manual-order-currency">Currency</label>
+          <select id="manual-order-currency" class="luxury-input">
+            <option value="INR" selected>INR (₹) Only</option>
+          </select>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="luxury-label" for="manual-order-name">Seeker Full Name</label>
-            <input type="text" id="manual-order-name" class="luxury-input" placeholder="e.g. Devendra Nair" required>
+            <input type="text" id="manual-order-name" class="luxury-input" required>
           </div>
           <div>
-            <label class="luxury-label" for="manual-order-gotra">Gotra / Moon Sign</label>
-            <input type="text" id="manual-order-gotra" class="luxury-input" placeholder="e.g. Bharadwaja / Taurus">
+            <label class="luxury-label" for="manual-order-gotra">Family Lineage / Moon Sign</label>
+            <input type="text" id="manual-order-gotra" class="luxury-input">
           </div>
         </div>
 
@@ -657,7 +676,7 @@
 
         <div class="p-3 bg-yellow-50 rounded-lg border border-yellow-800/20 flex items-center justify-between">
           <label for="manual-order-puja-chk" class="text-xs font-serif font-bold text-stone-800 cursor-pointer">
-            Include Prana Pratishtha Consecration
+            Include Consecration Ritual
           </label>
           <input type="checkbox" id="manual-order-puja-chk" checked class="w-4 h-4 accent-yellow-700 cursor-pointer">
         </div>
@@ -672,70 +691,89 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/gemstones-data.js"></script>
+  <script src="js/gemstones-data.js?v=admin-catalog-only-20261202"></script>
   <script>
     /**
      * SHREE KARTHIK SCIENCE OF ASTROLOGY — ADMIN SANCTUARY CONTROLLER
      * Handles authentication, gemstone catalog editing, and consecration order pipeline.
      */
     
-    // Default mock orders to seed when localStorage is empty
-    const DEFAULT_SEED_ORDERS = [
-      {
-        id: 'SK-GEM-928174',
-        date: new Date(Date.now() - 3600000 * 4).toISOString(),
-        gemId: 'ruby',
-        gemName: 'Burmese Pigeon Blood Ruby (Manikya)',
-        planet: 'Sun (Surya Bhagwan)',
-        ratti: 4.5,
-        carats: '4.10',
-        currency: 'INR',
-        total: '₹70,550',
-        buyerName: 'Ananya Sharma',
-        buyerGotra: 'Simha (Leo) / Kashyapa Gotra',
-        buyerEmail: 'ananya.sharma@example.com',
-        buyerPhone: '+91 98410 23456',
-        buyerAddress: 'Flat 402, Royal Palms, Indiranagar, Bengaluru, Karnataka - 560038',
-        pujaIncluded: true,
-        status: 'Pending Consecration'
-      },
-      {
-        id: 'SK-GEM-847291',
-        date: new Date(Date.now() - 3600000 * 28).toISOString(),
-        gemId: 'blue-sapphire',
-        gemName: 'Ceylon Royal Blue Sapphire (Neelam)',
-        planet: 'Saturn (Shani Dev)',
-        ratti: 5.25,
-        carats: '4.78',
-        currency: 'INR',
-        total: '₹1,13,750',
-        buyerName: 'Rajeshwar Rao',
-        buyerGotra: 'Makar (Capricorn) / Vashistha Gotra',
-        buyerEmail: 'r.rao@example.com',
-        buyerPhone: '+91 97890 12345',
-        buyerAddress: 'Plot 18, Race Course Road, Coimbatore, Tamil Nadu - 641018',
-        pujaIncluded: true,
-        status: 'Consecrated in Puja'
-      },
-      {
-        id: 'SK-GEM-716302',
-        date: new Date(Date.now() - 3600000 * 72).toISOString(),
-        gemId: 'emerald',
-        gemName: 'Zambian Vivid Green Emerald (Panna)',
-        planet: 'Mercury (Budha Dev)',
-        ratti: 6.5,
-        carats: '5.92',
-        currency: 'INR',
-        total: '₹84,500',
-        buyerName: 'Dr. Marcus Vance',
-        buyerGotra: 'Mithuna (Gemini)',
-        buyerEmail: 'marcus.vance@sfhealth.org',
-        buyerPhone: '+1 415 892 3310',
-        buyerAddress: '840 California Street, Suite 900, San Francisco, CA 94108, USA',
-        pujaIncluded: true,
-        status: 'Dispatched / Courier Tracking Sent'
+    const ORDER_STORE_RESET_VERSION = '1';
+
+    function clearExistingOrdersOnce() {
+      const versionKey = 'shree_karthik_orders_reset_version';
+      if (localStorage.getItem(versionKey) === ORDER_STORE_RESET_VERSION) return;
+      localStorage.removeItem('shree_karthik_orders');
+      localStorage.setItem(versionKey, ORDER_STORE_RESET_VERSION);
+    }
+
+    function readGemstoneOverrides() {
+      const overrides = JSON.parse(localStorage.getItem('shree_karthik_gemstones') || '[]');
+      if (!Array.isArray(overrides)) {
+        throw new Error('Saved gemstone data must be an array.');
       }
-    ];
+      return overrides;
+    }
+
+    function saveGemstoneOverrides(overrides) {
+      localStorage.setItem('shree_karthik_gemstones', JSON.stringify(overrides));
+    }
+
+    function createGemstoneId(name) {
+      const baseId = name.trim().toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'gemstone';
+      const existingIds = new Set(currentGemstones.map(gem => gem.id));
+      let candidate = baseId;
+      let suffix = 2;
+      while (existingIds.has(candidate)) {
+        candidate = `${baseId}-${suffix++}`;
+      }
+      return candidate;
+    }
+
+    function compressGemstoneImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+          reject(new Error('Choose a PNG, JPG, or WEBP image.'));
+          return;
+        }
+        if (file.size > 12 * 1024 * 1024) {
+          reject(new Error('Choose an image smaller than 12 MB.'));
+          return;
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          const maxDimension = 1200;
+          const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext('2d');
+          if (!context) {
+            reject(new Error('This browser could not process the selected image.'));
+            return;
+          }
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/webp', 0.8);
+          if (dataUrl.length > 1_200_000) {
+            reject(new Error('The compressed image is still too large for browser storage. Choose a smaller image.'));
+            return;
+          }
+          resolve(dataUrl);
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('The selected image could not be opened.'));
+        };
+        image.src = objectUrl;
+      });
+    }
 
     // State Variables
     let currentOrders = [];
@@ -760,24 +798,27 @@
       const togglePwdBtn = document.getElementById('toggle-pwd-visibility');
       const logoutBtn = document.getElementById('admin-logout-btn');
 
-      // Verify server session on load
+      // Only verify when a token exists; anonymous visitors are expected here.
       const token = sessionStorage.getItem('shree_karthik_admin_token');
       let serverVerified = false;
-      try {
-        const verifyRes = await fetch('/api/admin/verify', {
-          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-        });
-        if (verifyRes.ok) {
-          const verifyData = await verifyRes.json();
-          if (verifyData.authenticated) {
-            serverVerified = true;
+      if (token) {
+        try {
+          const verifyRes = await fetch('/api/admin/verify', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (verifyRes.ok) {
+            const verifyData = await verifyRes.json();
+            serverVerified = verifyData.authenticated === true;
+          } else {
+            sessionStorage.removeItem('shree_karthik_admin_token');
+            sessionStorage.removeItem('shree_karthik_admin_auth');
           }
+        } catch (err) {
+          console.warn('Could not verify the saved admin session.');
         }
-      } catch (err) {
-        console.log('Server verification notice:', err);
       }
 
-      if (serverVerified || sessionStorage.getItem('shree_karthik_admin_auth') === 'true') {
+      if (serverVerified) {
         unlockDashboard();
       }
 
@@ -816,10 +857,9 @@
               }
             }
           } catch (netErr) {
-            // Local fallback if server is starting
-            if (entered === 'karthik2026') {
-              sessionStorage.setItem('shree_karthik_admin_auth', 'true');
-              unlockDashboard();
+            if (errorMsg) {
+              errorMsg.textContent = 'Authentication service is unavailable. Please try again.';
+              errorMsg.classList.remove('hidden');
             }
           }
         });
@@ -846,9 +886,9 @@
         if (dashboardScreen) dashboardScreen.classList.remove('hidden');
         loadAdminData();
         loadSupabaseConfig();
-        loadEmailDispatchesLog();
         setupAdminTabs();
         setupAdminModals();
+        setupAddGemstoneModal();
         setupSupabaseControls();
       }
     }
@@ -858,65 +898,55 @@
        ========================================================================= */
     async function loadAdminData() {
       const token = sessionStorage.getItem('shree_karthik_admin_token');
+
+      try {
+        clearExistingOrdersOnce();
+      } catch (error) {
+        alert('Could not clear the old saved order list from this browser. Check browser storage permissions and reload.');
+        currentOrders = [];
+      }
       
       // 1. Fetch Orders from Java Backend API
       try {
         const res = await fetch('/api/orders', {
           headers: token ? { 'Authorization': `Bearer ${token}` } : {}
         });
-        if (res.ok) {
-          const serverOrders = await res.json();
-          if (Array.isArray(serverOrders) && serverOrders.length > 0) {
-            currentOrders = serverOrders;
-            localStorage.setItem('shree_karthik_orders', JSON.stringify(serverOrders));
-          } else {
-            loadLocalOrders();
-          }
-        } else {
-          loadLocalOrders();
-        }
-      } catch (err) {
-        loadLocalOrders();
+        if (!res.ok) throw new Error(`Order service returned ${res.status}.`);
+        const serverOrders = await res.json();
+        if (!Array.isArray(serverOrders)) throw new Error('Order service returned an invalid list.');
+        currentOrders = serverOrders;
+        localStorage.setItem('shree_karthik_orders', JSON.stringify(serverOrders));
+      } catch (error) {
+        console.error('Could not load persisted gemstone orders:', error);
+        currentOrders = [];
+        alert(`Could not load saved orders from the server. They will not be replaced with this browser's cached list. ${error.message}`);
       }
 
       // 2. Fetch Gemstones from Java Backend API
       try {
-        const gemRes = await fetch('/api/gemstones');
-        if (gemRes.ok) {
-          const serverGems = await gemRes.json();
-          if (Array.isArray(serverGems) && serverGems.length > 0) {
-            currentGemstones = serverGems.map(sg => {
-              const base = (typeof SACRED_GEMSTONES !== 'undefined' ? SACRED_GEMSTONES : []).find(bg => bg.id === sg.id) || {};
-              return { ...base, ...sg };
-            });
-          } else {
-            currentGemstones = getActiveGemstones();
-          }
-        } else {
-          currentGemstones = getActiveGemstones();
-        }
-      } catch (err) {
-        currentGemstones = getActiveGemstones();
+        const gemRes = await fetch('/api/gemstones', { cache: 'no-store' });
+        if (!gemRes.ok) throw new Error(`Gemstone catalog returned ${gemRes.status}.`);
+        const serverGems = await gemRes.json();
+        if (!Array.isArray(serverGems)) throw new Error('Gemstone service returned an invalid list.');
+        const localGemstoneImages = readGemstoneOverrides();
+        currentGemstones = serverGems.map(sg => {
+          const localGem = localGemstoneImages.find(gem => gem.id === sg.id) || {};
+          return {
+            ...sg,
+            imageUrl: localGem.imageUrl || sg.imageUrl || '',
+            outOfStock: sg.inStock === false
+          };
+        });
+      } catch (error) {
+        console.error('Could not load the server gemstone catalog:', error);
+        currentGemstones = [];
+        alert(`Could not load the current gemstone catalog from the server. ${error.message}`);
       }
 
       // Render Everything
       renderKPICounters();
       renderOrdersTable();
       renderGemstonesManagerGrid();
-    }
-
-    function loadLocalOrders() {
-      try {
-        const savedOrders = localStorage.getItem('shree_karthik_orders');
-        if (!savedOrders || JSON.parse(savedOrders).length === 0) {
-          localStorage.setItem('shree_karthik_orders', JSON.stringify(DEFAULT_SEED_ORDERS));
-          currentOrders = [...DEFAULT_SEED_ORDERS];
-        } else {
-          currentOrders = JSON.parse(savedOrders);
-        }
-      } catch (e) {
-        currentOrders = [...DEFAULT_SEED_ORDERS];
-      }
     }
 
     function renderKPICounters() {
@@ -996,7 +1026,6 @@
             </td>
             <td class="py-3 px-4">
               <span class="font-serif font-bold text-stone-900 block">${order.gemName}</span>
-              <span class="text-[11px] text-yellow-900 font-semibold">${order.ratti} Ratti (${order.carats || (order.ratti*0.91).toFixed(2)} Carats)</span>
             </td>
             <td class="py-3 px-4 font-serif font-bold text-stone-900 whitespace-nowrap">
               ${order.total}
@@ -1007,7 +1036,7 @@
                 data-order-id="${order.id}"
               >
                 <option value="Pending Consecration" ${order.status === 'Pending Consecration' ? 'selected' : ''}>Pending Consecration</option>
-                <option value="Consecrated in Puja" ${order.status === 'Consecrated in Puja' ? 'selected' : ''}>Consecrated in Puja</option>
+                <option value="Consecrated in Puja" ${order.status === 'Consecrated in Puja' ? 'selected' : ''}>Consecration Complete</option>
                 <option value="Dispatched / Courier Tracking Sent" ${order.status === 'Dispatched / Courier Tracking Sent' ? 'selected' : ''}>Dispatched / In Transit</option>
                 <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
               </select>
@@ -1061,34 +1090,59 @@
 
     async function updateOrderStatus(orderId, newStatus) {
       const idx = currentOrders.findIndex(o => o.id === orderId);
-      if (idx !== -1) {
+      if (idx === -1) return;
+      const previousStatus = currentOrders[idx].status;
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      try {
+        const response = await fetch('/api/orders/update-status', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token ? `Bearer ${token}` : ''
+          },
+          body: JSON.stringify({ orderId, status: newStatus })
+        });
+        const result = await response.json();
+        if (!response.ok || result.success !== true) {
+          throw new Error(result.error || 'The server could not save the order status.');
+        }
         currentOrders[idx].status = newStatus;
         localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
         renderKPICounters();
         renderOrdersTable();
+        alert(result.emailStatus === 'QUEUED'
+          ? 'Order status saved. A status update email has been queued for the customer.'
+          : `Order status saved. Customer email status: ${result.emailStatus || 'not available'}.`);
+      } catch (error) {
+        currentOrders[idx].status = previousStatus;
+        renderOrdersTable();
+        alert(`Could not update the order status: ${error.message}`);
+      }
+    }
 
+    async function deleteOrder(orderId) {
+      if (confirm(`Are you sure you want to permanently delete Order ${orderId}? This will also remove it from the configured cloud database.`)) {
         const token = sessionStorage.getItem('shree_karthik_admin_token');
         try {
-          await fetch('/api/orders/update-status', {
+          const response = await fetch('/api/orders/delete', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Authorization': token ? `Bearer ${token}` : ''
             },
-            body: JSON.stringify({ orderId, status: newStatus })
+            body: JSON.stringify({ orderId })
           });
-        } catch (err) {
-          console.warn('Status sync notice:', err);
+          const result = await response.json();
+          if (!response.ok || result.success !== true) {
+            throw new Error(result.error || 'The server could not delete this order.');
+          }
+          currentOrders = currentOrders.filter(o => o.id !== orderId);
+          localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
+          renderKPICounters();
+          renderOrdersTable();
+        } catch (error) {
+          alert(`Could not delete the order: ${error.message}`);
         }
-      }
-    }
-
-    function deleteOrder(orderId) {
-      if (confirm(`Are you sure you want to remove Order ${orderId} from the registry?`)) {
-        currentOrders = currentOrders.filter(o => o.id !== orderId);
-        localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
-        renderKPICounters();
-        renderOrdersTable();
       }
     }
 
@@ -1100,9 +1154,8 @@
       const modal = document.getElementById('order-details-modal');
       document.getElementById('modal-order-ref').textContent = order.id;
       document.getElementById('modal-order-gem-name').textContent = order.gemName;
-      document.getElementById('modal-order-weight').textContent = `${order.ratti} Ratti (${order.carats || (order.ratti * 0.91).toFixed(2)} Carats)`;
       document.getElementById('modal-order-total').textContent = order.total;
-      document.getElementById('modal-order-puja').textContent = order.pujaIncluded !== false ? '✓ Prana Pratishtha Consecration Included' : 'No Puja Requested';
+      document.getElementById('modal-order-puja').textContent = order.pujaIncluded !== false ? '✓ Consecration Ritual Included' : 'No Ritual Requested';
       document.getElementById('modal-order-buyer-name').textContent = order.buyerName;
       document.getElementById('modal-order-buyer-gotra').textContent = order.buyerGotra || 'Not Specified';
       document.getElementById('modal-order-buyer-email').textContent = order.buyerEmail || 'N/A';
@@ -1114,7 +1167,7 @@
       const phoneDigits = (order.buyerPhone || '').replace(/[^0-9]/g, '');
       const waBtn = document.getElementById('modal-order-whatsapp-btn');
       if (waBtn) {
-        const text = encodeURIComponent(`Namaste ${order.buyerName}, Shree Karthik's Sanctuary here regarding your Order ${order.id} for natural ${order.gemName}. Current Status: ${order.status}.`);
+        const text = encodeURIComponent(`Hello ${order.buyerName}, Shree Karthik's Sanctuary here regarding your Order ${order.id} for natural ${order.gemName}. Current Status: ${order.status === 'Consecrated in Puja' ? 'Consecration Complete' : order.status}.`);
         waBtn.href = `https://wa.me/${phoneDigits || '919655375550'}?text=${text}`;
       }
 
@@ -1127,6 +1180,10 @@
     function renderGemstonesManagerGrid() {
       const grid = document.getElementById('gemstones-management-grid');
       if (!grid) return;
+      if (currentGemstones.length === 0) {
+        grid.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">No gemstones in the catalog yet. Use “Add Gemstone” to publish the first one.</p>';
+        return;
+      }
 
       let html = '';
       currentGemstones.forEach(gem => {
@@ -1135,33 +1192,20 @@
         html += `
           <div class="luxury-card p-5 border border-yellow-700/35 flex flex-col justify-between ${isOutOfStock ? 'opacity-70 bg-stone-50' : ''}">
             <div>
-              <div class="flex items-center gap-3 pb-3 border-b border-yellow-900/10">
-                <div class="w-14 h-14 p-1 bg-yellow-50 rounded-xl border border-yellow-800/20 flex items-center justify-center shrink-0 overflow-hidden">
-                  ${gem.imageUrl ? `<img src="${gem.imageUrl}" alt="${gem.name}" class="w-full h-full object-contain" onerror="this.outerHTML='${(gem.stoneSvg || '').replace(/"/g, '&quot;')}'">` : gem.stoneSvg}
-                </div>
-                <div>
-                  <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block">${gem.planet}</span>
-                  <h4 class="font-serif font-bold text-stone-900 text-sm">${gem.name}</h4>
-                  <span class="text-[11px] text-stone-500 font-serif">${gem.sanskritName}</span>
-                </div>
+              <div class="relative h-48 rounded-xl bg-gradient-to-b from-[#FCFBF7] via-[#F8F4EA] to-[#EFE7D5] border border-yellow-800/15 flex items-center justify-center overflow-hidden">
+                ${gem.imageUrl ? `<img src="${gem.imageUrl}" alt="${escapeGemstoneHtml(gem.name)}" class="w-full h-full object-contain p-5" onerror="this.outerHTML='${(gem.stoneSvg || '').replace(/"/g, '&quot;')}'">` : gem.stoneSvg}
+                ${isOutOfStock ? '<span class="absolute top-3 right-3 rounded-full bg-rose-900 px-3 py-1 text-[10px] font-bold text-white">Out of Stock</span>' : ''}
               </div>
-
-              <div class="my-4 p-3 bg-yellow-50/50 rounded-lg border border-yellow-800/15 text-xs">
-                <div>
-                  <span class="text-stone-500 text-[10px] block">Price / Ratti (INR):</span>
-                  <strong class="font-serif text-sm text-stone-900">₹${gem.pricePerRattiINR.toLocaleString('en-IN')}</strong>
-                </div>
+              <div class="pt-4">
+                <h4 class="font-serif font-bold text-stone-900 text-base">${escapeGemstoneHtml(gem.name)}</h4>
+                <strong class="mt-2 block font-serif text-sm text-stone-900">₹${Number(gem.priceINR).toLocaleString('en-IN', { maximumFractionDigits: 20 })}</strong>
+                <p class="mt-2 min-h-12 text-xs leading-relaxed text-stone-600">${escapeGemstoneHtml(gem.description)}</p>
               </div>
-
-              <div class="space-y-1 text-[11px] text-stone-600">
-                <div>Origin: <strong class="text-stone-900">${gem.origin}</strong></div>
-                ${gem.imageUrl ? `<div class="text-[10px] text-emerald-800 font-serif font-bold">🖼️ Custom Gem Image Active</div>` : ''}
-                <div class="flex items-center gap-1.5 pt-1">
+              <div class="mt-3 flex items-center gap-1.5 text-[11px] text-stone-600">
                   <span class="w-2 h-2 rounded-full ${isOutOfStock ? 'bg-rose-600' : 'bg-emerald-600'}"></span>
                   <span class="font-serif font-bold ${isOutOfStock ? 'text-rose-700' : 'text-emerald-800'}">
                     ${isOutOfStock ? 'Out of Stock / Reserved' : 'In Stock (Live for Orders)'}
                   </span>
-                </div>
               </div>
             </div>
 
@@ -1202,11 +1246,8 @@
           ? `<img src="${gem.imageUrl}" alt="${gem.name}" class="w-full h-full object-contain rounded-lg" onerror="this.outerHTML='${(gem.stoneSvg || '').replace(/"/g, '&quot;')}'">`
           : gem.stoneSvg;
       }
-      document.getElementById('edit-gem-price-usd').value = gem.pricePerRattiUSD || 100;
-      document.getElementById('edit-gem-price-inr').value = gem.pricePerRattiINR;
-      document.getElementById('edit-gem-origin').value = gem.origin;
-      const imgUrlInput = document.getElementById('edit-gem-image-url');
-      if (imgUrlInput) imgUrlInput.value = gem.imageUrl || '';
+      document.getElementById('edit-gem-price-inr').value = gem.priceINR;
+      document.getElementById('edit-gem-description').value = gem.description || '';
       const imgFileInput = document.getElementById('edit-gem-image-file');
       if (imgFileInput) imgFileInput.value = '';
       
@@ -1218,6 +1259,98 @@
     /* =========================================================================
        5. Tabs & Modals Wiring
        ========================================================================= */
+    function setupAddGemstoneModal() {
+      const modal = document.getElementById('add-gemstone-modal');
+      const form = document.getElementById('add-gemstone-form');
+      const openButton = document.getElementById('add-gemstone-btn');
+      const closeButton = document.getElementById('close-add-gem-modal');
+      const cancelButton = document.getElementById('cancel-add-gem-btn');
+
+      const close = () => modal?.classList.add('hidden');
+      openButton?.addEventListener('click', () => {
+        form?.reset();
+        modal?.classList.remove('hidden');
+      });
+      closeButton?.addEventListener('click', close);
+      cancelButton?.addEventListener('click', close);
+      modal?.addEventListener('click', (event) => {
+        if (event.target === modal) close();
+      });
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+        const name = document.getElementById('add-gem-name').value.trim();
+        const description = document.getElementById('add-gem-description').value.trim();
+        const file = document.getElementById('add-gem-image-file').files[0];
+        const priceINR = Number(document.getElementById('add-gem-price').value);
+        if (!Number.isFinite(priceINR) || priceINR <= 0) {
+          alert('Enter a valid numeric gemstone price.');
+          return;
+        }
+        const gemId = createGemstoneId(name);
+        let imageUrl;
+        try {
+          imageUrl = await compressGemstoneImage(file);
+        } catch (error) {
+          alert(error.message);
+          return;
+        }
+
+        const customGemstone = {
+          id: gemId,
+          name,
+          priceINR,
+          cutShape: 'Faceted Natural Stone',
+          description,
+          imageUrl,
+          outOfStock: false,
+          custom: true
+        };
+        let overrides;
+        try {
+          overrides = readGemstoneOverrides();
+          overrides = overrides.filter(gem => gem.id !== gemId);
+          overrides.push(customGemstone);
+          saveGemstoneOverrides(overrides);
+        } catch (error) {
+          alert(`Could not save this gemstone in browser storage: ${error.message}`);
+          return;
+        }
+
+        const payload = {
+          id: gemId,
+          name,
+          description,
+          priceINR,
+          inStock: true
+        };
+
+        try {
+          const response = await fetch('/api/gemstones/create', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || 'Could not add gemstone to the server catalog.');
+          }
+          close();
+          await loadAdminData();
+          alert('Gemstone saved in this browser and added to the server catalog.');
+        } catch (error) {
+          currentGemstones = getActiveGemstones();
+          renderKPICounters();
+          renderGemstonesManagerGrid();
+          alert(`Gemstone saved in this browser, but server synchronization failed: ${error.message}`);
+        }
+      });
+    }
+
     function setupAdminTabs() {
       const tabOrders = document.getElementById('tab-btn-orders');
       const tabGems = document.getElementById('tab-btn-gemstones');
@@ -1252,32 +1385,11 @@
         contentOrders.classList.add('hidden');
         contentGems.classList.add('hidden');
         loadSupabaseConfig();
-        loadEmailDispatchesLog();
       });
 
       // Filter & Search listeners
       document.getElementById('orders-search-input')?.addEventListener('input', renderOrdersTable);
       document.getElementById('orders-status-filter')?.addEventListener('change', renderOrdersTable);
-
-      // Reset Seed Orders Button
-      document.getElementById('reset-orders-seed-btn')?.addEventListener('click', () => {
-        if (confirm('Reset orders back to default seed records?')) {
-          localStorage.setItem('shree_karthik_orders', JSON.stringify(DEFAULT_SEED_ORDERS));
-          currentOrders = [...DEFAULT_SEED_ORDERS];
-          renderKPICounters();
-          renderOrdersTable();
-        }
-      });
-
-      // Reset Gemstone Defaults
-      document.getElementById('reset-gemstones-defaults-btn')?.addEventListener('click', () => {
-        if (confirm('Reset gemstone prices and stock status back to official factory defaults?')) {
-          localStorage.removeItem('shree_karthik_gemstones');
-          currentGemstones = getActiveGemstones();
-          renderKPICounters();
-          renderGemstonesManagerGrid();
-        }
-      });
 
       // Export CSV Button
       document.getElementById('export-orders-btn')?.addEventListener('click', () => {
@@ -1328,45 +1440,29 @@
         editGemForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const gemId = document.getElementById('edit-gem-id').value;
-          const priceINR = parseFloat(document.getElementById('edit-gem-price-inr').value) || 8000;
-          const origin = document.getElementById('edit-gem-origin').value;
-          let imageUrl = document.getElementById('edit-gem-image-url')?.value?.trim() || '';
+          const priceINR = Number(document.getElementById('edit-gem-price-inr').value);
+          const description = document.getElementById('edit-gem-description').value.trim();
           const inStock = document.getElementById('edit-gem-in-stock').checked;
+          if (!Number.isFinite(priceINR) || priceINR <= 0) {
+            alert('Enter a valid numeric gemstone price.');
+            return;
+          }
           const token = sessionStorage.getItem('shree_karthik_admin_token');
+          const gem = currentGemstones.find(item => item.id === gemId);
+          let imageUrl = gem?.imageUrl || '';
 
-          // Check if local file was chosen
           const fileInput = document.getElementById('edit-gem-image-file');
-          if (fileInput && fileInput.files && fileInput.files[0]) {
-            const file = fileInput.files[0];
-            const reader = new FileReader();
-            imageUrl = await new Promise((resolve) => {
-              reader.onload = async () => {
-                const dataUrl = reader.result;
-                try {
-                  const res = await fetch('/api/gemstones/upload-image', {
-                    method: 'POST',
-                    headers: {
-                      'Content-Type': 'application/json',
-                      'Authorization': token ? `Bearer ${token}` : ''
-                    },
-                    body: JSON.stringify({ gemId: gemId, imageData: dataUrl })
-                  });
-                  const json = await res.json();
-                  if (json.imageUrl) {
-                    resolve(json.imageUrl);
-                    return;
-                  }
-                } catch (uploadErr) {
-                  console.warn('Upload error:', uploadErr);
-                }
-                resolve(dataUrl);
-              };
-              reader.readAsDataURL(file);
-            });
+          try {
+            if (fileInput?.files?.[0]) {
+              imageUrl = await compressGemstoneImage(fileInput.files[0]);
+            }
+          } catch (error) {
+            alert(error.message);
+            return;
           }
 
           try {
-            await fetch('/api/gemstones/update', {
+            const response = await fetch('/api/gemstones/update', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -1374,44 +1470,46 @@
               },
               body: JSON.stringify({
                 id: gemId,
-                pricePerRattiINR: priceINR,
-                origin: origin,
-                imageUrl: imageUrl,
+                priceINR,
+                name: gem?.name || '',
+                description,
                 inStock: inStock
               })
             });
+            if (!response.ok) {
+              const responseData = await response.json();
+              throw new Error(responseData.error || 'Server rejected the gemstone update.');
+            }
           } catch (err) {
-            console.warn('Gemstone backend update notice:', err);
+            alert(`Gemstone changes were not saved: ${err.message}`);
+            return;
           }
 
-          let overrides = [];
           try {
-            overrides = JSON.parse(localStorage.getItem('shree_karthik_gemstones') || '[]');
-          } catch(err) {
-            overrides = [];
+            const overrides = readGemstoneOverrides();
+            const existing = overrides.find(item => item.id === gemId) || {};
+            const override = {
+              ...existing,
+              id: gemId,
+              imageUrl,
+              outOfStock: !inStock
+            };
+            const existingIndex = overrides.findIndex(item => item.id === gemId);
+            if (existingIndex === -1) overrides.push(override);
+            else overrides[existingIndex] = override;
+            saveGemstoneOverrides(overrides);
+          } catch (error) {
+            alert(`Could not save this gemstone in browser storage: ${error.message}`);
+            return;
           }
 
-          const existingIdx = overrides.findIndex(o => o.id === gemId);
-          const overrideObj = {
-            id: gemId,
-            pricePerRattiINR: priceINR,
-            origin: origin,
-            imageUrl: imageUrl,
-            outOfStock: !inStock
-          };
-
-          if (existingIdx !== -1) {
-            overrides[existingIdx] = overrideObj;
-          } else {
-            overrides.push(overrideObj);
-          }
-
-          localStorage.setItem('shree_karthik_gemstones', JSON.stringify(overrides));
-          currentGemstones = getActiveGemstones();
+          currentGemstones = currentGemstones.map(item => item.id === gemId
+            ? { ...item, priceINR, description, imageUrl, inStock, outOfStock: !inStock }
+            : item);
           renderKPICounters();
           renderGemstonesManagerGrid();
 
-          alert(`✨ Gemstone updated successfully!\n\nNew price (₹${priceINR.toLocaleString('en-IN')}), image, and stock status have been saved and applied live to the public catalog.`);
+          alert(`Gemstone changes have been saved to the catalog. New price: ₹${priceINR.toLocaleString('en-IN')}.`);
           editGemModal.classList.add('hidden');
         });
       }
@@ -1427,7 +1525,7 @@
         // Populate gem select
         if (manualGemSelect) {
           manualGemSelect.innerHTML = currentGemstones.map(g => 
-            `<option value="${g.id}">${g.name} (${g.planet})</option>`
+            `<option value="${g.id}">${g.name}</option>`
           ).join('');
         }
         manualModal?.classList.remove('hidden');
@@ -1440,7 +1538,6 @@
           e.preventDefault();
           const gemId = manualGemSelect.value;
           const gem = currentGemstones.find(g => g.id === gemId) || currentGemstones[0];
-          const ratti = parseFloat(document.getElementById('manual-order-ratti').value) || 4.5;
           const currency = document.getElementById('manual-order-currency').value;
           const name = document.getElementById('manual-order-name').value;
           const gotra = document.getElementById('manual-order-gotra').value;
@@ -1449,7 +1546,7 @@
           const address = document.getElementById('manual-order-address').value;
           const puja = document.getElementById('manual-order-puja-chk').checked;
 
-          const pricing = calculateGemstonePrice(gemId, ratti, puja, currency);
+          const pricing = calculateGemstonePrice(gemId);
           const orderId = 'SK-GEM-' + Math.floor(100000 + Math.random() * 900000);
 
           const manualOrder = {
@@ -1457,11 +1554,8 @@
             date: new Date().toISOString(),
             gemId: gem.id,
             gemName: gem.name,
-            planet: gem.planet,
-            ratti: ratti,
-            carats: (ratti * 0.91).toFixed(2),
             currency: currency,
-            total: `${pricing.symbol}${pricing.grandTotal.toLocaleString()}`,
+            total: `₹${pricing.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 20 })}`,
             buyerName: name,
             buyerGotra: gotra,
             buyerEmail: email,
@@ -1499,13 +1593,11 @@
         return;
       }
 
-      const headers = ['Order Ref', 'Date', 'Gemstone', 'Ratti', 'Carats', 'Total', 'Seeker Name', 'Phone', 'Email', 'Gotra', 'Address', 'Status'];
+      const headers = ['Order Ref', 'Date', 'Gemstone', 'Total', 'Seeker Name', 'Phone', 'Email', 'Family Lineage', 'Address', 'Status'];
       const rows = currentOrders.map(o => [
         `"${o.id}"`,
         `"${new Date(o.date).toLocaleDateString()}"`,
         `"${o.gemName.replace(/"/g, '""')}"`,
-        o.ratti,
-        o.carats || (o.ratti*0.91).toFixed(2),
         `"${o.total}"`,
         `"${(o.buyerName||'').replace(/"/g, '""')}"`,
         `"${o.buyerPhone||''}"`,
@@ -1554,45 +1646,10 @@
       }
     }
 
-    async function loadEmailDispatchesLog() {
-      const tbody = document.getElementById('email-log-table-body');
-      if (!tbody) return;
-      const token = sessionStorage.getItem('shree_karthik_admin_token');
-      try {
-        const res = await fetch('/api/email-dispatches', {
-          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-        });
-        if (res.ok) {
-          const list = await res.json();
-          if (!list || list.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-stone-500 font-serif">No email notifications recorded yet. Placing an order dispatches here immediately.</td></tr>`;
-            return;
-          }
-          let rows = '';
-          list.forEach(item => {
-            rows += `
-              <tr class="hover:bg-yellow-50/40">
-                <td class="py-2.5 px-3 font-mono text-[11px] text-stone-600">${item.sentAt || 'Recent'}</td>
-                <td class="py-2.5 px-3 font-mono font-bold text-stone-900">${item.orderId}</td>
-                <td class="py-2.5 px-3 font-serif font-bold text-stone-900">${item.buyerName || 'Seeker'}</td>
-                <td class="py-2.5 px-3 font-serif">${item.gemName} (${item.total})</td>
-                <td class="py-2.5 px-3 font-mono text-yellow-900 font-bold">${item.recipient}</td>
-                <td class="py-2.5 px-3"><span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full font-bold text-[10px]">✔ SENT</span></td>
-              </tr>
-            `;
-          });
-          tbody.innerHTML = rows;
-        }
-      } catch (err) {
-        console.warn('Could not load email dispatches:', err);
-      }
-    }
-
     function setupSupabaseControls() {
       const cfgForm = document.getElementById('supabase-config-form');
       const testBtn = document.getElementById('supabase-test-btn');
       const syncBtn = document.getElementById('supabase-sync-gemstones-btn');
-      const refreshEmailBtn = document.getElementById('refresh-email-log-btn');
 
       // Save Supabase Configuration
       cfgForm?.addEventListener('submit', async (e) => {
@@ -1667,10 +1724,6 @@
         }
       });
 
-      // Refresh Email Log
-      refreshEmailBtn?.addEventListener('click', () => {
-        loadEmailDispatchesLog();
-      });
     }
 
     /* =========================================================================

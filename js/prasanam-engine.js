@@ -61,9 +61,9 @@ class NumberPrasanamEngine {
     // Sign placement calculation (1 to 12)
     const signIndex = Math.floor((num - 1) / 20.75) % 12;
     const signs = [
-      'Aries (Mesha)', 'Taurus (Vrishabha)', 'Gemini (Mithuna)', 'Cancer (Karka)',
-      'Leo (Simha)', 'Virgo (Kanya)', 'Libra (Tula)', 'Scorpio (Vrischika)',
-      'Sagittarius (Dhanu)', 'Capricorn (Makara)', 'Aquarius (Kumbha)', 'Pisces (Meena)'
+      'Aries', 'Taurus', 'Gemini', 'Cancer',
+      'Leo', 'Virgo', 'Libra', 'Scorpio',
+      'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
     ];
     const prasnaLagna = signs[signIndex];
 
@@ -102,7 +102,7 @@ class NumberPrasanamEngine {
       verdictTone,
       timing: `Auspicious fruition indicated within ${timingDays} days or during the next waxing Moon transit.`,
       prashnaVerdict: `The celestial seed number ${num} links to the Star Lord ${starLord} and Sub-Lord ${subLord} in the realm of ${prasnaLagna}. House ${houseInfluenced} is prominently activated. The divine vibration indicates positive culmination once obstacles of pride or hastiness are surrendered to divine order.`,
-      karthikCounsel: `Acharya Shree Karthik advises chanting the sacred Beeja mantra of ${subLord} and offering yellow flowers on your auspicious day to accelerate this outcome.`
+      karthikCounsel: `Acharya Shree Karthik recommends reflecting on the qualities associated with ${subLord} and offering yellow flowers on a meaningful day.`
     };
   }
 }

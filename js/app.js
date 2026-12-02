@@ -2,12 +2,12 @@
  * SHREE KARTHIK SCIENCE OF ASTROLOGY
  * Core Portal Controller & Sacred Services Orchestration
  * Dedicated to the 6 Sacred Services:
- * 1. Birth Chart (Janam Kundli)
+ * 1. Birth Chart
  * 2. Horoscope & Natal Chart
- * 3. Number Prasanam (KP 1-249 Horary)
+ * 3. Numerical Horary Reading (1-249)
  * 4. Numerology (Vedic & Chaldean)
  * 5. Gemstone (Certified Gemstones & Online Ordering)
- * 6. Vastu Shastra (16-Zone Energy Audit)
+ * 6. Spatial Energy Design (16-Zone Audit)
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -132,42 +132,63 @@ function initHeroZodiacRing() {
   const container = document.getElementById('hero-astrolabe-glyphs');
   if (!container || typeof ZODIAC_SIGNS === 'undefined') return;
 
-  const radius = 175;
-  const centerX = 200;
-  const centerY = 200;
+  const renderGlyphs = () => {
+    const size = container.clientWidth;
+    const center = size / 2;
+    const radius = Math.max(0, center - 18);
 
-  let glyphsHtml = '';
-  ZODIAC_SIGNS.forEach((sign, idx) => {
-    const angle = (idx * 30 - 90) * (Math.PI / 180);
-    const x = centerX + radius * Math.cos(angle) - 18;
-    const y = centerY + radius * Math.sin(angle) - 18;
+    container.innerHTML = ZODIAC_SIGNS.map((sign, idx) => {
+      const angle = (idx * 30 - 90) * (Math.PI / 180);
+      const x = center + radius * Math.cos(angle) - 18;
+      const y = center + radius * Math.sin(angle) - 18;
 
-    glyphsHtml += `
-      <a 
-        href="#horoscopes-section"
-        class="absolute w-9 h-9 rounded-full bg-white border border-yellow-700/50 hover:border-yellow-600 shadow-md flex items-center justify-center text-yellow-800 hover:text-yellow-900 hover:scale-125 transition-all cursor-pointer group"
-        style="left: ${x}px; top: ${y}px;"
-        title="${sign.name} (${sign.dates})"
-      >
-        <span class="text-base font-serif">${sign.symbol}</span>
-        <span class="absolute -bottom-6 hidden group-hover:block bg-[#1C1814] text-[#F9F6EE] text-[10px] py-0.5 px-2 rounded whitespace-nowrap shadow-md z-30 font-serif">
-          ${sign.name}
-        </span>
-      </a>
-    `;
-  });
+      return `
+        <a
+          href="#horoscopes-section"
+          class="absolute w-9 h-9 rounded-full bg-white border border-yellow-700/50 hover:border-yellow-600 shadow-md flex items-center justify-center text-yellow-800 hover:text-yellow-900 hover:scale-125 transition-all cursor-pointer group"
+          style="left: ${x}px; top: ${y}px;"
+          title="${sign.name} (${sign.dates})"
+        >
+          <span class="text-base font-serif">${sign.symbol}</span>
+          <span class="absolute -bottom-6 hidden group-hover:block bg-[#1C1814] text-[#F9F6EE] text-[10px] py-0.5 px-2 rounded whitespace-nowrap shadow-md z-30 font-serif">
+            ${sign.name}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
 
-  container.innerHTML = glyphsHtml;
+  renderGlyphs();
+  window.addEventListener('resize', renderGlyphs, { passive: true });
 }
 
 /* ==========================================================================
-   4. Gemstone: 9 Navaratna Gemstones Catalog (Only Stones, No Ornaments)
+   4. Gemstone: Nine Gemstones Catalog (Stones Only)
    ========================================================================== */
 function initGemstonesModule() {
   const container = document.getElementById('gemstones-grid');
   if (!container || typeof SACRED_GEMSTONES === 'undefined') return;
 
+  if (!container.dataset.catalogRefreshStarted && typeof loadServerGemstoneCatalog === 'function') {
+    container.dataset.catalogRefreshStarted = 'true';
+    container.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">Loading current gemstone prices...</p>';
+    loadServerGemstoneCatalog()
+      .then(() => {
+        initGemstonesModule();
+        updateOrderPricingPreview();
+      })
+      .catch(error => {
+        console.error('Could not load the server gemstone catalog:', error);
+        container.innerHTML = '<p class="col-span-full py-10 text-center text-sm font-semibold text-rose-700">The current gemstone catalog is unavailable. Please refresh and try again later.</p>';
+      });
+    return;
+  }
+
   const gems = (typeof getActiveGemstones === 'function') ? getActiveGemstones() : SACRED_GEMSTONES;
+  if (gems.length === 0) {
+    container.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">Gemstones added through the Admin page will appear here.</p>';
+    return;
+  }
 
   let html = '';
   gems.forEach(gem => {
@@ -182,7 +203,7 @@ function initGemstonesModule() {
 
           <!-- Pure Gemstone SVG (No rings, no metal, only stone) -->
           <div class="w-44 h-44 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 relative z-10">
-            ${gem.imageUrl ? `<img src="${gem.imageUrl}" alt="${gem.name}" class="w-full h-full object-contain p-2 rounded-lg" onerror="this.outerHTML='${gem.stoneSvg ? gem.stoneSvg.replace(/"/g, '&quot;') : ''}'">` : gem.stoneSvg}
+            ${gem.imageUrl ? `<img src="${gem.imageUrl}" alt="${escapeGemstoneHtml(gem.name)}" class="w-full h-full object-contain p-2 rounded-lg" onerror="this.outerHTML='${gem.stoneSvg ? gem.stoneSvg.replace(/"/g, '&quot;') : ''}'">` : gem.stoneSvg}
           </div>
 
           
@@ -197,27 +218,13 @@ function initGemstonesModule() {
         <!-- Details Content -->
         <div class="p-6 flex flex-col justify-between flex-1">
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-serif font-bold text-yellow-900 bg-yellow-100/90 px-2.5 py-0.5 rounded-full border border-yellow-300">
-                ${gem.planet}
-              </span>
-              <span class="text-xs font-serif font-bold text-stone-900">
-                From ₹${(gem.pricePerRattiINR || 12000).toLocaleString('en-IN')} / Ratti
-              </span>
-            </div>
-
-            <h4 class="font-serif text-lg font-bold text-stone-900 group-hover:text-yellow-800 transition-colors">${gem.name}</h4>
-            <div class="text-[11px] text-yellow-900 font-serif mb-2 font-semibold">${gem.sanskritName} • ${gem.cutShape}</div>
-            <p class="text-xs text-stone-600 leading-relaxed">${gem.description}</p>
+            <h4 class="font-serif text-lg font-bold text-stone-900 group-hover:text-yellow-800 transition-colors">${escapeGemstoneHtml(gem.name)}</h4>
+            <p class="mt-2 text-sm font-serif font-bold text-stone-900">${formatGemstonePrice(gem.priceINR)}</p>
+            <p class="mt-3 text-xs text-stone-600 leading-relaxed">${escapeGemstoneHtml(gem.description)}</p>
           </div>
 
           <!-- Gemstone Ordering Action -->
           <div class="mt-5 pt-4 border-t border-yellow-800/15 space-y-3">
-            <div class="text-[11px] text-stone-600 flex items-center justify-between">
-              <span>Origin: <strong class="text-stone-900">${gem.origin}</strong></span>
-              
-            </div>
-
             ${isOutOfStock ? `
               <button disabled class="w-full text-xs py-3 rounded-lg border border-stone-300 bg-stone-100 text-stone-400 font-serif font-bold cursor-not-allowed text-center">
                 Currently Reserved / Out of Stock
@@ -245,6 +252,7 @@ function initGemstonesModule() {
       openGemstoneOrderModal(gemId);
     });
   });
+
 }
 
 /* ==========================================================================
@@ -256,7 +264,6 @@ let activeCurrency = 'INR';
 function initGemstoneOrderingModal() {
   const modal = document.getElementById('gemstone-order-modal');
   const closeBtn = document.getElementById('close-gem-order-modal');
-  const rattiSelect = document.getElementById('order-gem-ratti');
   const pujaCheckbox = document.getElementById('order-gem-puja');
   const orderForm = document.getElementById('gemstone-checkout-form');
 
@@ -267,22 +274,31 @@ function initGemstoneOrderingModal() {
     });
   }
 
-  if (rattiSelect) rattiSelect.addEventListener('change', updateOrderPricingPreview);
   if (pujaCheckbox) pujaCheckbox.addEventListener('change', updateOrderPricingPreview);
 
   if (orderForm) {
     orderForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitButton = orderForm.querySelector('button[type="submit"]');
+      const submitStatus = document.getElementById('gemstone-order-submit-status');
+      const submitLabel = submitButton?.textContent;
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Submitting order...';
+      }
+      if (submitStatus) {
+        submitStatus.textContent = 'Saving your order securely. Please wait...';
+        submitStatus.className = 'mt-3 text-center text-xs font-semibold text-stone-600';
+      }
       const currentGems = (typeof getActiveGemstones === 'function') ? getActiveGemstones() : SACRED_GEMSTONES;
       const gem = currentGems.find(g => g.id === activeOrderGemId) || currentGems[0];
       const buyerName = document.getElementById('order-buyer-name')?.value || 'Blessed Seeker';
-      const buyerGotra = document.getElementById('order-buyer-gotra')?.value || '';
+      const buyerGotra = '';
       const buyerEmail = document.getElementById('order-buyer-email')?.value || '';
       const buyerPhone = document.getElementById('order-buyer-phone')?.value || '';
       const buyerAddress = document.getElementById('order-buyer-address')?.value || '';
-      const ratti = parseFloat(document.getElementById('order-gem-ratti')?.value) || 4.5;
-      const pricing = calculateGemstonePrice(gem.id, ratti);
-      const totalAmount = `₹${pricing.grandTotal.toLocaleString('en-IN')}`;
+      const pricing = calculateGemstonePrice(gem.id);
+      const totalAmount = formatGemstonePrice(pricing.grandTotal);
       const orderId = 'SK-GEM-' + Math.floor(100000 + Math.random() * 900000);
 
       const newOrder = {
@@ -290,9 +306,6 @@ function initGemstoneOrderingModal() {
         date: new Date().toISOString(),
         gemId: gem.id,
         gemName: gem.name,
-        planet: gem.planet,
-        ratti: ratti,
-        carats: (ratti * 0.91).toFixed(2),
         currency: 'INR',
         total: totalAmount,
         buyerName: buyerName,
@@ -304,26 +317,59 @@ function initGemstoneOrderingModal() {
         status: 'Pending Consecration'
       };
 
+      let orderResult;
       try {
-        // Send order to Java backend server
-        fetch('/api/orders/create', {
+        const orderResponse = await fetch('/api/orders/create', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newOrder)
-        }).catch(err => console.log('Backend sync notice:', err));
+        });
+        orderResult = await orderResponse.json();
+        if (!orderResponse.ok || orderResult.success !== true) {
+          throw new Error(orderResult.error || 'The server could not save your order.');
+        }
+      } catch (err) {
+        console.error('Error saving order:', err);
+        if (submitStatus) {
+          submitStatus.textContent = `We could not confirm your order. Please try again. ${err.message}`;
+          submitStatus.className = 'mt-3 text-center text-xs font-semibold text-rose-700';
+        }
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = submitLabel;
+        }
+        return;
+      }
 
-        // Also save to client localStorage backup
+      const confirmedOrderId = orderResult.orderId || orderId;
+      const confirmedTotal = orderResult.total || totalAmount;
+      newOrder.id = confirmedOrderId;
+      newOrder.total = confirmedTotal;
+      try {
         const storedOrders = JSON.parse(localStorage.getItem('shree_karthik_orders') || '[]');
         storedOrders.unshift(newOrder);
         localStorage.setItem('shree_karthik_orders', JSON.stringify(storedOrders));
       } catch (err) {
-        console.error('Error saving order:', err);
+        console.warn('Order was saved on the server, but the browser backup could not be updated:', err);
       }
 
-      alert(`✨ Auspicious Gemstone Order Confirmed! (Ref: ${orderId})\n\nBlessed Seeker ${buyerName}, your order for natural ${gem.name} (${ratti} Ratti) has been recorded.\n\nCost of Gemstone: ${totalAmount} (INR)\nOrder notification has been dispatched to shreekarthikastrology@gmail.com. Insured courier tracking will be sent to ${buyerEmail}.`);
-
-      if (modal) modal.classList.add('hidden');
+      const orderEmailStatus = orderResult.customerEmailStatus || 'NOT_CONFIGURED';
+      const emailNotice = orderEmailStatus === 'SENT'
+        ? `A confirmation was sent to ${buyerEmail}.`
+        : orderEmailStatus === 'QUEUED'
+          ? `An order confirmation is being sent to ${buyerEmail}.`
+        : orderEmailStatus === 'NOT_CONFIGURED'
+          ? 'Your order is recorded by the server. Email confirmation is pending email service configuration.'
+          : 'Your order is recorded by the server, but email delivery could not be confirmed.';
       orderForm.reset();
+      if (submitStatus) {
+        submitStatus.textContent = `Order confirmed (${confirmedOrderId}). ${buyerName}, your ${gem.name} order is recorded for ${confirmedTotal}. ${emailNotice}`;
+        submitStatus.className = 'mt-3 text-center text-xs font-semibold text-emerald-800';
+      }
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = submitLabel;
+      }
     });
   }
 }
@@ -331,29 +377,16 @@ function initGemstoneOrderingModal() {
 function openGemstoneOrderModal(gemId) {
   activeOrderGemId = gemId;
   const currentGems = (typeof getActiveGemstones === 'function') ? getActiveGemstones() : SACRED_GEMSTONES;
-  const gem = currentGems.find(g => g.id === gemId) || currentGems[0];
+  const gem = currentGems.find(g => g.id === gemId);
+  if (!gem || gem.inStock === false) return;
   const modal = document.getElementById('gemstone-order-modal');
   if (!modal) return;
 
   const titleEl = document.getElementById('order-modal-gem-title');
-  const origEl = document.getElementById('order-modal-gem-origin');
   const svgPreviewEl = document.getElementById('order-modal-gem-svg');
-  const rattiSelect = document.getElementById('order-gem-ratti');
-
   if (titleEl) titleEl.textContent = gem.name;
-  if (origEl) origEl.textContent = `${gem.origin} • ${gem.planet}`;
   if (svgPreviewEl) {
-    svgPreviewEl.innerHTML = gem.imageUrl ? `<img src="${gem.imageUrl}" alt="${gem.name}" class="w-full h-full object-contain p-2 rounded-lg">` : gem.stoneSvg;
-  }
-
-  // Populate Ratti options
-  if (rattiSelect) {
-    let opts = '';
-    gem.rattiOptions.forEach(r => {
-      opts += `<option value="${r}">${r} Ratti (${(r * 0.91).toFixed(2)} Carats)</option>`;
-    });
-    rattiSelect.innerHTML = opts;
-    rattiSelect.value = gem.rattiOptions[1] || gem.rattiOptions[0];
+    svgPreviewEl.innerHTML = gem.imageUrl ? `<img src="${gem.imageUrl}" alt="${escapeGemstoneHtml(gem.name)}" class="w-full h-full object-contain p-2 rounded-lg">` : (gem.stoneSvg || '');
   }
 
   updateOrderPricingPreview();
@@ -362,13 +395,25 @@ function openGemstoneOrderModal(gemId) {
 
 function updateOrderPricingPreview() {
   const currentGems = (typeof getActiveGemstones === 'function') ? getActiveGemstones() : SACRED_GEMSTONES;
-  const gem = currentGems.find(g => g.id === activeOrderGemId) || currentGems[0];
-  const ratti = parseFloat(document.getElementById('order-gem-ratti')?.value) || 4.5;
+  const gem = currentGems.find(g => g.id === activeOrderGemId);
+  if (!gem) {
+    const grandTotalEl = document.getElementById('order-price-grand-total');
+    if (grandTotalEl) grandTotalEl.textContent = '—';
+    return;
+  }
 
-  const pricing = calculateGemstonePrice(activeOrderGemId, ratti);
+  const pricing = calculateGemstonePrice(activeOrderGemId);
   const grandTotalEl = document.getElementById('order-price-grand-total');
 
-  if (grandTotalEl) grandTotalEl.textContent = `${pricing.symbol}${pricing.grandTotal.toLocaleString('en-IN')}`;
+  if (grandTotalEl) grandTotalEl.textContent = formatGemstonePrice(pricing.grandTotal);
+}
+
+function formatGemstonePrice(price) {
+  const numericPrice = Number(price);
+  if (!Number.isFinite(numericPrice)) {
+    throw new Error('The gemstone price is not a valid number.');
+  }
+  return `₹${numericPrice.toLocaleString('en-IN', { maximumFractionDigits: 20 })}`;
 }
 
 /* ==========================================================================
@@ -462,30 +507,59 @@ function initContactFormHandler() {
   const contactForm = document.getElementById('sanctuary-contact-form');
   if (!contactForm) return;
 
-  contactForm.addEventListener('submit', (e) => {
+  contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('contact-name')?.value || 'Blessed Seeker';
     const email = document.getElementById('contact-email')?.value || '';
     const phone = document.getElementById('contact-phone')?.value || '';
     const service = document.getElementById('contact-service')?.value || 'Astrology Inquiry';
     const message = document.getElementById('contact-message')?.value || '';
+    const status = document.getElementById('contact-form-status');
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    const payload = { name, email, phone, service, message, submittedAt: new Date().toISOString() };
 
-    // Direct WhatsApp dispatch option
-    const waText = encodeURIComponent(`Namaste Shree Karthik,
+    if (status) {
+      status.textContent = 'Sending your message...';
+      status.className = 'text-xs font-semibold text-stone-600';
+    }
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.error || 'The server could not save your message.');
+      }
+
+      const waText = encodeURIComponent(`Namaste Shree Karthik,
 My Name: ${name}
 Phone: ${phone}
 Email: ${email}
 Service of Interest: ${service}
 Inquiry Details: ${message}`);
-
-    const directWA = `https://wa.me/919655375550?text=${waText}`;
-
-    const choice = confirm(`✨ Auspicious Blessings, ${name}!\n\nYour message regarding "${service}" has been registered in our sanctuary system.\n\nWould you also like to transmit this message directly to Shree Karthik's WhatsApp (+91 96553 75550) for immediate response?`);
-    
-    if (choice) {
-      window.open(directWA, '_blank');
+      if (status) {
+        const adminStatus = result.emailStatus || 'unconfirmed';
+        const senderStatus = result.customerEmailStatus || 'unconfirmed';
+        status.textContent = `Your message was saved. Admin notification: ${adminStatus}; confirmation email to you: ${senderStatus}.`;
+        const bothEmailsSent = adminStatus === 'SENT' && senderStatus === 'SENT';
+        status.className = `text-xs font-semibold ${bothEmailsSent ? 'text-emerald-800' : 'text-amber-800'}`;
+      }
+      contactForm.reset();
+      if (confirm(`Your message was saved, ${name}. Would you also like to send it directly to WhatsApp?`)) {
+        window.open(`https://wa.me/919655375550?text=${waText}`, '_blank', 'noopener,noreferrer');
+      }
+    } catch (error) {
+      console.error('Could not submit the contact inquiry:', error);
+      if (status) {
+        status.textContent = `Your message could not be saved. Please try again or contact us directly. ${error.message}`;
+        status.className = 'text-xs font-semibold text-rose-700';
+      }
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
-    
-    contactForm.reset();
   });
 }

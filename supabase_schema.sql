@@ -12,21 +12,10 @@ create extension if not exists "uuid-ossp";
 create table if not exists public.gemstones (
     id text primary key,
     name text not null,
-    sanskrit_name text,
-    planet text not null,
-    vedic_name text,
-    mantra text,
-    chakra text,
-    origin text not null,
-    price_per_ratti_inr numeric not null,
-    ideal_weight text,
-    day text,
-    finger text,
-    metal text,
-    benefits text[] default '{}',
+    description text not null default '',
+    price_inr numeric not null,
     in_stock boolean default true,
     image_url text default '',
-    stone_svg text,
     created_at timestamp with time zone default timezone('utc'::text, now()) not null,
     updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
@@ -53,8 +42,6 @@ create table if not exists public.orders (
     gem_id text references public.gemstones(id) on delete set null,
     gem_name text not null,
     planet text,
-    ratti numeric not null,
-    carats text,
     currency text default 'INR' not null,
     total_price_inr numeric not null,
     buyer_name text not null,
@@ -127,23 +114,3 @@ create table if not exists public.email_dispatches (
     status text default 'SENT' not null,
     sent_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
-
--- -----------------------------------------------------------------------------
--- 5. SEED DATA: Sacred Navaratna Gemstones
--- -----------------------------------------------------------------------------
-insert into public.gemstones (id, name, sanskrit_name, planet, vedic_name, mantra, chakra, origin, price_per_ratti_inr, ideal_weight, day, finger, metal, in_stock, image_url)
-values
-  ('ruby', 'Burmese Pigeon Blood Ruby (Manikya)', 'माणिक्य (Manikya)', 'Sun (Surya Bhagwan)', 'Ruby', 'Om Suryaya Namaha', 'Anahata (Heart Chakra)', 'Mogok, Burma', 14900, '3.25 to 6.5 Ratti', 'Sunday Sunrise', 'Ring Finger (Right Hand)', 'Pure 24K Gold / Copper', true, ''),
-  ('pearl', 'Basra Natural Saltwater Pearl (Moti)', 'मुक्ता (Moti)', 'Moon (Chandra Bhagwan)', 'Pearl', 'Om Chandraya Namaha', 'Swadhisthana (Sacral Chakra)', 'Persian Gulf / Basra', 8200, '5 to 9 Ratti', 'Monday Evening during Waxing Moon', 'Little Finger (Right Hand)', 'Pure Silver', true, ''),
-  ('red-coral', 'Mediterranean Oxblood Red Coral (Moonga)', 'विद्रुम (Moonga)', 'Mars (Mangal Dev)', 'Red Coral', 'Om Angarakaya Namaha', 'Muladhara (Root Chakra)', 'Sardinia, Mediterranean Sea', 6400, '5.25 to 10 Ratti', 'Tuesday Morning during Sunrise', 'Ring Finger (Right Hand)', 'Copper / Yellow Gold', true, ''),
-  ('emerald', 'Zambian Vivid Green Emerald (Panna)', 'मरकत (Panna)', 'Mercury (Budha Dev)', 'Emerald', 'Om Budhaya Namaha', 'Anahata (Heart Chakra)', 'Kafubu River, Zambia', 12500, '3.75 to 7.5 Ratti', 'Wednesday Morning during Sunrise', 'Little Finger (Right Hand)', 'Gold / Panchadhatu', true, ''),
-  ('yellow-sapphire', 'Ceylon Royal Yellow Sapphire (Pukhraj)', 'पुष्पराज (Pukhraj)', 'Jupiter (Guru Bhagwan)', 'Yellow Sapphire', 'Om Brihaspataye Namaha', 'Manipura (Solar Plexus)', 'Ratnapura, Sri Lanka (Ceylon)', 18200, '4.25 to 8.5 Ratti', 'Thursday Morning during Guru Hora', 'Index Finger (Right Hand)', 'Pure Yellow Gold', true, ''),
-  ('diamond', 'Natural Flawless Diamond (Heera)', 'वज्र (Heera)', 'Venus (Shukra Dev)', 'Diamond', 'Om Shukraya Namaha', 'Ajna (Third Eye Chakra)', 'Kimberley Mine, Natural VVS1', 48000, '0.75 to 2.5 Ratti', 'Friday Morning at Sunrise', 'Middle or Little Finger', 'Platinum / White Gold', true, ''),
-  ('blue-sapphire', 'Ceylon Royal Blue Sapphire (Neelam)', 'नीलम (Neelam)', 'Saturn (Shani Dev)', 'Blue Sapphire', 'Om Sham Shanaishcharaya Namaha', 'Ajna (Third Eye Chakra)', 'Ratnapura, Sri Lanka', 21000, '4 to 7.5 Ratti', 'Saturday Sunset / Shani Hora', 'Middle Finger (Right Hand)', 'Silver / White Gold', true, ''),
-  ('hessonite', 'Ceylon Cinnamon Hessonite Garnet (Gomed)', 'गोमेद (Gomed)', 'Rahu (North Lunar Node)', 'Hessonite', 'Om Rahave Namaha', 'Muladhara (Root Chakra)', 'Matale, Sri Lanka', 5600, '4.5 to 8.5 Ratti', 'Saturday Night during Rahu Kalam', 'Middle Finger (Right Hand)', 'Silver / Ashtadhatu', true, ''),
-  ('cats-eye', 'Chrysoberyl Chatoyant Cat''s Eye (Vaidurya)', 'वैडूर्य (Vaidurya)', 'Ketu (South Lunar Node)', 'Cat''s Eye', 'Om Ketave Namaha', 'Sahasrara (Crown Chakra)', 'Orissa / Sri Lanka Mines', 9400, '3.5 to 6.5 Ratti', 'Thursday or Tuesday Midnight', 'Middle or Ring Finger', 'Silver / Panchadhatu', true, '')
-on conflict (id) do update set
-  price_per_ratti_inr = excluded.price_per_ratti_inr,
-  origin = excluded.origin,
-  in_stock = excluded.in_stock,
-  image_url = excluded.image_url;
