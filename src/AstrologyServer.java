@@ -101,6 +101,7 @@ public class AstrologyServer {
         server.createContext("/api/gemstones", new GemstonesHandler());
         server.createContext("/api/gemstones/create", new CreateGemstoneHandler());
         server.createContext("/api/gemstones/update", new UpdateGemstoneHandler());
+        server.createContext("/api/gemstones/delete", new DeleteGemstoneHandler());
 
         // Contact & Consultations
         server.createContext("/api/contact", new ContactInquiryHandler());
@@ -567,10 +568,24 @@ public class AstrologyServer {
                 String serviceKey = extractJsonField(json, "supabaseServiceKey");
                 if (url != null) cfg.put("url", url.trim().replaceAll("/+$", ""));
                 if (key != null) cfg.put("key", key.trim());
-                if (serviceKey != null) cfg.put("serviceKey", serviceKey.trim());
+                if (serviceKey != null && !serviceKey.isBlank()) {
+                    cfg.put("serviceKey", serviceKey.trim());
+                }
             }
         } catch (Exception ignored) {}
+        String environmentServiceKey = getConfigValue("SUPABASE_SERVICE_ROLE_KEY", "");
+        if (!environmentServiceKey.isBlank()) {
+            cfg.put("serviceKey", environmentServiceKey.trim());
+        }
         return cfg;
+    }
+
+    private static HttpRequest.Builder withSupabaseApiKey(HttpRequest.Builder request, String apiKey) {
+        request.header("apikey", apiKey);
+        if (!apiKey.startsWith("sb_secret_") && !apiKey.startsWith("sb_publishable_")) {
+            request.header("Authorization", "Bearer " + apiKey);
+        }
+        return request;
     }
 
     private static void syncOrderToSupabase(String orderId, String gemName, String total,
@@ -602,10 +617,8 @@ public class AstrologyServer {
                 NOTIFICATION_EMAIL
             );
 
-            HttpRequest request = HttpRequest.newBuilder()
+            HttpRequest request = withSupabaseApiKey(HttpRequest.newBuilder(), key)
                     .uri(URI.create(url + "/rest/v1/orders"))
-                    .header("apikey", key)
-                    .header("Authorization", "Bearer " + key)
                     .header("Content-Type", "application/json")
                     .header("Prefer", "resolution=merge-duplicates")
                     .POST(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
@@ -652,10 +665,8 @@ public class AstrologyServer {
             String payload = sb.toString();
             if (payload.equals("{}")) return;
 
-            HttpRequest request = HttpRequest.newBuilder()
+            HttpRequest request = withSupabaseApiKey(HttpRequest.newBuilder(), key)
                     .uri(URI.create(url + "/rest/v1/gemstones?id=eq." + gemId))
-                    .header("apikey", key)
-                    .header("Authorization", "Bearer " + key)
                     .header("Content-Type", "application/json")
                     .method("PATCH", HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
                     .timeout(Duration.ofSeconds(6))
@@ -913,11 +924,9 @@ public class AstrologyServer {
             Map<String, String> cfg = getSupabaseConfig();
             if (cfg.containsKey("url") && cfg.containsKey("key")) {
                 try {
-                    HttpRequest req = HttpRequest.newBuilder()
+                    HttpRequest req = withSupabaseApiKey(HttpRequest.newBuilder(), cfg.get("key"))
                             .uri(URI.create(cfg.get("url") + "/rest/v1/orders?id=eq."
                                     + java.net.URLEncoder.encode(orderId, StandardCharsets.UTF_8)))
-                            .header("apikey", cfg.get("key"))
-                            .header("Authorization", "Bearer " + cfg.get("key"))
                             .header("Content-Type", "application/json")
                             .method("PATCH", HttpRequest.BodyPublishers.ofString(
                                     "{\"status\":\"" + escapeJson(newStatus) + "\"}", StandardCharsets.UTF_8))
@@ -1002,11 +1011,9 @@ public class AstrologyServer {
                     try {
                         String databaseKey = cfg.get("serviceKey");
                         if (isBlank(databaseKey)) databaseKey = cfg.get("key");
-                        HttpRequest request = HttpRequest.newBuilder()
+                        HttpRequest request = withSupabaseApiKey(HttpRequest.newBuilder(), databaseKey)
                                 .uri(URI.create(cfg.get("url") + "/rest/v1/orders?id=eq."
                                         + java.net.URLEncoder.encode(orderId, StandardCharsets.UTF_8)))
-                                .header("apikey", databaseKey)
-                                .header("Authorization", "Bearer " + databaseKey)
                                 .header("Prefer", "return=representation")
                                 .DELETE()
                                 .timeout(Duration.ofSeconds(8))
@@ -1209,6 +1216,112 @@ public class AstrologyServer {
     }
 
     /**
+     * POST /api/gemstones/delete (Protected)
+     */
+    static class DeleteGemstoneHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendJsonResponse(exchange, 204, "");
+                return;
+            }
+            if (!isAuthenticated(exchange)) {
+                sendJsonResponse(exchange, 401, "{\"success\":false,\"error\":\"Unauthorized. Admin authentication required.\"}");
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendJsonResponse(exchange, 405, "{\"success\":false,\"error\":\"Method Not Allowed\"}");
+                return;
+            }
+
+            String gemId = extractJsonField(readRequestBody(exchange), "id");
+            if (isBlank(gemId)) {
+                sendJsonResponse(exchange, 400, "{\"success\":false,\"error\":\"Gemstone ID is required\"}");
+                return;
+            }
+
+            Map<String, String> cfg = getSupabaseConfig();
+            boolean cloudConfigured = cfg.containsKey("url") && cfg.containsKey("key")
+                    && !isBlank(cfg.get("url")) && !isBlank(cfg.get("key"));
+            String databaseKey = cfg.get("serviceKey");
+            if (!cloudConfigured) {
+                sendJsonResponse(exchange, 503, "{\"success\":false,\"error\":\"Supabase is not configured. The local catalog was not changed.\"}");
+                return;
+            }
+            if (isBlank(databaseKey)) {
+                sendJsonResponse(exchange, 503, "{\"success\":false,\"error\":\"A server-side Supabase service-role key is required. The local catalog was not changed.\"}");
+                return;
+            }
+
+            boolean cloudDeleted = false;
+            try {
+                String encodedGemId = java.net.URLEncoder.encode(gemId, StandardCharsets.UTF_8);
+                HttpRequest request = withSupabaseApiKey(HttpRequest.newBuilder(), databaseKey)
+                        .uri(URI.create(cfg.get("url") + "/rest/v1/gemstones?id=eq." + encodedGemId))
+                        .header("Prefer", "return=representation")
+                        .DELETE()
+                        .timeout(Duration.ofSeconds(8))
+                        .build();
+                HttpResponse<String> dbResponse = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                if (dbResponse.statusCode() < 200 || dbResponse.statusCode() >= 300) {
+                    System.err.println("Could not delete gemstone from Supabase: " + dbResponse.statusCode()
+                            + " " + dbResponse.body());
+                    String errorCode = extractJsonField(dbResponse.body(), "code");
+                    String errorMessage = extractJsonField(dbResponse.body(), "message");
+                    String errorHint = extractJsonField(dbResponse.body(), "hint");
+                    StringBuilder detail = new StringBuilder("Supabase returned HTTP ")
+                            .append(dbResponse.statusCode());
+                    if (!isBlank(errorCode)) detail.append(" (").append(errorCode).append(")");
+                    if (!isBlank(errorMessage)) detail.append(": ").append(errorMessage);
+                    if (!isBlank(errorHint)) detail.append(" Hint: ").append(errorHint);
+                    if ("42501".equals(errorCode)) {
+                        detail.append(". Grant DELETE on public.gemstones to service_role.");
+                    } else if ("PGRST205".equals(errorCode)) {
+                        detail.append(". The configured project cannot find public.gemstones. Verify the Supabase project URL in Admin settings, run supabase_schema.sql in that project's SQL Editor, then run NOTIFY pgrst, 'reload schema'; and retry after the table appears in the REST API.");
+                    } else {
+                        detail.append(". The local catalog was not changed.");
+                    }
+                    sendJsonResponse(exchange, 502, "{\"success\":false,\"error\":\""
+                            + escapeJson(detail.toString()) + "\"}");
+                    return;
+                }
+                cloudDeleted = findJsonArrayObject(dbResponse.body(), "id", gemId) != null;
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                sendJsonResponse(exchange, 502, "{\"success\":false,\"error\":\"Supabase cloud deletion was interrupted. The local catalog was not changed.\"}");
+                return;
+            } catch (Exception ex) {
+                System.err.println("Could not delete gemstone from Supabase: " + ex.getMessage());
+                sendJsonResponse(exchange, 502, "{\"success\":false,\"error\":\"Supabase cloud deletion failed. The local catalog was not changed.\"}");
+                return;
+            }
+
+            boolean localDeleted = false;
+            synchronized (GemstonesHandler.class) {
+                Path gemFile = DATA_DIR.resolve("gemstones.json");
+                String catalogJson = Files.exists(gemFile)
+                        ? Files.readString(gemFile, StandardCharsets.UTF_8) : "[]";
+                localDeleted = findJsonArrayObject(catalogJson, "id", gemId) != null;
+                if (localDeleted) {
+                    Files.writeString(gemFile, removeJsonArrayObject(catalogJson, gemId), StandardCharsets.UTF_8);
+                }
+            }
+
+            String message = cloudDeleted
+                    ? "Gemstone deleted from Supabase and the local catalog."
+                    : "Gemstone was already absent from Supabase and has been removed from the local catalog.";
+            String response = "{\"success\":true,\"cloudConfigured\":true"
+                    + ",\"cloudSynced\":true"
+                    + ",\"cloudDeleted\":" + cloudDeleted
+                    + ",\"cloudAlreadyAbsent\":" + !cloudDeleted
+                    + ",\"localDeleted\":" + localDeleted
+                    + ",\"id\":\"" + escapeJson(gemId) + "\",\"message\":\""
+                    + escapeJson(message) + "\"}";
+            sendJsonResponse(exchange, 200, response);
+        }
+    }
+
+    /**
      * POST /api/contact (Public)
      */
     static class ContactInquiryHandler implements HttpHandler {
@@ -1318,11 +1431,12 @@ public class AstrologyServer {
                         ? cfg.get("key").substring(0, 6) + "..." + cfg.get("key").substring(cfg.get("key").length() - 4)
                         : "";
                 String res = String.format(
-                    "{\"configured\":%b,\"supabaseUrl\":\"%s\",\"maskedKey\":\"%s\",\"hasKey\":%b}",
+                    "{\"configured\":%b,\"supabaseUrl\":\"%s\",\"maskedKey\":\"%s\",\"hasKey\":%b,\"hasServiceRoleKey\":%b}",
                     configured,
                     cfg.getOrDefault("url", ""),
                     maskedKey,
-                    cfg.containsKey("key") && !cfg.get("key").isBlank()
+                    cfg.containsKey("key") && !cfg.get("key").isBlank(),
+                    cfg.containsKey("serviceKey") && !cfg.get("serviceKey").isBlank()
                 );
                 sendJsonResponse(exchange, 200, res);
                 return;
@@ -1345,6 +1459,10 @@ public class AstrologyServer {
                 }
 
                 Path cfgFile = DATA_DIR.resolve("supabase_config.json");
+                Map<String, String> existingConfig = getSupabaseConfig();
+                if (serviceKey == null || serviceKey.isBlank()) {
+                    serviceKey = existingConfig.getOrDefault("serviceKey", "");
+                }
                 String saved = String.format(
                     "{\n  \"supabaseUrl\":\"%s\",\n  \"supabaseKey\":\"%s\",\n  \"supabaseServiceKey\":\"%s\",\n  \"updatedAt\":\"%s\"\n}",
                     escapeJson(url.trim().replaceAll("/+$", "")),
@@ -1394,10 +1512,8 @@ public class AstrologyServer {
 
             try {
                 // Lightweight ping against rest/v1/gemstones or root REST endpoint
-                HttpRequest req = HttpRequest.newBuilder()
+                HttpRequest req = withSupabaseApiKey(HttpRequest.newBuilder(), key)
                         .uri(URI.create(url + "/rest/v1/gemstones?select=id&limit=1"))
-                        .header("apikey", key)
-                        .header("Authorization", "Bearer " + key)
                         .GET()
                         .timeout(Duration.ofSeconds(6))
                         .build();
@@ -1446,10 +1562,8 @@ public class AstrologyServer {
                 if (Files.exists(gemFile)) {
                     String gemJson = Files.readString(gemFile, StandardCharsets.UTF_8);
                     
-                    HttpRequest req = HttpRequest.newBuilder()
+                    HttpRequest req = withSupabaseApiKey(HttpRequest.newBuilder(), key)
                             .uri(URI.create(url + "/rest/v1/gemstones"))
-                            .header("apikey", key)
-                            .header("Authorization", "Bearer " + key)
                             .header("Content-Type", "application/json")
                             .header("Prefer", "resolution=merge-duplicates")
                             .POST(HttpRequest.BodyPublishers.ofString(gemJson, StandardCharsets.UTF_8))
@@ -1659,7 +1773,10 @@ public class AstrologyServer {
         // 2. Unquoted value match (numbers, booleans)
         Pattern pUnquoted = Pattern.compile("\"" + Pattern.quote(field) + "\"\\s*:\\s*([^,\\r\\n}\\]]+)");
         Matcher mUnquoted = pUnquoted.matcher(json);
-        if (mUnquoted.find()) return mUnquoted.group(1).trim();
+        if (mUnquoted.find()) {
+            String value = mUnquoted.group(1).trim();
+            return "null".equalsIgnoreCase(value) ? null : value;
+        }
 
         return null;
     }

@@ -24,15 +24,20 @@ create table if not exists public.gemstones (
 alter table public.gemstones enable row level security;
 
 -- Public can read active gemstones
+drop policy if exists "Public can view active gemstones" on public.gemstones;
 create policy "Public can view active gemstones"
     on public.gemstones for select
     using (true);
 
 -- Authenticated admins / service role can insert, update, or delete gemstones
+drop policy if exists "Admins can manage gemstones" on public.gemstones;
 create policy "Admins can manage gemstones"
     on public.gemstones for all
     using (auth.role() = 'authenticated' or auth.role() = 'service_role')
     with check (auth.role() = 'authenticated' or auth.role() = 'service_role');
+
+-- Ensure the server-side service role can delete catalog rows through PostgREST.
+grant select, insert, update, delete on table public.gemstones to service_role;
 
 -- -----------------------------------------------------------------------------
 -- 2. TABLE: orders (Seeker Gemstone Consecration Orders)
@@ -62,11 +67,13 @@ create table if not exists public.orders (
 alter table public.orders enable row level security;
 
 -- Anyone can insert a new order (online checkout)
+drop policy if exists "Anyone can submit orders" on public.orders;
 create policy "Anyone can submit orders"
     on public.orders for insert
     with check (true);
 
 -- Admins / service role can view and update orders
+drop policy if exists "Admins can view and update orders" on public.orders;
 create policy "Admins can view and update orders"
     on public.orders for all
     using (auth.role() = 'authenticated' or auth.role() = 'service_role')
@@ -93,11 +100,13 @@ create table if not exists public.inquiries (
 alter table public.inquiries enable row level security;
 
 -- Public can submit inquiries
+drop policy if exists "Public can submit inquiries" on public.inquiries;
 create policy "Public can submit inquiries"
     on public.inquiries for insert
     with check (true);
 
 -- Admins can view all inquiries
+drop policy if exists "Admins can view inquiries" on public.inquiries;
 create policy "Admins can view inquiries"
     on public.inquiries for select
     using (auth.role() = 'authenticated' or auth.role() = 'service_role');
@@ -108,9 +117,12 @@ create policy "Admins can view inquiries"
 create table if not exists public.email_dispatches (
     id uuid primary key default uuid_generate_v4(),
     order_id text references public.orders(id) on delete cascade,
-    recipient text default 'shreekarthikastrology@gmail.com' not null,
+    recipient text default 'shreekarthikscienceofastrology@gmail.com' not null,
     subject text not null,
     body_text text not null,
     status text default 'SENT' not null,
     sent_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
+
+-- Refresh PostgREST's schema cache after creating/updating the tables.
+notify pgrst, 'reload schema';

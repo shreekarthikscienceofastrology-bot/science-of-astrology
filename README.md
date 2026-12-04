@@ -60,26 +60,30 @@
 ## 🚀 Getting Started
 
 ### Local Development Server
-To launch the built-in server with automatic port recovery:
+Start the full Java web server, including the gemstone, order, and contact APIs:
 
 ```bash
-# Start server
+# Compile and start the Java backend
 npm start
-# or
+# Or run the same launcher directly
 node server.js
 ```
 
 Open your browser to:
 **`http://localhost:3000`**
 
-Or double-click [index.html](file:///d:/Netcraft%20Studio/scienceofastrology/index.html) to open directly in any web browser.
+The launcher requires a JDK (Java 21 or newer) available on `PATH`. It compiles the server before starting it. To use another port, pass it after `--` (for example, `npm start -- 3001`) or set `PORT` before starting.
+
+The main navigation opens independent pages: `/`, `/about`, `/services`, `/gemstones`, and `/contact`.
 
 ### SMTP Email Configuration
 The Java backend reads SMTP settings from the root `.env` file. The file is ignored by Git so credentials are not committed. Enter the sending mailbox and its app-specific password in `.env`, then restart the Java backend. The recipient for contact inquiries and gemstone order notifications is `shreekarthikscienceofastrology@gmail.com`. Admin notifications and customer order/contact confirmations use branded HTML emails with a plain-text fallback.
 
 For Gmail, use `smtp.gmail.com` on port `465`, and create an App Password for the sending account. Never use your regular Gmail password or commit `.env`.
 
-Start the Java backend using `run-server.bat`; it serves the admin route and APIs. If another server already occupies port 3000, run `run-server.bat 3001` to use port 3001, then open `http://localhost:3001/updates` for the admin page.
+Gemstone deletion is cloud-first: the server requires a server-side Supabase service-role key and confirms the cloud deletion (or that the row is already absent) before removing a gemstone locally. If the cloud request fails, the local catalog is left unchanged; no pending-delete state is recorded. Configure `SUPABASE_SERVICE_ROLE_KEY` in the server's ignored `.env` file or in the protected admin Supabase settings. The backend supports current `sb_secret_...` keys and legacy `service_role` JWTs; current keys are sent only in Supabase's `apikey` header. Never expose a secret key in browser code. If Supabase reports PostgreSQL error `42501`, run `GRANT DELETE ON TABLE public.gemstones TO service_role;` in the Supabase SQL Editor (also included in [supabase_schema.sql](./supabase_schema.sql)). If it reports `PGRST205`, verify the configured project URL, run [supabase_schema.sql](./supabase_schema.sql) in that project's SQL Editor, and refresh the PostgREST schema cache with `NOTIFY pgrst, 'reload schema';`.
+
+The server also provides the admin route at `/updates`. On Windows, `run-server.bat` is an alternative launcher. Do not open `index.html` directly or use a static-only file server: the portal needs its Java APIs for gemstones, orders, and contact inquiries.
 
 ---
 

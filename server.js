@@ -1,87 +1,45 @@
-const http = require('http');
-const fs = require('fs');
+const { spawn } = require('child_process');
 const path = require('path');
 
-let PORT = parseInt(process.env.PORT, 10) || 3000;
-const BASE_DIR = __dirname;
+const root = __dirname;
+const port = Number(process.env.PORT || process.argv[2] || '3000');
 
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-  '.woff': 'font/woff',
-  '.ttf': 'font/ttf',
-  '.mp3': 'audio/mpeg',
-  '.wav': 'audio/wav'
-};
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error(`Invalid PORT "${process.env.PORT}". Choose a port between 1 and 65535.`);
+  process.exit(1);
+}
 
-const server = http.createServer((req, res) => {
-  // Normalize URL to prevent directory traversal
-  let safePath = req.url.split('?')[0];
-  if (safePath === '/') safePath = '/index.html';
-  
-  const filePath = path.join(BASE_DIR, safePath);
+const compile = spawn(
+  'javac',
+  ['-encoding', 'UTF-8', '-d', path.join(root, 'bin'), path.join(root, 'src', 'AstrologyServer.java')],
+  { cwd: root, stdio: 'inherit' }
+);
 
-  // Security check: ensure within BASE_DIR
-  if (!filePath.startsWith(BASE_DIR)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' });
-    res.end('403 Forbidden');
+compile.on('error', (error) => {
+  console.error(`Could not start the Java compiler: ${error.message}`);
+  process.exitCode = 1;
+});
+
+compile.on('exit', (code, signal) => {
+  if (code !== 0) {
+    if (signal) console.error(`Java compilation stopped by ${signal}.`);
+    process.exitCode = code || 1;
     return;
   }
 
-  fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      // Fallback to index.html for SPA if not found
-      const fallbackPath = path.join(BASE_DIR, 'index.html');
-      fs.readFile(fallbackPath, (fallbackErr, data) => {
-        if (fallbackErr) {
-          res.writeHead(404, { 'Content-Type': 'text/plain' });
-          res.end('404 Not Found');
-        } else {
-          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end(data);
-        }
-      });
-      return;
-    }
+  const server = spawn(
+    'java',
+    ['-cp', path.join(root, 'bin'), 'AstrologyServer', String(port)],
+    { cwd: root, stdio: 'inherit' }
+  );
 
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  server.on('error', (error) => {
+    console.error(`Could not start the Java web server: ${error.message}`);
+    process.exitCode = 1;
+  });
 
-    fs.readFile(filePath, (readErr, content) => {
-      if (readErr) {
-        res.writeHead(500, { 'Content-Type': 'text/plain' });
-        res.end('500 Internal Server Error: ' + readErr.code);
-        return;
-      }
-      res.writeHead(200, { 'Content-Type': contentType });
-      res.end(content);
-    });
+  server.on('exit', (serverCode, serverSignal) => {
+    if (serverSignal) console.error(`Java web server stopped by ${serverSignal}.`);
+    process.exitCode = serverCode || (serverSignal ? 1 : 0);
   });
 });
-
-function startServer(portToTry) {
-  server.listen(portToTry, () => {
-    console.log(`✨ Shree Karthik Science of Astrology portal running at http://localhost:${portToTry}`);
-  });
-}
-
-server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE') {
-    console.log(`Port ${PORT} in use, attempting port ${PORT + 1}...`);
-    PORT += 1;
-    startServer(PORT);
-  } else {
-    console.error('Server error:', e);
-  }
-});
-
-startServer(PORT);

@@ -53,7 +53,7 @@
   </script>
 
   <!-- Luxury White & Dark Gold Stylesheet -->
-  <link rel="stylesheet" href="css/luxury-gold.css?v=responsive-english-20261130">
+  <link rel="stylesheet" href="css/luxury-gold.css?v=dark-contrast-20261204">
   
   <style>
     .admin-tab-btn.active {
@@ -423,6 +423,11 @@
                 <input type="password" id="supabase-key-input" class="luxury-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required>
                 <p class="text-[10px] text-stone-500 mt-1">From Supabase Console → Project Settings → API → `anon` key.</p>
               </div>
+              <div class="md:col-span-2">
+                <label class="luxury-label" for="supabase-service-key-input">Supabase Service-Role Key (Required for deletion)</label>
+                <input type="password" id="supabase-service-key-input" class="luxury-input" placeholder="Server-side service-role key" autocomplete="new-password">
+                <p id="supabase-service-key-status" class="text-[10px] text-stone-500 mt-1">Used by the server to confirm cloud deletion before removing a gemstone locally. Keep this key private; it is never returned to the browser.</p>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -434,6 +439,7 @@
               </button>
             </div>
           </form>
+
         </div>
 
       </section>
@@ -1180,13 +1186,14 @@
     function renderGemstonesManagerGrid() {
       const grid = document.getElementById('gemstones-management-grid');
       if (!grid) return;
-      if (currentGemstones.length === 0) {
+      const displayedGemstones = currentGemstones;
+      if (displayedGemstones.length === 0) {
         grid.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">No gemstones in the catalog yet. Use “Add Gemstone” to publish the first one.</p>';
         return;
       }
 
       let html = '';
-      currentGemstones.forEach(gem => {
+      displayedGemstones.forEach(gem => {
         const isOutOfStock = gem.outOfStock === true;
 
         html += `
@@ -1210,12 +1217,20 @@
             </div>
 
             <div class="mt-4 pt-3 border-t border-yellow-900/15 flex gap-2">
-              <button 
-                class="edit-gem-btn btn-gold-primary w-full text-xs py-2 flex items-center justify-center gap-1.5 cursor-pointer"
-                data-gem-id="${gem.id}"
+              <button
+                class="edit-gem-btn btn-gold-primary flex-1 text-xs py-2 flex items-center justify-center gap-1.5 cursor-pointer"
+                data-gem-id="${escapeGemstoneHtml(gem.id)}"
               >
                 <span>Edit Details &amp; Image</span>
                 <span>✏️</span>
+              </button>
+              <button
+                class="delete-gem-btn rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-50 hover:text-rose-900 cursor-pointer"
+                data-gem-id="${escapeGemstoneHtml(gem.id)}"
+                aria-label="Delete ${escapeGemstoneHtml(gem.name)}"
+                title="Delete gemstone"
+              >
+                Delete
               </button>
             </div>
           </div>
@@ -1229,6 +1244,45 @@
         btn.addEventListener('click', () => {
           const gemId = btn.getAttribute('data-gem-id');
           openEditGemModal(gemId);
+        });
+      });
+
+      grid.querySelectorAll('.delete-gem-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const gemId = btn.getAttribute('data-gem-id');
+          const gem = currentGemstones.find(item => item.id === gemId);
+          if (!gem || !confirm(`Delete ${gem.name} from the gemstone catalog and Supabase? This cannot be undone.`)) return;
+
+          btn.disabled = true;
+          btn.textContent = 'Deleting...';
+          const token = sessionStorage.getItem('shree_karthik_admin_token');
+
+          try {
+            const response = await fetch('/api/gemstones/delete', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token ? `Bearer ${token}` : ''
+              },
+              body: JSON.stringify({ id: gemId })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+              throw new Error(result.error || `Gemstone deletion failed (${response.status}).`);
+            }
+
+            currentGemstones = currentGemstones.filter(item => item.id !== gemId);
+            const overrides = readGemstoneOverrides().filter(item => item.id !== gemId);
+            saveGemstoneOverrides(overrides);
+            renderKPICounters();
+            renderGemstonesManagerGrid();
+            alert(`${gem.name} was deleted from Supabase and the local catalog.`);
+          } catch (error) {
+            console.error('Could not delete gemstone:', error);
+            alert(`Could not delete ${gem.name}: ${error.message}`);
+            btn.disabled = false;
+            btn.textContent = 'Delete';
+          }
         });
       });
     }
@@ -1629,8 +1683,20 @@
         if (res.ok) {
           const cfg = await res.json();
           const urlInput = document.getElementById('supabase-url-input');
+          const serviceKeyInput = document.getElementById('supabase-service-key-input');
+          const serviceKeyStatus = document.getElementById('supabase-service-key-status');
           const pill = document.getElementById('supabase-connection-status-pill');
           if (urlInput && cfg.supabaseUrl) urlInput.value = cfg.supabaseUrl;
+          if (serviceKeyInput) {
+            serviceKeyInput.placeholder = cfg.hasServiceRoleKey
+              ? 'Service-role key is configured; leave blank to keep it'
+              : 'Not configured — enter a service-role key to enable cloud catalog deletes';
+          }
+          if (serviceKeyStatus) {
+            serviceKeyStatus.textContent = cfg.hasServiceRoleKey
+              ? 'A service-role key is configured on the server. It is never returned to the browser.'
+              : 'Without this key, cloud catalog deletes may be rejected by Supabase permissions. The key is stored on the server and never returned to the browser.';
+          }
           if (pill) {
             if (cfg.configured) {
               pill.textContent = 'Configured';
@@ -1650,12 +1716,57 @@
       const cfgForm = document.getElementById('supabase-config-form');
       const testBtn = document.getElementById('supabase-test-btn');
       const syncBtn = document.getElementById('supabase-sync-gemstones-btn');
+      const retryCloudDeleteBtn = document.getElementById('retry-cloud-gemstone-delete-btn');
+
+      retryCloudDeleteBtn?.addEventListener('click', async () => {
+        const idInput = document.getElementById('retry-cloud-gemstone-delete-id');
+        const gemId = idInput?.value.trim();
+        if (!gemId) {
+          alert('Enter the gemstone catalog ID to retry its cloud deletion.');
+          idInput?.focus();
+          return;
+        }
+
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+        retryCloudDeleteBtn.disabled = true;
+        retryCloudDeleteBtn.textContent = 'Deleting...';
+        try {
+          const response = await fetch('/api/gemstones/delete', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify({ id: gemId })
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || `Cloud deletion failed (${response.status}).`);
+          }
+          if (!result.cloudSynced) {
+            throw new Error(result.message || 'The cloud gemstone was not deleted. Check the service-role key and Supabase permissions.');
+          }
+
+          const pending = readPendingGemstoneDeletes().filter(item => item.id !== gemId);
+          savePendingGemstoneDeletes(pending);
+          idInput.value = '';
+          renderGemstonesManagerGrid();
+          alert(`Gemstone ${gemId} was deleted from Supabase.`);
+        } catch (error) {
+          console.error('Could not retry the Supabase gemstone deletion:', error);
+          alert(`Could not delete gemstone ${gemId} from Supabase: ${error.message}`);
+        } finally {
+          retryCloudDeleteBtn.disabled = false;
+          retryCloudDeleteBtn.textContent = 'Retry Cloud Delete';
+        }
+      });
 
       // Save Supabase Configuration
       cfgForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const url = document.getElementById('supabase-url-input').value.trim();
         const key = document.getElementById('supabase-key-input').value.trim();
+        const serviceKey = document.getElementById('supabase-service-key-input').value.trim();
         const token = sessionStorage.getItem('shree_karthik_admin_token');
 
         try {
@@ -1665,10 +1776,11 @@
               'Content-Type': 'application/json',
               'Authorization': token ? `Bearer ${token}` : ''
             },
-            body: JSON.stringify({ supabaseUrl: url, supabaseKey: key })
+            body: JSON.stringify({ supabaseUrl: url, supabaseKey: key, supabaseServiceKey: serviceKey })
           });
           const data = await res.json();
           if (res.ok && data.success) {
+            document.getElementById('supabase-service-key-input').value = '';
             alert('✔ Supabase database credentials saved successfully!');
             loadSupabaseConfig();
           } else {

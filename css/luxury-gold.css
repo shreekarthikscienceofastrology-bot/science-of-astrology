@@ -192,6 +192,68 @@ body.theme-nocturne textarea {
   border-color: rgba(184, 134, 27, 0.5) !important;
 }
 
+body.theme-nocturne input::placeholder,
+body.theme-nocturne textarea::placeholder {
+  color: #AAA292 !important;
+  opacity: 1;
+}
+
+body.theme-nocturne section,
+body.theme-nocturne main > section {
+  background-color: #17151D !important;
+  background-image: none !important;
+}
+
+body.theme-nocturne [class*="text-stone-"] {
+  color: #D2CAB9 !important;
+}
+
+body.theme-nocturne [class~="text-stone-900"],
+body.theme-nocturne [class~="text-stone-800"],
+body.theme-nocturne [class~="text-stone-700"] {
+  color: #FAF7F0 !important;
+}
+
+body.theme-nocturne [class~="text-stone-500"],
+body.theme-nocturne [class~="text-stone-400"],
+body.theme-nocturne [class~="text-stone-300"] {
+  color: #B8B09F !important;
+}
+
+body.theme-nocturne [class*="text-yellow-"],
+body.theme-nocturne [class*="text-amber-"],
+body.theme-nocturne [class*="text-gold-"] {
+  color: #F0D88B !important;
+}
+
+body.theme-nocturne [class*="text-rose-"],
+body.theme-nocturne [class*="text-red-"] {
+  color: #FFB4AB !important;
+}
+
+body.theme-nocturne [class*="text-emerald-"],
+body.theme-nocturne [class*="text-green-"] {
+  color: #A7E8C1 !important;
+}
+
+body.theme-nocturne .gold-gradient-text,
+body.theme-nocturne .gold-shimmer-text {
+  background: none !important;
+  color: #F0D88B !important;
+  -webkit-text-fill-color: #F0D88B !important;
+}
+
+body.theme-nocturne [class*="bg-yellow-"],
+body.theme-nocturne [class*="bg-amber-"],
+body.theme-nocturne [class*="bg-stone-50"],
+body.theme-nocturne [class*="bg-stone-100"],
+body.theme-nocturne [class*="bg-rose-50"],
+body.theme-nocturne [class*="bg-red-50"],
+body.theme-nocturne [class*="bg-emerald-50"],
+body.theme-nocturne [class*="bg-green-50"] {
+  background-color: #24212B !important;
+}
+
 /* Reset & Base Setup */
 *, *::before, *::after {
   box-sizing: border-box;
