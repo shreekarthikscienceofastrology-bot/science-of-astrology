@@ -64,6 +64,7 @@ create table if not exists public.orders (
 );
 
 -- Keep older installations compatible with the serverless order API.
+alter table public.orders add column if not exists payload jsonb not null default '{}'::jsonb;
 alter table public.orders add column if not exists gem_id text;
 alter table public.orders add column if not exists gem_name text not null default '';
 alter table public.orders add column if not exists currency text not null default 'INR';

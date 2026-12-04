@@ -151,6 +151,8 @@ test('public order submission maps browser fields into a durable order row', asy
   assert.equal(savedOrderRows[0].buyer_name, 'Test Seeker');
   assert.equal(savedOrderRows[0].buyer_address, 'Coimbatore');
   assert.equal(savedOrderRows[0].total_price_inr, 1000);
+  assert.equal(savedOrderRows[0].payload.buyer_email, 'seeker@example.com');
+  assert.equal(savedOrderRows[0].payload.buyer_address, 'Coimbatore');
 });
 
 test('public contact submission is written to the inquiries table', async () => {

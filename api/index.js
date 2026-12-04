@@ -402,7 +402,7 @@ async function route(req, res) {
     if (!gem) throw new ApiError(404, 'This gemstone is no longer available.');
     if (gem.in_stock === false) throw new ApiError(409, 'This gemstone is out of stock.');
 
-    const orderRow = {
+    const orderPayload = {
       id,
       gem_id: gem.id,
       gem_name: gem.name,
@@ -417,6 +417,7 @@ async function route(req, res) {
       puja_included: body.pujaIncluded !== false,
       status: 'Pending Consecration'
     };
+    const orderRow = { ...orderPayload, payload: orderPayload };
     const created = await supabase('orders', '', {
       method: 'POST',
       prefer: 'return=representation',
