@@ -259,7 +259,9 @@ function mapContact(body) {
 }
 
 async function route(req, res) {
-  const pathname = new URL(req.url, 'https://vercel.invalid').pathname;
+  const requestUrl = new URL(req.url, 'https://vercel.invalid');
+  const routedPath = requestUrl.searchParams.get('__route');
+  const pathname = routedPath ? `/api/${routedPath.replace(/^\/+/, '')}` : requestUrl.pathname;
   const action = pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
   const method = (req.method || 'GET').toUpperCase();
   if (method === 'OPTIONS') return json(res, 204, {});
