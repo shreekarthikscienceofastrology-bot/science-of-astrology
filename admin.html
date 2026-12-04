@@ -411,7 +411,12 @@
             </div>
           </div>
 
-          <form id="supabase-config-form" class="space-y-4 text-xs">
+          <p class="text-xs text-stone-600">
+            Configure <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in
+            Vercel Project Settings → Environment Variables, then redeploy. Credentials are never
+            stored in this browser.
+          </p>
+          <form id="legacy-supabase-config-form" class="hidden">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="luxury-label" for="supabase-url-input">Supabase Project URL</label>
@@ -871,7 +876,7 @@
         });
       }
 
-      // Logout handler (Invalidates session on Java server)
+      // Logout handler invalidates the signed admin session.
       if (logoutBtn) {
         logoutBtn.addEventListener('click', async () => {
           const curToken = sessionStorage.getItem('shree_karthik_admin_token');
@@ -912,7 +917,7 @@
         currentOrders = [];
       }
       
-      // 1. Fetch Orders from Java Backend API
+      // 1. Fetch orders from the serverless API.
       try {
         const res = await fetch('/api/orders', {
           headers: token ? { 'Authorization': `Bearer ${token}` } : {}
@@ -928,7 +933,7 @@
         alert(`Could not load saved orders from the server. They will not be replaced with this browser's cached list. ${error.message}`);
       }
 
-      // 2. Fetch Gemstones from Java Backend API
+      // 2. Fetch gemstones from the serverless API.
       try {
         const gemRes = await fetch('/api/gemstones', { cache: 'no-store' });
         if (!gemRes.ok) throw new Error(`Gemstone catalog returned ${gemRes.status}.`);
@@ -939,7 +944,7 @@
           const localGem = localGemstoneImages.find(gem => gem.id === sg.id) || {};
           return {
             ...sg,
-            imageUrl: localGem.imageUrl || sg.imageUrl || '',
+            imageUrl: sg.imageUrl || localGem.imageUrl || '',
             outOfStock: sg.inStock === false
           };
         });
@@ -1351,33 +1356,13 @@
           return;
         }
 
-        const customGemstone = {
-          id: gemId,
-          name,
-          priceINR,
-          cutShape: 'Faceted Natural Stone',
-          description,
-          imageUrl,
-          outOfStock: false,
-          custom: true
-        };
-        let overrides;
-        try {
-          overrides = readGemstoneOverrides();
-          overrides = overrides.filter(gem => gem.id !== gemId);
-          overrides.push(customGemstone);
-          saveGemstoneOverrides(overrides);
-        } catch (error) {
-          alert(`Could not save this gemstone in browser storage: ${error.message}`);
-          return;
-        }
-
         const payload = {
           id: gemId,
           name,
           description,
           priceINR,
-          inStock: true
+          inStock: true,
+          imageUrl
         };
 
         try {
@@ -1395,12 +1380,9 @@
           }
           close();
           await loadAdminData();
-          alert('Gemstone saved in this browser and added to the server catalog.');
+          alert('Gemstone saved to the server catalog.');
         } catch (error) {
-          currentGemstones = getActiveGemstones();
-          renderKPICounters();
-          renderGemstonesManagerGrid();
-          alert(`Gemstone saved in this browser, but server synchronization failed: ${error.message}`);
+          alert(`Gemstone could not be saved to the server catalog: ${error.message}`);
         }
       });
     }
@@ -1527,7 +1509,8 @@
                 priceINR,
                 name: gem?.name || '',
                 description,
-                inStock: inStock
+                inStock,
+                imageUrl
               })
             });
             if (!response.ok) {
@@ -1536,24 +1519,6 @@
             }
           } catch (err) {
             alert(`Gemstone changes were not saved: ${err.message}`);
-            return;
-          }
-
-          try {
-            const overrides = readGemstoneOverrides();
-            const existing = overrides.find(item => item.id === gemId) || {};
-            const override = {
-              ...existing,
-              id: gemId,
-              imageUrl,
-              outOfStock: !inStock
-            };
-            const existingIndex = overrides.findIndex(item => item.id === gemId);
-            if (existingIndex === -1) overrides.push(override);
-            else overrides[existingIndex] = override;
-            saveGemstoneOverrides(overrides);
-          } catch (error) {
-            alert(`Could not save this gemstone in browser storage: ${error.message}`);
             return;
           }
 
@@ -1588,11 +1553,10 @@
       closeManualBtn?.addEventListener('click', () => manualModal?.classList.add('hidden'));
 
       if (manualForm) {
-        manualForm.addEventListener('submit', (e) => {
+        manualForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const gemId = manualGemSelect.value;
           const gem = currentGemstones.find(g => g.id === gemId) || currentGemstones[0];
-          const currency = document.getElementById('manual-order-currency').value;
           const name = document.getElementById('manual-order-name').value;
           const gotra = document.getElementById('manual-order-gotra').value;
           const phone = document.getElementById('manual-order-phone').value;
@@ -1600,34 +1564,40 @@
           const address = document.getElementById('manual-order-address').value;
           const puja = document.getElementById('manual-order-puja-chk').checked;
 
-          const pricing = calculateGemstonePrice(gemId);
-          const orderId = 'SK-GEM-' + Math.floor(100000 + Math.random() * 900000);
+          const orderId = `SK-GEM-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
           const manualOrder = {
             id: orderId,
-            date: new Date().toISOString(),
             gemId: gem.id,
-            gemName: gem.name,
-            currency: currency,
-            total: `₹${pricing.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 20 })}`,
             buyerName: name,
             buyerGotra: gotra,
             buyerEmail: email,
             buyerPhone: phone,
             buyerAddress: address,
-            pujaIncluded: puja,
-            status: 'Pending Consecration'
+            pujaIncluded: puja
           };
 
-          currentOrders.unshift(manualOrder);
-          localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
-
-          renderKPICounters();
-          renderOrdersTable();
-          manualModal.classList.add('hidden');
-          manualForm.reset();
-
-          alert(`✨ Order ${orderId} registered successfully!`);
+          const token = sessionStorage.getItem('shree_karthik_admin_token');
+          try {
+            const response = await fetch('/api/orders/create', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {})
+              },
+              body: JSON.stringify(manualOrder)
+            });
+            const result = await response.json();
+            if (!response.ok || result.success !== true) {
+              throw new Error(result.error || 'The server could not save this order.');
+            }
+            await loadAdminData();
+            manualModal.classList.add('hidden');
+            manualForm.reset();
+            alert(`Order ${orderId} registered successfully.`);
+          } catch (error) {
+            alert(`Could not register order ${orderId}: ${error.message}`);
+          }
         });
       }
 
@@ -1808,7 +1778,7 @@
             alert('⚠️ Supabase Connection Test Notice:\n\n' + (data.error || data.message || 'Please check URL and Key.'));
           }
         } catch (err) {
-          alert('Could not contact Java server test endpoint.');
+          alert('Could not contact the Supabase test endpoint.');
         } finally {
           testBtn.disabled = false;
           testBtn.textContent = 'Test Connection ✦';

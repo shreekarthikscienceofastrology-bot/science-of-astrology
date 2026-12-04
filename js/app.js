@@ -299,7 +299,7 @@ function initGemstoneOrderingModal() {
       const buyerAddress = document.getElementById('order-buyer-address')?.value || '';
       const pricing = calculateGemstonePrice(gem.id);
       const totalAmount = formatGemstonePrice(pricing.grandTotal);
-      const orderId = 'SK-GEM-' + Math.floor(100000 + Math.random() * 900000);
+      const orderId = `SK-GEM-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
       const newOrder = {
         id: orderId,

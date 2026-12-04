@@ -63,6 +63,14 @@ create table if not exists public.orders (
     updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
+-- Keep older installations compatible with the serverless order API.
+alter table public.orders add column if not exists buyer_gotra text;
+alter table public.orders add column if not exists buyer_address text not null default '';
+alter table public.orders add column if not exists special_notes text;
+alter table public.orders add column if not exists tracking_number text;
+alter table public.orders add column if not exists notification_email_sent boolean default false;
+alter table public.orders add column if not exists notification_recipient text default 'shreekarthikastrology@gmail.com';
+
 -- Row Level Security (RLS) for orders
 alter table public.orders enable row level security;
 
@@ -123,6 +131,8 @@ create table if not exists public.email_dispatches (
     status text default 'SENT' not null,
     sent_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
+
+grant select, insert, update, delete on table public.orders, public.inquiries, public.email_dispatches to service_role;
 
 -- Refresh PostgREST's schema cache after creating/updating the tables.
 notify pgrst, 'reload schema';

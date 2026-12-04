@@ -42,7 +42,7 @@ function getActiveGemstones() {
         gems = gems.map(gem => {
           const override = overridesById.get(gem.id);
           return override
-            ? { ...gem, imageUrl: override.imageUrl || gem.imageUrl || '' }
+            ? { ...gem, imageUrl: gem.imageUrl || override.imageUrl || '' }
             : gem;
         });
       }

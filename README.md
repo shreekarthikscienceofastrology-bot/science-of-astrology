@@ -59,36 +59,39 @@
 
 ## 🚀 Getting Started
 
-### Local Development Server
-Start the full Java web server, including the gemstone, order, and contact APIs:
+### Local Development
+Install the Node.js dependencies and Vercel CLI, then start Vercel's local runtime:
 
 ```bash
-# Compile and start the Java backend
-npm start
-# Or run the same launcher directly
-node server.js
+npm install
+npm install --global vercel
+vercel dev
 ```
 
-Open your browser to:
-**`http://localhost:3000`**
+Open **`http://localhost:3000`**. Vercel CLI reads local variables from `.env.local`; never put production secrets in browser code.
 
-The launcher requires a JDK (Java 21 or newer) available on `PATH`. It compiles the server before starting it. To use another port, pass it after `--` (for example, `npm start -- 3001`) or set `PORT` before starting.
+### Deploy to Vercel
+Import this Git repository into Vercel and deploy it as a static site with Node.js serverless functions. No build command or output directory is required. `vercel.json` maps the clean page routes (`/about`, `/services`, `/gemstones`, `/contact`, and `/updates`) to their HTML files; API handlers are under `api/`.
 
-The main navigation opens independent pages: `/`, `/about`, `/services`, `/gemstones`, and `/contact`.
+Set these project environment variables in **Vercel → Project Settings → Environment Variables**, then redeploy:
 
-### Production Deployment (Render)
-This application runs a persistent Java HTTP server, so deploy it as a Docker web service on a host that supports long-running Java processes. The included [render.yaml](./render.yaml) and [Dockerfile](./Dockerfile) configure Render. In Render, create a Blueprint from this repository and provide `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` when prompted. Choose a strong admin passcode and keep the service-role key private. The blueprint includes a 1 GB persistent disk for local order and inquiry data, which requires Render's paid Starter service plan. SMTP is optional; configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASSWORD` in the Render environment if order and contact emails should be sent.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `ADMIN_PASSWORD` | Yes | Admin sign-in passcode |
+| `ADMIN_SESSION_SECRET` | Recommended | Signing key for admin sessions; use a long random value |
+| `SUPABASE_URL` | Yes | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only database access; never expose it in browser code |
+| `SUPABASE_ANON_KEY` | No | Optional; only used to show a masked configuration status |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | No | SMTP delivery for order and contact emails |
+| `SMTP_FROM`, `NOTIFICATION_EMAIL` | No | Optional sender and business notification mailbox |
 
-Do not deploy this Java launcher as a Vercel Function. Vercel Functions require request-handler exports and cannot run this application's persistent Java server; that configuration causes `FUNCTION_INVOCATION_FAILED`. Use the Render deployment for the complete site and API.
+Use the settings in [.env.example](./.env.example) as a checklist, not as a file to commit with real credentials. The admin interface cannot save secrets: Vercel environment variables are the source of configuration.
 
-### SMTP Email Configuration
-The Java backend reads SMTP settings from the root `.env` file. The file is ignored by Git so credentials are not committed. Enter the sending mailbox and its app-specific password in `.env`, then restart the Java backend. The recipient for contact inquiries and gemstone order notifications is `shreekarthikscienceofastrology@gmail.com`. Admin notifications and customer order/contact confirmations use branded HTML emails with a plain-text fallback.
+Run [supabase_schema.sql](./supabase_schema.sql) in the SQL Editor for the same Supabase project. The API stores gemstones, orders, inquiries, and email dispatch records in Supabase; it does not rely on Vercel's ephemeral filesystem. Admin gemstone changes and deletions are written directly to the database. The service-role key is used only by the serverless function.
 
-For Gmail, use `smtp.gmail.com` on port `465`, and create an App Password for the sending account. Never use your regular Gmail password or commit `.env`.
+For Gmail SMTP, use `smtp.gmail.com`, port `465`, and an app-specific password. If email is not configured, orders and inquiries are still saved and the API returns `NOT_CONFIGURED` email statuses.
 
-Gemstone deletion is cloud-first: the server requires a server-side Supabase service-role key and confirms the cloud deletion (or that the row is already absent) before removing a gemstone locally. If the cloud request fails, the local catalog is left unchanged; no pending-delete state is recorded. Configure `SUPABASE_SERVICE_ROLE_KEY` in the server's ignored `.env` file or in the protected admin Supabase settings. The backend supports current `sb_secret_...` keys and legacy `service_role` JWTs; current keys are sent only in Supabase's `apikey` header. Never expose a secret key in browser code. If Supabase reports PostgreSQL error `42501`, run `GRANT DELETE ON TABLE public.gemstones TO service_role;` in the Supabase SQL Editor (also included in [supabase_schema.sql](./supabase_schema.sql)). If it reports `PGRST205`, verify the configured project URL, run [supabase_schema.sql](./supabase_schema.sql) in that project's SQL Editor, and refresh the PostgREST schema cache with `NOTIFY pgrst, 'reload schema';`.
-
-The server also provides the admin route at `/updates`. On Windows, `run-server.bat` is an alternative launcher. Do not open `index.html` directly or use a static-only file server: the portal needs its Java APIs for gemstones, orders, and contact inquiries.
+Run the focused API tests with `npm test`. The main navigation uses independent pages at `/`, `/about`, `/services`, `/gemstones`, `/contact`, and `/updates`.
 
 ---
 
@@ -97,7 +100,8 @@ The server also provides the admin route at `/updates`. On Windows, `run-server.
 ```
 d:\Netcraft Studio\scienceofastrology\
 ├── index.html               # Main application and semantic structure
-├── server.js                # Port-adaptive Node.js HTTP server
+├── api/                     # Vercel serverless API handler
+├── vercel.json              # Clean routes for Vercel hosting
 ├── package.json             # NPM metadata and scripts
 ├── README.md                # System documentation
 ├── css/
