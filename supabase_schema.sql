@@ -64,12 +64,23 @@ create table if not exists public.orders (
 );
 
 -- Keep older installations compatible with the serverless order API.
+alter table public.orders add column if not exists gem_id text;
+alter table public.orders add column if not exists gem_name text not null default '';
+alter table public.orders add column if not exists currency text not null default 'INR';
+alter table public.orders add column if not exists total_price_inr numeric not null default 0;
+alter table public.orders add column if not exists buyer_name text not null default '';
 alter table public.orders add column if not exists buyer_gotra text;
+alter table public.orders add column if not exists buyer_email text not null default '';
+alter table public.orders add column if not exists buyer_phone text not null default '';
 alter table public.orders add column if not exists buyer_address text not null default '';
 alter table public.orders add column if not exists special_notes text;
+alter table public.orders add column if not exists puja_included boolean not null default true;
+alter table public.orders add column if not exists status text not null default 'Pending Consecration';
 alter table public.orders add column if not exists tracking_number text;
-alter table public.orders add column if not exists notification_email_sent boolean default false;
-alter table public.orders add column if not exists notification_recipient text default 'shreekarthikastrology@gmail.com';
+alter table public.orders add column if not exists notification_email_sent boolean not null default false;
+alter table public.orders add column if not exists notification_recipient text not null default 'shreekarthikastrology@gmail.com';
+alter table public.orders add column if not exists created_at timestamp with time zone not null default timezone('utc'::text, now());
+alter table public.orders add column if not exists updated_at timestamp with time zone not null default timezone('utc'::text, now());
 
 -- Row Level Security (RLS) for orders
 alter table public.orders enable row level security;
