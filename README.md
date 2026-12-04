@@ -76,6 +76,11 @@ The launcher requires a JDK (Java 21 or newer) available on `PATH`. It compiles 
 
 The main navigation opens independent pages: `/`, `/about`, `/services`, `/gemstones`, and `/contact`.
 
+### Production Deployment (Render)
+This application runs a persistent Java HTTP server, so deploy it as a Docker web service on a host that supports long-running Java processes. The included [render.yaml](./render.yaml) and [Dockerfile](./Dockerfile) configure Render. In Render, create a Blueprint from this repository and provide `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` when prompted. Choose a strong admin passcode and keep the service-role key private. The blueprint includes a 1 GB persistent disk for local order and inquiry data, which requires Render's paid Starter service plan. SMTP is optional; configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASSWORD` in the Render environment if order and contact emails should be sent.
+
+Do not deploy this Java launcher as a Vercel Function. Vercel Functions require request-handler exports and cannot run this application's persistent Java server; that configuration causes `FUNCTION_INVOCATION_FAILED`. Use the Render deployment for the complete site and API.
+
 ### SMTP Email Configuration
 The Java backend reads SMTP settings from the root `.env` file. The file is ignored by Git so credentials are not committed. Enter the sending mailbox and its app-specific password in `.env`, then restart the Java backend. The recipient for contact inquiries and gemstone order notifications is `shreekarthikscienceofastrology@gmail.com`. Admin notifications and customer order/contact confirmations use branded HTML emails with a plain-text fallback.
 

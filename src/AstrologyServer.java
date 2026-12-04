@@ -573,6 +573,15 @@ public class AstrologyServer {
                 }
             }
         } catch (Exception ignored) {}
+        String environmentUrl = getConfigValue("SUPABASE_URL", "");
+        String environmentKey = getConfigValue("SUPABASE_ANON_KEY",
+                getConfigValue("SUPABASE_PUBLISHABLE_KEY", ""));
+        if (!environmentUrl.isBlank()) {
+            cfg.put("url", environmentUrl.trim().replaceAll("/+$", ""));
+        }
+        if (!environmentKey.isBlank()) {
+            cfg.put("key", environmentKey.trim());
+        }
         String environmentServiceKey = getConfigValue("SUPABASE_SERVICE_ROLE_KEY", "");
         if (!environmentServiceKey.isBlank()) {
             cfg.put("serviceKey", environmentServiceKey.trim());

@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+!.env.example
+bin
+target
+data/*.json
+node_modules
+*.log
