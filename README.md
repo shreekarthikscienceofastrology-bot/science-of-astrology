@@ -60,38 +60,37 @@
 ## 🚀 Getting Started
 
 ### Local Development
-Install the Node.js dependencies and Vercel CLI, then start Vercel's local runtime:
+Install the Node.js dependencies and start the lightweight local development server:
 
 ```bash
 npm install
-npm install --global vercel
-vercel dev
+npm run dev
 ```
 
-Open **`http://localhost:3000`**. Vercel CLI reads local variables from `.env.local`; never put production secrets in browser code.
+Open **`http://localhost:3000`**. The local server reads the ignored `.env.local` file; `.env.example` is only a blank checklist/template. Never put production secrets in browser code or commit `.env.local`. Production continues to use Vercel serverless functions.
 
 ### Deploy to Vercel
-Import this Git repository into Vercel and deploy it as a static site with Node.js serverless functions. No build command or output directory is required. `vercel.json` maps the clean page routes (`/about`, `/services`, `/gemstones`, `/contact`, and `/updates`) to their HTML files; API handlers are under `api/`.
+Import this Git repository into Vercel and deploy it as a static site with Node.js serverless functions. No build command or output directory is required. `vercel.json` maps clean page routes including `/updates` (admin portal); API handlers are under `api/`.
 
 Set these project environment variables in **Vercel → Project Settings → Environment Variables**, then redeploy:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `ADMIN_PASSWORD` | Yes | Admin sign-in passcode |
-| `ADMIN_SESSION_SECRET` | Recommended | Signing key for admin sessions; use a long random value |
+| `ADMIN_PASSWORD` | Optional | Bootstrap fallback if the Supabase admin credential row is empty; it is stored as a salted scrypt hash, not plaintext |
+| `ADMIN_SESSION_SECRET` | Yes | Stable signing key for admin sessions; use a long random value |
 | `SUPABASE_URL` | Yes | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only database access; never expose it in browser code |
 | `SUPABASE_ANON_KEY` | No | Optional; only used to show a masked configuration status |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | No | SMTP delivery for order and contact emails |
 | `SMTP_FROM`, `NOTIFICATION_EMAIL` | No | Optional sender and business notification mailbox |
 
-Use the settings in [.env.example](./.env.example) as a checklist, not as a file to commit with real credentials. The admin interface cannot save secrets: Vercel environment variables are the source of configuration.
+Use the settings in [.env.example](./.env.example) as a checklist, not as a file to commit with real credentials. Keep local Supabase and SMTP settings together in `.env.local`; the admin interface cannot save secrets. Vercel deployment settings are configured separately in Project Settings → Environment Variables.
 
-Run [supabase_schema.sql](./supabase_schema.sql) in the SQL Editor for the same Supabase project. The API stores gemstones, orders, inquiries, and email dispatch records in Supabase; it does not rely on Vercel's ephemeral filesystem. Admin gemstone changes and deletions are written directly to the database. The service-role key is used only by the serverless function.
+Run [supabase_schema.sql](./supabase_schema.sql) in the SQL Editor for the same Supabase project. The schema initializes the admin credential as a random-salt scrypt hash and does not store the plaintext. Keep `ADMIN_SESSION_SECRET` configured for admin sessions. Change the initial passcode after setup before exposing the admin portal publicly. `ADMIN_PASSWORD` is only a fallback to initialize a salted hash if the database credential row is missing. The API stores gemstones, orders, inquiries, email dispatch records, anonymous unique-browser visitor IDs, and anonymous public page-view events in Supabase; it does not rely on Vercel's ephemeral filesystem. Admin gemstone changes and deletions are written directly to the database. The admin dashboard displays total public page views. Anonymous browser IDs are still recorded for visit tracking, but are not shown as a separate unique-visitors metric. Analytics does not store personal details. Page-view totals start counting after the `site_page_views` table is installed; historical visits are not backfilled. If that table is not installed yet, public visit tracking still succeeds and the dashboard explains that the schema must be run to enable totals. Run the schema in the Supabase SQL Editor to create these tables. The service-role key is used only by the serverless function.
 
-For Gmail SMTP, use `smtp.gmail.com`, port `465`, and an app-specific password. If email is not configured, orders and inquiries are still saved and the API returns `NOT_CONFIGURED` email statuses.
+For Gmail SMTP, use `smtp.gmail.com`, port `465`, and an app-specific password. Gemstone orders send a customer confirmation and a separate business notification using responsive, inline-styled email layouts. If email is not configured, orders and inquiries are still saved and the API returns `NOT_CONFIGURED` email statuses.
 
-Run the focused API tests with `npm test`. The main navigation uses independent pages at `/`, `/about`, `/services`, `/gemstones`, `/contact`, and `/updates`.
+Run the focused API tests with `npm test`. The admin dashboard loads its counts and catalog data together, with refresh controls for total orders and page views. Dashboard reads have a five-second deadline (eight seconds during startup warming) to accommodate the slower first connection to Supabase. The local server warms a five-minute admin dashboard cache at startup; public page-view writes do not evict this snapshot, while admin order and catalog changes do. Forced refreshes query Supabase directly and show the last successful data if Supabase temporarily times out. Gemstone image payloads load only when the catalog tab is opened, keeping the initial dashboard response small. Public gemstone reads and contact submissions use a five-second deadline, while catalog mutations and all Supabase calls involved in public order submission use a ten-second deadline for slower connections. The public catalog response is cached for one minute between admin catalog changes. The admin portal requires the passcode again whenever `/updates` is opened or reloaded. Other Supabase requests retain their short timeout so an unavailable database cannot leave admin actions hanging indefinitely; if Supabase exceeds the limit, verify the operation's status before retrying. Admin order-status and manual-order emails are started after the database change returns, so email delivery does not block the admin action. The main navigation uses independent pages at `/`, `/about`, `/services`, `/gemstones`, and `/contact`. This repository currently has no separate public Updates page.
 
 ---
 

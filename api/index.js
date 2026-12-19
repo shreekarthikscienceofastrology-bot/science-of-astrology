@@ -1,7 +1,26 @@
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const { promisify } = require('util');
 
 const SESSION_TTL_SECONDS = 24 * 60 * 60;
+const ADMIN_PASSWORD_HASH_BYTES = 64;
+const ADMIN_PASSWORD_SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+const ADMIN_CREDENTIAL_CACHE_TTL_MS = 5 * 60 * 1000;
+const SUPABASE_REQUEST_TIMEOUT_MS = 1750;
+const PUBLIC_SUPABASE_REQUEST_TIMEOUT_MS = 5000;
+const SUPABASE_WRITE_REQUEST_TIMEOUT_MS = 10000;
+const ADMIN_CACHE_WARM_TIMEOUT_MS = 5000;
+const ADMIN_DASHBOARD_REQUEST_TIMEOUT_MS = 5000;
+const ADMIN_DASHBOARD_WARM_TIMEOUT_MS = 8000;
+const ADMIN_DASHBOARD_CACHE_TTL_MS = 5 * 60 * 1000;
+const PUBLIC_GEMSTONE_CATALOG_CACHE_TTL_MS = 60 * 1000;
+const scrypt = promisify(crypto.scrypt);
+let adminCredentialCache = null;
+let adminCredentialLoad = null;
+let adminDashboardCache = null;
+let adminDashboardLoad = null;
+let publicGemstoneCatalogCache = null;
+let publicGemstoneCatalogLoad = null;
 const ORDER_STATUSES = new Set([
   'Pending Consecration',
   'Consecrated in Puja',
@@ -45,34 +64,85 @@ function requiredText(value, field, maxLength = 2000) {
 }
 
 function serviceConfig() {
-  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const configuredUrl = process.env.SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
     || process.env.SUPABASE_SECRET_KEY?.trim();
-  if (!url || !key) {
+  if (!configuredUrl || !key) {
     throw new ApiError(503, 'Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the Vercel project environment.');
   }
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(configuredUrl);
+  } catch {
+    throw new ApiError(503, 'SUPABASE_URL must be a valid HTTPS URL such as https://your-project.supabase.co.');
+  }
+  if (
+    parsedUrl.protocol !== 'https:'
+    || !parsedUrl.hostname.includes('.')
+    || parsedUrl.username
+    || parsedUrl.password
+    || parsedUrl.pathname !== '/'
+    || parsedUrl.search
+    || parsedUrl.hash
+  ) {
+    throw new ApiError(503, 'SUPABASE_URL must be a valid HTTPS URL such as https://your-project.supabase.co.');
+  }
+  const url = parsedUrl.origin;
   return { url, key };
 }
 
 function supabaseHeaders(key, extra = {}) {
-  const headers = { apikey: key, ...extra };
-  if (!key.startsWith('sb_secret_') && !key.startsWith('sb_publishable_')) {
-    headers.Authorization = `Bearer ${key}`;
-  }
-  return headers;
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    ...extra
+  };
 }
 
 async function supabase(table, query = '', options = {}) {
   const { url, key } = serviceConfig();
-  const response = await fetch(`${url}/rest/v1/${table}${query ? `?${query}` : ''}`, {
-    method: options.method || 'GET',
-    headers: supabaseHeaders(key, {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(options.prefer ? { Prefer: options.prefer } : {})
-    }),
-    ...(options.body ? { body: JSON.stringify(options.body) } : {})
-  });
-  const text = await response.text();
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs || SUPABASE_REQUEST_TIMEOUT_MS;
+  let timeout;
+  let response;
+  let text;
+  try {
+    const request = (async () => {
+      const result = await fetch(`${url}/rest/v1/${table}${query ? `?${query}` : ''}`, {
+        method: options.method || 'GET',
+        headers: supabaseHeaders(key, {
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.prefer ? { Prefer: options.prefer } : {})
+        }),
+        ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+        signal: controller.signal
+      });
+      return { result, body: await result.text() };
+    })();
+    const deadline = new Promise((resolve, reject) => {
+      timeout = setTimeout(() => {
+        controller.abort();
+        reject(new ApiError(
+          504,
+          `Supabase did not respond within ${timeoutMs} ms. Check whether the operation completed before retrying.`
+        ));
+      }, timeoutMs);
+    });
+    const result = await Promise.race([request, deadline]);
+    response = result.result;
+    text = result.body;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (controller.signal.aborted) {
+      throw new ApiError(
+        504,
+        `Supabase did not respond within ${timeoutMs} ms. Check whether the operation completed before retrying.`
+      );
+    }
+    throw new ApiError(502, 'Supabase could not be reached. Check the project URL and network connection.');
+  } finally {
+    clearTimeout(timeout);
+  }
   let data = null;
   if (text) {
     try {
@@ -86,16 +156,24 @@ async function supabase(table, query = '', options = {}) {
     const hint = data?.hint && data.hint !== 'null' ? ` ${data.hint}` : '';
     throw new ApiError(502, `${detail}${hint}`);
   }
+  if (options.returnCount) {
+    const contentRange = response.headers.get('content-range') || '';
+    const count = Number(contentRange.split('/').pop());
+    if (!Number.isSafeInteger(count) || count < 0) {
+      throw new ApiError(502, 'Supabase did not return a valid visitor count.');
+    }
+    return { data, count };
+  }
   return data;
 }
 
 function adminTokenSecret() {
-  return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+  return process.env.ADMIN_SESSION_SECRET || '';
 }
 
 function createAdminToken() {
   const secret = adminTokenSecret();
-  if (!secret) throw new ApiError(503, 'ADMIN_PASSWORD must be configured in the Vercel project environment.');
+  if (!secret) throw new ApiError(503, 'ADMIN_SESSION_SECRET must be configured in the Vercel project environment.');
   const payload = Buffer.from(JSON.stringify({
     purpose: 'admin',
     expiresAt: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS
@@ -139,6 +217,75 @@ function requireAdmin(req) {
   if (!isAdmin(req)) throw new ApiError(401, 'Unauthorized. Admin authentication required.');
 }
 
+async function loadAdminPasswordCredential({ timeoutMs = SUPABASE_REQUEST_TIMEOUT_MS } = {}) {
+  const query = 'select=id,password_salt,password_hash&limit=1';
+  let credentials = await supabase('admin_credentials', query, { timeoutMs });
+
+  if (!credentials?.length) {
+    const bootstrapPassword = process.env.ADMIN_PASSWORD;
+    if (!bootstrapPassword) {
+      throw new ApiError(503, 'Admin credentials are not initialized. Temporarily set ADMIN_PASSWORD, then sign in once to store its salted hash in Supabase.');
+    }
+
+    const salt = crypto.randomBytes(16);
+    const hash = await scrypt(bootstrapPassword, salt, ADMIN_PASSWORD_HASH_BYTES, ADMIN_PASSWORD_SCRYPT_OPTIONS);
+    await supabase('admin_credentials', 'on_conflict=id', {
+      method: 'POST',
+      prefer: 'resolution=ignore-duplicates,return=minimal',
+      timeoutMs,
+      body: [{
+        id: 'primary',
+        password_salt: salt.toString('base64url'),
+        password_hash: hash.toString('base64url')
+      }]
+    });
+    credentials = await supabase('admin_credentials', query, { timeoutMs });
+  }
+
+  const credential = credentials?.[0];
+  if (!credential || typeof credential.password_salt !== 'string' || typeof credential.password_hash !== 'string') {
+    throw new ApiError(503, 'Stored admin credentials are invalid. Check the Supabase admin_credentials table.');
+  }
+
+  const salt = Buffer.from(credential.password_salt, 'base64url');
+  const expectedHash = Buffer.from(credential.password_hash, 'base64url');
+  if (salt.length !== 16 || expectedHash.length !== ADMIN_PASSWORD_HASH_BYTES) {
+    throw new ApiError(503, 'Stored admin credentials are invalid. Check the Supabase admin_credentials table.');
+  }
+
+  return { salt, expectedHash };
+}
+
+async function adminPasswordCredential({ warm = false } = {}) {
+  const { url, key } = serviceConfig();
+  const cacheKey = `${url}:${crypto.createHash('sha256').update(key).digest('hex')}`;
+  const now = Date.now();
+  if (adminCredentialCache?.cacheKey === cacheKey && adminCredentialCache.expiresAt > now) {
+    return adminCredentialCache.credential;
+  }
+  if (adminCredentialLoad?.cacheKey === cacheKey) return adminCredentialLoad.promise;
+
+  const timeoutMs = warm ? ADMIN_CACHE_WARM_TIMEOUT_MS : SUPABASE_REQUEST_TIMEOUT_MS;
+  const promise = loadAdminPasswordCredential({ timeoutMs }).then(credential => {
+    adminCredentialCache = {
+      cacheKey,
+      credential,
+      expiresAt: Date.now() + ADMIN_CREDENTIAL_CACHE_TTL_MS
+    };
+    return credential;
+  }).finally(() => {
+    if (adminCredentialLoad?.promise === promise) adminCredentialLoad = null;
+  });
+  adminCredentialLoad = { cacheKey, promise };
+  return promise;
+}
+
+async function verifyAdminPassword(password) {
+  const { salt, expectedHash } = await adminPasswordCredential();
+  const submittedHash = await scrypt(password, salt, ADMIN_PASSWORD_HASH_BYTES, ADMIN_PASSWORD_SCRYPT_OPTIONS);
+  return crypto.timingSafeEqual(expectedHash, submittedHash);
+}
+
 function withCookie(req, token) {
   const secure = process.env.VERCEL || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
   return `admin_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_TTL_SECONDS}${secure}`;
@@ -175,6 +322,114 @@ function fromOrder(row) {
   };
 }
 
+function adminDashboardCacheKey() {
+  const { url, key } = serviceConfig();
+  return `${url}:${crypto.createHash('sha256').update(key).digest('hex')}`;
+}
+
+function invalidateAdminDashboardCache() {
+  adminDashboardCache = null;
+}
+
+function invalidatePublicGemstoneCatalogCache() {
+  publicGemstoneCatalogCache = null;
+}
+
+async function loadPublicGemstoneCatalog() {
+  const { url, key } = serviceConfig();
+  const cacheKey = `${url}:${crypto.createHash('sha256').update(key).digest('hex')}`;
+  if (
+    publicGemstoneCatalogCache?.cacheKey === cacheKey
+    && publicGemstoneCatalogCache.expiresAt > Date.now()
+  ) {
+    return publicGemstoneCatalogCache.gemstones;
+  }
+  if (publicGemstoneCatalogLoad?.cacheKey === cacheKey) return publicGemstoneCatalogLoad.promise;
+
+  const promise = supabase('gemstones', 'select=*&order=created_at.asc', {
+    timeoutMs: PUBLIC_SUPABASE_REQUEST_TIMEOUT_MS
+  }).then(rows => {
+    const gemstones = (rows || []).map(fromGemstone);
+    publicGemstoneCatalogCache = {
+      cacheKey,
+      gemstones,
+      expiresAt: Date.now() + PUBLIC_GEMSTONE_CATALOG_CACHE_TTL_MS
+    };
+    return gemstones;
+  }).finally(() => {
+    if (publicGemstoneCatalogLoad?.promise === promise) publicGemstoneCatalogLoad = null;
+  });
+  publicGemstoneCatalogLoad = { cacheKey, promise };
+  return promise;
+}
+
+async function loadAdminDashboard({ forceRefresh = false, warm = false } = {}) {
+  const cacheKey = adminDashboardCacheKey();
+  const now = Date.now();
+  if (
+    !forceRefresh
+    && adminDashboardCache?.cacheKey === cacheKey
+    && adminDashboardCache.expiresAt > now
+  ) {
+    return { ...adminDashboardCache.data, cached: true };
+  }
+  if (adminDashboardLoad?.cacheKey === cacheKey) return adminDashboardLoad.promise;
+
+  const timeoutMs = warm ? ADMIN_DASHBOARD_WARM_TIMEOUT_MS : ADMIN_DASHBOARD_REQUEST_TIMEOUT_MS;
+  const promise = Promise.all([
+    supabase(
+      'orders',
+      'select=id,created_at,gem_id,gem_name,currency,total_price_inr,buyer_name,buyer_gotra,buyer_email,buyer_phone,buyer_address,puja_included,status,tracking_number,special_notes&order=created_at.desc',
+      { timeoutMs }
+    ),
+    supabase(
+      'gemstones',
+      'select=id,name,description,price_inr,in_stock,created_at&order=created_at.asc',
+      { timeoutMs }
+    ),
+    supabase('site_page_views', 'select=id&limit=1', {
+      prefer: 'count=exact',
+      returnCount: true,
+      timeoutMs
+    }).catch(error => {
+      if (
+        error instanceof ApiError
+        && /site_page_views.*(does not exist|not found)|could not find.*site_page_views/i.test(error.message)
+      ) {
+        return { count: null, error: 'Apply supabase_schema.sql to create site_page_views.' };
+      }
+      throw error;
+    })
+  ]).then(([orderRows, gemstoneRows, pageViewResult]) => {
+    const data = {
+      orders: (orderRows || []).map(fromOrder),
+      gemstones: (gemstoneRows || []).map(fromGemstone),
+      totalViews: pageViewResult.count,
+      totalViewsError: pageViewResult.error || null
+    };
+    adminDashboardCache = {
+      cacheKey,
+      data,
+      expiresAt: Date.now() + ADMIN_DASHBOARD_CACHE_TTL_MS
+    };
+    return data;
+  }).catch(error => {
+    if (adminDashboardCache?.cacheKey === cacheKey) {
+      return {
+        ...adminDashboardCache.data,
+        cached: true,
+        stale: true,
+        dashboardError: error.message
+      };
+    }
+    throw error;
+  }).finally(() => {
+    if (adminDashboardLoad?.promise === promise) adminDashboardLoad = null;
+  });
+  adminDashboardLoad = { cacheKey, promise };
+  return promise;
+}
+
 function emailTransport() {
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
@@ -195,7 +450,7 @@ function emailTransport() {
   });
 }
 
-async function dispatchEmail({ orderId = null, recipient, subject, text, html, buyerName = '', buyerPhone = '', gemName = '', total = null }) {
+async function dispatchEmail({ orderId = null, recipient, subject, text, html, replyTo, buyerName = '', buyerPhone = '', gemName = '', total = null }) {
   let status = 'NOT_CONFIGURED';
   const transport = emailTransport();
   if (transport) {
@@ -205,7 +460,8 @@ async function dispatchEmail({ orderId = null, recipient, subject, text, html, b
         to: recipient,
         subject,
         text,
-        html
+        html,
+        ...(replyTo ? { replyTo } : {})
       });
       status = 'SENT';
     } catch (error) {
@@ -247,6 +503,140 @@ function notificationRecipient() {
   return process.env.NOTIFICATION_EMAIL?.trim() || process.env.SMTP_USER?.trim() || '';
 }
 
+function gemstoneOrderEmailHtml({ audience, orderId, buyerName, buyerEmail, buyerPhone, buyerAddress, gemName, total }) {
+  const isCustomer = audience === 'customer';
+  const title = isCustomer ? 'Your order is received' : 'A new gemstone order';
+  const intro = isCustomer
+    ? `Thank You ${escapeHtml(buyerName)}, for placing your gemstone order. Our team will prepare it for consecration.`
+    : 'A new gemstone order has been placed on the website. Review the details below and follow up with the customer as needed.';
+  const contactRows = isCustomer ? '' : `
+    <tr>
+      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Customer</td>
+      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerName)}</td>
+    </tr>
+    <tr>
+      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Email</td>
+      <td style="padding:12px 0;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc"><a href="mailto:${escapeHtml(buyerEmail)}" style="color:#805b10;text-decoration:none">${escapeHtml(buyerEmail)}</a></td>
+    </tr>
+    <tr>
+      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Phone</td>
+      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerPhone)}</td>
+    </tr>
+    <tr>
+      <td style="padding:12px 0;color:#756b5a;font-size:13px;vertical-align:top">Shipping address</td>
+      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;white-space:pre-line">${escapeHtml(buyerAddress)}</td>
+    </tr>`;
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>${title}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f4f1e9;font-family:Arial,Helvetica,sans-serif;color:#302719">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0">${title} — ${escapeHtml(gemName)} · ${escapeHtml(total)}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1e9;padding:32px 12px">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border:1px solid #e8dfcd;border-radius:16px;overflow:hidden">
+            <tr>
+              <td style="padding:27px 32px;background:#382b12;text-align:center">
+                <div style="color:#e9cf89;font-family:Georgia,'Times New Roman',serif;font-size:23px;letter-spacing:1px">Shree Karthik</div>
+                <div style="margin-top:7px;color:#f5edda;font-size:10px;letter-spacing:2px;text-transform:uppercase">Science of Astrology · Gemstone Boutique</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px 32px 12px">
+                <div style="color:#a17820;font-size:10px;font-weight:bold;letter-spacing:2px;text-transform:uppercase">${isCustomer ? 'ORDER CONFIRMATION' : 'NEW WEBSITE ORDER'}</div>
+                <h1 style="margin:10px 0 12px;color:#382b12;font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:normal;line-height:1.25">${title}</h1>
+                <p style="margin:0;color:#62594a;font-size:14px;line-height:1.7">${intro}</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 32px 8px">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf7ee;border:1px solid #eee2c7;border-radius:12px">
+                  <tr>
+                    <td style="padding:19px 20px 8px;color:#75613a;font-size:10px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase">Order summary</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0 20px 18px">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                          <td style="padding:8px 0;color:#302719;font-family:Georgia,'Times New Roman',serif;font-size:19px">${escapeHtml(gemName)}</td>
+                          <td style="padding:8px 0;color:#805b10;font-size:17px;font-weight:bold;text-align:right;white-space:nowrap">${escapeHtml(total)}</td>
+                        </tr>
+                        <tr>
+                          <td colspan="2" style="padding-top:12px;border-top:1px solid #eadfca;color:#756b5a;font-size:12px">Order reference: <strong style="color:#302719">${escapeHtml(orderId)}</strong></td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 32px 8px">
+                <div style="margin-bottom:5px;color:#75613a;font-size:10px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase">${isCustomer ? 'Delivery details' : 'Customer details'}</div>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                  ${isCustomer ? `
+                    <tr>
+                      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Ship to</td>
+                      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerName)}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Phone</td>
+                      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerPhone)}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:12px 0;color:#756b5a;font-size:13px;vertical-align:top">Address</td>
+                      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;white-space:pre-line">${escapeHtml(buyerAddress)}</td>
+                    </tr>` : contactRows}
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 32px 30px">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-left:3px solid #b8861b;background:#fbf7ee">
+                  <tr>
+                    <td style="padding:13px 15px;color:#51483a;font-size:13px;line-height:1.6">
+                      <strong style="color:#382b12">Next step</strong><br>
+                      ${isCustomer ? 'Your order is pending consecration. We will contact you with updates as it is prepared.' : 'The order is pending consecration. Coordinate preparation and customer follow-up.'}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 24px;background:#f8f5ee;text-align:center;border-top:1px solid #eee8dc">
+                <div style="color:#766d60;font-size:11px;line-height:1.7">Shree Karthik Science of Astrology<br>Coimbatore, Tamil Nadu, India</div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+function gemstoneOrderEmailText({ audience, orderId, buyerName, buyerEmail, buyerPhone, buyerAddress, gemName, total }) {
+  const greeting = audience === 'customer'
+    ? `Thankyou ${buyerName},  for your order.`
+    : 'A new gemstone order has been placed.';
+  return `${greeting}
+
+Gemstone: ${gemName}
+Total: ${total}
+Order reference: ${orderId}
+Status: Pending Consecration
+${audience === 'customer' ? 'We will contact you with updates as your order is prepared.' : `Customer: ${buyerName}
+Email: ${buyerEmail}
+Phone: ${buyerPhone}
+Shipping address: ${buyerAddress}`}`;
+}
+
 function mapContact(body) {
   return {
     full_name: requiredText(body.name, 'Name', 160),
@@ -256,6 +646,46 @@ function mapContact(body) {
     message: requiredText(body.message, 'Message', 5000),
     status: 'New'
   };
+}
+
+function contactEmailHtml(inquiry, confirmation = false) {
+  const safeName = escapeHtml(inquiry.full_name);
+  const safeEmail = escapeHtml(inquiry.email);
+  const safePhone = escapeHtml(inquiry.phone);
+  const safeService = escapeHtml(inquiry.service_requested || 'General inquiry');
+  const safeMessage = escapeHtml(inquiry.message).replace(/\n/g, '<br>');
+  const heading = confirmation ? 'We have received your message' : 'A new consultation inquiry';
+  const intro = confirmation
+    ? `Thank you ${safeName}, for reaching out. Your message is safely with our team, and we will be in touch soon.`
+    : 'A visitor has sent a new message through the website contact form.';
+  const details = confirmation
+    ? ''
+    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:20px 0;background:#fbf7ee;border:1px solid #ead8aa;border-radius:12px">
+        <tr><td style="padding:12px 16px;color:#75613a;font-size:12px">NAME</td><td style="padding:12px 16px;color:#251f16;font-size:14px;font-weight:600">${safeName}</td></tr>
+        <tr><td style="padding:12px 16px;color:#75613a;font-size:12px">EMAIL</td><td style="padding:12px 16px;color:#251f16;font-size:14px"><a href="mailto:${safeEmail}" style="color:#805b10">${safeEmail}</a></td></tr>
+        <tr><td style="padding:12px 16px;color:#75613a;font-size:12px">PHONE</td><td style="padding:12px 16px;color:#251f16;font-size:14px">${safePhone}</td></tr>
+        <tr><td style="padding:12px 16px;color:#75613a;font-size:12px">SERVICE</td><td style="padding:12px 16px;color:#251f16;font-size:14px">${safeService}</td></tr>
+      </table>`;
+  const messageBlock = confirmation
+    ? `<div style="margin:22px 0;padding:18px 20px;background:#fbf7ee;border-left:3px solid #b8861b;border-radius:8px;color:#443a29;font-size:14px;line-height:1.7">${safeMessage}</div>`
+    : `<h2 style="margin:24px 0 8px;color:#382301;font-size:15px">Message</h2><div style="padding:18px 20px;background:#fbf7ee;border-left:3px solid #b8861b;border-radius:8px;color:#443a29;font-size:14px;line-height:1.7">${safeMessage}</div>`;
+  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f1e9;font-family:Arial,Helvetica,sans-serif;color:#30291f">
+    <div style="max-width:620px;margin:0 auto;background:#fff;border:1px solid #e8dfcd;border-radius:16px;overflow:hidden">
+      <div style="padding:24px 28px;background:#382b12;color:#fff">
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e9cf89">Shree Karthik Science of Astrology</div>
+        <h1 style="margin:14px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.3;color:#fff">${heading}</h1>
+      </div>
+      <div style="padding:26px 28px">
+        <p style="margin:0;color:#51483a;font-size:15px;line-height:1.7">${intro}</p>
+        ${details}
+        ${messageBlock}
+        ${confirmation ? '<p style="margin:20px 0 0;color:#6b6254;font-size:13px;line-height:1.6">If your request is urgent, you can reply to this email or contact us directly through WhatsApp.</p>' : ''}
+        <div style="margin-top:28px;padding-top:18px;border-top:1px solid #eee7d9;color:#766d60;font-size:12px;line-height:1.6">
+          Shree Karthik Science of Astrology<br>Coimbatore, Tamil Nadu, India
+        </div>
+      </div>
+    </div>
+  </body></html>`;
 }
 
 async function route(req, res) {
@@ -268,14 +698,8 @@ async function route(req, res) {
 
   if (action === 'admin/login' && method === 'POST') {
     const { password } = parseBody(req);
-    const expected = process.env.ADMIN_PASSWORD || '';
     const submitted = typeof password === 'string' ? password : '';
-    if (!expected) {
-      throw new ApiError(503, 'ADMIN_PASSWORD is not configured in the Vercel project environment.');
-    }
-    const expectedHash = crypto.createHash('sha256').update(expected).digest();
-    const submittedHash = crypto.createHash('sha256').update(submitted).digest();
-    if (!expected || !crypto.timingSafeEqual(expectedHash, submittedHash)) {
+    if (!(await verifyAdminPassword(submitted))) {
       return json(res, 401, { success: false, error: 'Invalid administrative passcode. Please verify and retry.' });
     }
     const token = createAdminToken();
@@ -300,8 +724,81 @@ async function route(req, res) {
   }
 
   if (action === 'gemstones' && method === 'GET') {
-    const rows = await supabase('gemstones', 'select=*&order=created_at.asc');
-    return json(res, 200, (rows || []).map(fromGemstone));
+    const gemstones = await loadPublicGemstoneCatalog();
+    return json(res, 200, gemstones);
+  }
+
+  if (action === 'admin/dashboard' && method === 'GET') {
+    requireAdmin(req);
+    const dashboard = await loadAdminDashboard({
+      forceRefresh: requestUrl.searchParams.get('refresh') === '1'
+    });
+    return json(res, 200, dashboard);
+  }
+
+  if (action === 'admin/gemstone-images' && method === 'GET') {
+    requireAdmin(req);
+    const rows = await supabase('gemstones', 'select=id,image_url&order=created_at.asc');
+    return json(res, 200, (rows || []).map(row => ({
+      id: row.id,
+      imageUrl: row.image_url || ''
+    })));
+  }
+
+  if (action === 'visits' && method === 'POST') {
+    const body = parseBody(req);
+    const visitorId = requiredText(body.visitorId, 'Visitor ID', 36);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)) {
+      throw new ApiError(400, 'Visitor ID must be a valid UUID.');
+    }
+    const pagePath = typeof body.pagePath === 'string' ? body.pagePath : '/';
+    if (!['/', '/about', '/contact', '/gemstones', '/services'].includes(pagePath)) {
+      throw new ApiError(400, 'Page path must identify a supported public website page.');
+    }
+    await supabase('site_visitors', 'on_conflict=visitor_id', {
+      method: 'POST',
+      prefer: 'resolution=merge-duplicates,return=minimal',
+      body: [{ visitor_id: visitorId, last_seen: new Date().toISOString() }]
+    });
+    try {
+      await supabase('site_page_views', '', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: [{ page_path: pagePath }]
+      });
+      return json(res, 202, { success: true, pageViewRecorded: true });
+    } catch (error) {
+      if (!(error instanceof ApiError) || !/site_page_views.*(does not exist|not found)|could not find.*site_page_views/i.test(error.message)) {
+        throw error;
+      }
+      return json(res, 202, {
+        success: true,
+        pageViewRecorded: false,
+        warning: 'Total page-view tracking is pending. Apply supabase_schema.sql to create site_page_views.'
+      });
+    }
+  }
+
+  if (action === 'visits' && method === 'GET') {
+    requireAdmin(req);
+    try {
+      const pageViewResult = await supabase('site_page_views', 'select=id&limit=1', {
+        prefer: 'count=exact',
+        returnCount: true
+      });
+      return json(res, 200, {
+        totalViews: pageViewResult.count,
+        totalViewsError: null
+      });
+    } catch (error) {
+      if (!(error instanceof ApiError) || !/site_page_views.*(does not exist|not found)|could not find.*site_page_views/i.test(error.message)) {
+        throw error;
+      }
+      return json(res, 200, {
+        totalViews: null,
+        totalViewsError: 'Apply supabase_schema.sql to create site_page_views.'
+      });
+    }
   }
 
   if (action === 'gemstones/create' && method === 'POST') {
@@ -318,6 +815,7 @@ async function route(req, res) {
     const rows = await supabase('gemstones', '', {
       method: 'POST',
       prefer: 'return=representation',
+      timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS,
       body: [{
         id,
         name,
@@ -327,6 +825,8 @@ async function route(req, res) {
         image_url: typeof body.imageUrl === 'string' ? body.imageUrl : ''
       }]
     });
+    invalidateAdminDashboardCache();
+    invalidatePublicGemstoneCatalogCache();
     return json(res, 201, { success: true, id: rows?.[0]?.id || id, message: 'Gemstone added to the catalog.' });
   }
 
@@ -353,9 +853,12 @@ async function route(req, res) {
     const rows = await supabase('gemstones', `id=eq.${encodeURIComponent(id)}&select=id`, {
       method: 'PATCH',
       prefer: 'return=representation',
+      timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS,
       body: updates
     });
     if (!rows?.length) throw new ApiError(404, 'Gemstone was not found.');
+    invalidateAdminDashboardCache();
+    invalidatePublicGemstoneCatalogCache();
     return json(res, 200, { success: true, message: 'Gemstone details updated.' });
   }
 
@@ -364,9 +867,14 @@ async function route(req, res) {
     const id = requiredText(parseBody(req).id, 'Gemstone ID', 120);
     const rows = await supabase('gemstones', `id=eq.${encodeURIComponent(id)}&select=id`, {
       method: 'DELETE',
-      prefer: 'return=representation'
+      prefer: 'return=representation',
+      timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS
     });
     const cloudDeleted = Array.isArray(rows) && rows.length > 0;
+    if (cloudDeleted) {
+      invalidateAdminDashboardCache();
+      invalidatePublicGemstoneCatalogCache();
+    }
     return json(res, 200, {
       success: true,
       cloudConfigured: true,
@@ -397,7 +905,9 @@ async function route(req, res) {
     const buyerAddress = requiredText(body.buyerAddress, 'Shipping address', 2000);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) throw new ApiError(400, 'Enter a valid email address.');
 
-    const gems = await supabase('gemstones', `id=eq.${encodeURIComponent(gemId)}&select=*`);
+    const gems = await supabase('gemstones', `id=eq.${encodeURIComponent(gemId)}&select=*`, {
+      timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS
+    });
     const gem = gems?.[0];
     if (!gem) throw new ApiError(404, 'This gemstone is no longer available.');
     if (gem.in_stock === false) throw new ApiError(409, 'This gemstone is out of stock.');
@@ -421,28 +931,38 @@ async function route(req, res) {
     const created = await supabase('orders', '', {
       method: 'POST',
       prefer: 'return=representation',
+      timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS,
       body: [orderRow]
     });
+    invalidateAdminDashboardCache();
     const savedOrder = created?.[0] || { ...orderRow, created_at: new Date().toISOString() };
 
     const recipient = notificationRecipient();
     let businessEmailStatus = 'NOT_CONFIGURED';
     let customerEmailStatus = 'NOT_CONFIGURED';
     if (emailTransport() && recipient) {
-      const total = `₹${Number(gem.price_inr).toLocaleString('en-IN')}`;
-      const text = `Order ${id}\nGemstone: ${gem.name}\nTotal: ${total}\nName: ${buyerName}\nEmail: ${buyerEmail}\nPhone: ${buyerPhone}\nAddress: ${buyerAddress}`;
-      const html = `<h2>New gemstone order ${escapeHtml(id)}</h2><p><b>${escapeHtml(gem.name)}</b> — ${escapeHtml(total)}</p><p>${escapeHtml(buyerName)}<br>${escapeHtml(buyerEmail)}<br>${escapeHtml(buyerPhone)}<br>${escapeHtml(buyerAddress)}</p>`;
+      const total = `₹${Number(gem.price_inr).toLocaleString('en-IN', { maximumFractionDigits: 20 })}`;
+      const emailDetails = { orderId: id, buyerName, buyerEmail, buyerPhone, buyerAddress, gemName: gem.name, total };
       businessEmailStatus = await dispatchEmail({
-        orderId: id, recipient, subject: `New Gemstone Order ${id}`, text, html,
+        orderId: id,
+        recipient,
+        subject: `New Gemstone Order ${id}`,
+        text: gemstoneOrderEmailText({ ...emailDetails, audience: 'business' }),
+        html: gemstoneOrderEmailHtml({ ...emailDetails, audience: 'business' }),
         buyerName, buyerPhone, gemName: gem.name, total: Number(gem.price_inr)
       });
       customerEmailStatus = await dispatchEmail({
-        orderId: id, recipient: buyerEmail, subject: `Order confirmation ${id}`, text, html,
+        orderId: id,
+        recipient: buyerEmail,
+        subject: `Order confirmation ${id}`,
+        text: gemstoneOrderEmailText({ ...emailDetails, audience: 'customer' }),
+        html: gemstoneOrderEmailHtml({ ...emailDetails, audience: 'customer' }),
         buyerName, buyerPhone, gemName: gem.name, total: Number(gem.price_inr)
       });
       await supabase('orders', `id=eq.${encodeURIComponent(id)}`, {
         method: 'PATCH',
         prefer: 'return=minimal',
+        timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS,
         body: { notification_email_sent: businessEmailStatus === 'SENT' }
       });
     }
@@ -470,10 +990,24 @@ async function route(req, res) {
       body: { status, ...(typeof body.trackingNumber === 'string' ? { tracking_number: body.trackingNumber.slice(0, 200) } : {}) }
     });
     if (!rows?.length) throw new ApiError(404, 'Order not found.');
-    const order = rows[0];
-    let emailStatus = 'NOT_CONFIGURED';
-    if (emailTransport()) {
-      emailStatus = await dispatchEmail({
+    invalidateAdminDashboardCache();
+    return json(res, 200, { success: true, orderId, status });
+  }
+
+  if (action === 'orders/notify-status' && method === 'POST') {
+    requireAdmin(req);
+    const body = parseBody(req);
+    const orderId = requiredText(body.orderId, 'Order ID', 120);
+    const status = requiredText(body.status, 'Status', 100);
+    const rows = await supabase(
+      'orders',
+      `id=eq.${encodeURIComponent(orderId)}&select=id,buyer_name,buyer_email,buyer_phone,gem_name,total_price_inr,status`
+    );
+    const order = rows?.[0];
+    if (!order) throw new ApiError(404, 'Order not found.');
+    if (order.status !== status) throw new ApiError(409, 'The order status changed before its email could be sent.');
+    const emailStatus = emailTransport()
+      ? await dispatchEmail({
         orderId,
         recipient: order.buyer_email,
         subject: `Order ${orderId} update`,
@@ -483,9 +1017,97 @@ async function route(req, res) {
         buyerPhone: order.buyer_phone,
         gemName: order.gem_name,
         total: Number(order.total_price_inr)
+      })
+      : 'NOT_CONFIGURED';
+    return json(res, 200, { success: true, orderId, emailStatus });
+  }
+
+  if (action === 'orders/admin-create' && method === 'POST') {
+    requireAdmin(req);
+    const body = parseBody(req);
+    const id = requiredText(body.id, 'Order ID', 120);
+    const gemId = requiredText(body.gemId, 'Gemstone ID', 120);
+    const gemName = requiredText(body.gemName, 'Gemstone name', 160);
+    const price = Number(body.priceINR);
+    const buyerName = requiredText(body.buyerName, 'Name', 160);
+    const buyerEmail = requiredText(body.buyerEmail, 'Email', 320);
+    const buyerPhone = requiredText(body.buyerPhone, 'Phone', 80);
+    const buyerAddress = requiredText(body.buyerAddress, 'Shipping address', 2000);
+    if (!Number.isFinite(price) || price <= 0) throw new ApiError(400, 'Enter a valid positive gemstone price.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) throw new ApiError(400, 'Enter a valid email address.');
+
+    const orderPayload = {
+      id,
+      gem_id: gemId,
+      gem_name: gemName,
+      currency: 'INR',
+      total_price_inr: price,
+      buyer_name: buyerName,
+      buyer_gotra: typeof body.buyerGotra === 'string' ? body.buyerGotra.slice(0, 160) : '',
+      buyer_email: buyerEmail,
+      buyer_phone: buyerPhone,
+      buyer_address: buyerAddress,
+      special_notes: typeof body.specialNotes === 'string' ? body.specialNotes.slice(0, 2000) : '',
+      puja_included: body.pujaIncluded !== false,
+      status: 'Pending Consecration'
+    };
+    const rows = await supabase('orders', '', {
+      method: 'POST',
+      prefer: 'return=representation',
+      body: [{ ...orderPayload, payload: orderPayload }]
+    });
+    invalidateAdminDashboardCache();
+    const savedOrder = rows?.[0] || { ...orderPayload, created_at: new Date().toISOString() };
+    return json(res, 201, { success: true, order: fromOrder(savedOrder) });
+  }
+
+  if (action === 'orders/admin-notify' && method === 'POST') {
+    requireAdmin(req);
+    const orderId = requiredText(parseBody(req).orderId, 'Order ID', 120);
+    const rows = await supabase(
+      'orders',
+      `id=eq.${encodeURIComponent(orderId)}&select=id,buyer_name,buyer_email,buyer_phone,buyer_address,gem_name,total_price_inr`
+    );
+    const order = rows?.[0];
+    if (!order) throw new ApiError(404, 'Order not found.');
+    const recipient = notificationRecipient();
+    const total = `₹${Number(order.total_price_inr).toLocaleString('en-IN')}`;
+    const text = `Order ${orderId}\nGemstone: ${order.gem_name}\nTotal: ${total}\nName: ${order.buyer_name}\nEmail: ${order.buyer_email}\nPhone: ${order.buyer_phone}\nAddress: ${order.buyer_address}`;
+    const html = `<h2>New gemstone order ${escapeHtml(orderId)}</h2><p><b>${escapeHtml(order.gem_name)}</b> — ${escapeHtml(total)}</p><p>${escapeHtml(order.buyer_name)}<br>${escapeHtml(order.buyer_email)}<br>${escapeHtml(order.buyer_phone)}<br>${escapeHtml(order.buyer_address)}</p>`;
+    const businessEmailStatus = emailTransport() && recipient
+      ? await dispatchEmail({
+        orderId,
+        recipient,
+        subject: `New Gemstone Order ${orderId}`,
+        text,
+        html,
+        buyerName: order.buyer_name,
+        buyerPhone: order.buyer_phone,
+        gemName: order.gem_name,
+        total: Number(order.total_price_inr)
+      })
+      : 'NOT_CONFIGURED';
+    const customerEmailStatus = emailTransport()
+      ? await dispatchEmail({
+        orderId,
+        recipient: order.buyer_email,
+        subject: `Order confirmation ${orderId}`,
+        text,
+        html,
+        buyerName: order.buyer_name,
+        buyerPhone: order.buyer_phone,
+        gemName: order.gem_name,
+        total: Number(order.total_price_inr)
+      })
+      : 'NOT_CONFIGURED';
+    if (emailTransport()) {
+      await supabase('orders', `id=eq.${encodeURIComponent(orderId)}`, {
+        method: 'PATCH',
+        prefer: 'return=minimal',
+        body: { notification_email_sent: businessEmailStatus === 'SENT' }
       });
     }
-    return json(res, 200, { success: true, orderId, status, emailStatus });
+    return json(res, 200, { success: true, businessEmailStatus, customerEmailStatus });
   }
 
   if (action === 'orders/delete' && method === 'POST') {
@@ -496,6 +1118,7 @@ async function route(req, res) {
       prefer: 'return=representation'
     });
     if (!rows?.length) throw new ApiError(404, 'Order not found.');
+    invalidateAdminDashboardCache();
     return json(res, 200, { success: true, orderId });
   }
 
@@ -518,6 +1141,7 @@ async function route(req, res) {
     const rows = await supabase('inquiries', '', {
       method: 'POST',
       prefer: 'return=representation',
+      timeoutMs: PUBLIC_SUPABASE_REQUEST_TIMEOUT_MS,
       body: [inquiry]
     });
     const recipient = notificationRecipient();
@@ -525,16 +1149,20 @@ async function route(req, res) {
     let customerEmailStatus = 'NOT_CONFIGURED';
     if (emailTransport() && recipient) {
       const text = `New inquiry from ${inquiry.full_name}\nService: ${inquiry.service_requested}\nEmail: ${inquiry.email}\nPhone: ${inquiry.phone}\n\n${inquiry.message}`;
-      const html = `<h2>New website inquiry</h2><p><b>${escapeHtml(inquiry.full_name)}</b><br>${escapeHtml(inquiry.email)}<br>${escapeHtml(inquiry.phone)}</p><p>${escapeHtml(inquiry.service_requested)}</p><p>${escapeHtml(inquiry.message).replace(/\n/g, '<br>')}</p>`;
       emailStatus = await dispatchEmail({
-        recipient, subject: `Website inquiry from ${inquiry.full_name}`, text, html,
-        buyerName: inquiry.full_name, buyerPhone: inquiry.phone
+        recipient,
+        subject: `New website inquiry: ${inquiry.full_name}`,
+        text,
+        html: contactEmailHtml(inquiry),
+        replyTo: inquiry.email,
+        buyerName: inquiry.full_name,
+        buyerPhone: inquiry.phone
       });
       customerEmailStatus = await dispatchEmail({
         recipient: inquiry.email,
-        subject: 'We received your inquiry',
+        subject: 'We received your message | Shree Karthik Science of Astrology',
         text: `Hello ${inquiry.full_name},\n\nThank you for contacting Shree Karthik Science of Astrology. We have received your inquiry and will respond soon.`,
-        html: `<p>Hello ${escapeHtml(inquiry.full_name)},</p><p>Thank you for contacting Shree Karthik Science of Astrology. We have received your inquiry and will respond soon.</p>`
+        html: contactEmailHtml(inquiry, true)
       });
     }
     return json(res, 201, {
@@ -608,5 +1236,21 @@ module.exports = async function vercelHandler(req, res) {
     }
     console.error('Unhandled API error:', error);
     return json(res, 500, { success: false, error: 'The request could not be completed. Check the server logs.' });
+  }
+};
+
+module.exports.warmAdminCredentialCache = async function warmAdminCredentialCache() {
+  try {
+    await adminPasswordCredential({ warm: true });
+  } catch (error) {
+    console.warn('Could not pre-load the admin credential cache:', error.message);
+  }
+};
+
+module.exports.warmAdminDashboardCache = async function warmAdminDashboardCache() {
+  try {
+    await loadAdminDashboard({ forceRefresh: true, warm: true });
+  } catch (error) {
+    console.warn('Could not pre-load the admin dashboard cache:', error.message);
   }
 };

@@ -13,6 +13,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initCelestialCanvas();
   initHeroZodiacRing();
+  initVisitorTracking();
   initGemstonesModule();
   initGemstoneOrderingModal();
   initThemeModeControl();
@@ -20,6 +21,33 @@ document.addEventListener('DOMContentLoaded', () => {
   initGlobalModalKeybindings();
   initContactFormHandler();
 });
+
+function initVisitorTracking() {
+  const storageKey = 'shree_karthik_visitor_id';
+  let visitorId;
+  try {
+    visitorId = localStorage.getItem(storageKey);
+
+    if (!visitorId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem(storageKey, visitorId);
+    }
+  } catch (error) {
+    console.warn('Could not create an anonymous website visitor ID:', error);
+    return;
+  }
+
+  fetch('/api/visits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visitorId, pagePath: window.location.pathname }),
+    keepalive: true
+  }).then(response => {
+    if (!response.ok) throw new Error(`Visit tracking returned ${response.status}.`);
+  }).catch(error => {
+    console.warn('Could not record this anonymous website visit:', error);
+  });
+}
 
 /* ==========================================================================
    1. Interactive Celestial Star Background (Canvas)
@@ -535,7 +563,7 @@ function initContactFormHandler() {
         throw new Error(result.error || 'The server could not save your message.');
       }
 
-      const waText = encodeURIComponent(`Namaste Shree Karthik,
+      const waText = encodeURIComponent(`Hello Shree Karthik,
 My Name: ${name}
 Phone: ${phone}
 Email: ${email}
@@ -544,12 +572,18 @@ Inquiry Details: ${message}`);
       if (status) {
         const adminStatus = result.emailStatus || 'unconfirmed';
         const senderStatus = result.customerEmailStatus || 'unconfirmed';
-        status.textContent = `Your message was saved. Admin notification: ${adminStatus}; confirmation email to you: ${senderStatus}.`;
+        const describeStatus = value => {
+          if (value === 'SENT') return 'sent';
+          if (value === 'FAILED') return 'could not be sent';
+          if (value === 'NOT_CONFIGURED') return 'not configured';
+          return 'unconfirmed';
+        };
+        status.textContent = `Message received and saved. Team notification: ${describeStatus(adminStatus)}. Your confirmation email: ${describeStatus(senderStatus)}.`;
         const bothEmailsSent = adminStatus === 'SENT' && senderStatus === 'SENT';
-        status.className = `text-xs font-semibold ${bothEmailsSent ? 'text-emerald-800' : 'text-amber-800'}`;
+        status.className = `rounded-lg border px-4 py-3 text-sm leading-relaxed font-semibold ${bothEmailsSent ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`;
       }
       contactForm.reset();
-      if (confirm(`Your message was saved, ${name}. Would you also like to send it directly to WhatsApp?`)) {
+      if (confirm(`Your message was saved, ${name}.`)) {
         window.open(`https://wa.me/919655375550?text=${waText}`, '_blank', 'noopener,noreferrer');
       }
     } catch (error) {

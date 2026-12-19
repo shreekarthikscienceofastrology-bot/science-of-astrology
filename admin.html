@@ -86,15 +86,19 @@
         justify-content: flex-end;
       }
       #admin-tabs {
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scrollbar-width: thin;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       #admin-tabs .admin-tab-btn {
-        flex: 0 0 auto;
+        min-width: 0;
+        justify-content: center;
         padding-left: 0.75rem;
         padding-right: 0.75rem;
-        white-space: nowrap;
+        text-align: center;
+        line-height: 1.4;
+      }
+      #admin-tabs .admin-tab-btn:last-child {
+        grid-column: 1 / -1;
       }
       #admin-dashboard-screen main {
         padding-left: 0.75rem;
@@ -105,6 +109,42 @@
       }
       #admin-login-screen > div.luxury-card {
         padding: 1.5rem;
+      }
+      #admin-header-inner > div:first-child > div {
+        min-width: 0;
+      }
+      #admin-header-inner > div:first-child span.gold-gradient-text {
+        letter-spacing: 0.06em;
+        overflow-wrap: anywhere;
+      }
+      #admin-header-controls > a {
+        display: inline-flex;
+      }
+      #admin-header-controls > button {
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
+      }
+      #admin-dashboard-screen main {
+        padding-top: 1.25rem;
+      }
+      #admin-dashboard-screen .luxury-card {
+        padding: 1rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      #admin-tabs {
+        grid-template-columns: 1fr;
+      }
+      #admin-tabs .admin-tab-btn:last-child {
+        grid-column: auto;
+      }
+      #admin-header-inner > div:first-child {
+        gap: 0.5rem;
+      }
+      #admin-header-inner > div:first-child > a {
+        width: 2rem;
+        height: 2rem;
       }
     }
   </style>
@@ -232,12 +272,16 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
       
       <!-- KPI Stats Grid -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
         <!-- Stat 1: Total Orders -->
         <div class="luxury-card p-5 border border-yellow-700/30 bg-gradient-to-br from-white to-yellow-50/40">
-          <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block mb-1">Total Gem Orders</span>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block mb-1">Total Gem Orders</span>
+            <button id="refresh-orders-count" type="button" class="rounded-md px-2 py-1 text-[10px] font-bold text-yellow-900 hover:bg-yellow-100 disabled:opacity-50" aria-label="Refresh total gem orders" title="Refresh total gem orders">↻ Refresh</button>
+          </div>
           <div id="stat-total-orders" class="font-serif text-3xl font-black text-stone-900">0</div>
           <span class="text-[11px] text-stone-500 mt-1 block">Recorded in Sanctuary</span>
+          <span id="orders-count-refresh-status" class="sr-only" aria-live="polite"></span>
         </div>
 
         <!-- Stat 2: Pending Consecration -->
@@ -259,6 +303,17 @@
           <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block mb-1">Active Catalog</span>
           <div id="stat-active-gemstones" class="font-serif text-3xl font-black text-stone-900">0</div>
           <span class="text-[11px] text-stone-500 mt-1 block">Catalog entries</span>
+        </div>
+
+        <!-- Stat 5: Total page views -->
+        <div class="luxury-card p-5 border border-yellow-700/30 bg-gradient-to-br from-white to-yellow-50/40">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-[10px] font-serif uppercase tracking-wider text-yellow-900 font-bold block mb-1">Total Page Views</span>
+            <button id="refresh-page-views" type="button" class="rounded-md px-2 py-1 text-[10px] font-bold text-yellow-900 hover:bg-yellow-100 disabled:opacity-50" aria-label="Refresh total page views" title="Refresh total page views">↻ Refresh</button>
+          </div>
+          <div id="stat-total-views" class="font-serif text-3xl font-black text-stone-900">—</div>
+          <span id="stat-total-views-help" class="text-[11px] text-stone-500 mt-1 block">All public pages</span>
+          <span id="page-views-refresh-status" class="sr-only" aria-live="polite"></span>
         </div>
       </section>
 
@@ -311,8 +366,8 @@
             <!-- Status Filter -->
             <select id="orders-status-filter" class="luxury-input py-2 text-xs w-auto">
               <option value="all">All Order Statuses</option>
-              <option value="Pending Consecration">Pending Consecration</option>
-              <option value="Consecrated in Puja">Consecration Complete</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Order Confirmed</option>
               <option value="Dispatched / Courier Tracking Sent">Dispatched / In Transit</option>
               <option value="Delivered">Delivered</option>
             </select>
@@ -520,10 +575,10 @@
         <div class="border-t border-yellow-900/10 pt-3">
           <label class="luxury-label" for="modal-order-status-select">Update Consecration Status</label>
           <select id="modal-order-status-select" class="luxury-input font-serif font-bold text-xs">
-            <option value="Pending Consecration">Pending Consecration (Awaiting Ritual)</option>
-            <option value="Consecrated in Puja">Consecration Complete</option>
+            <option value="Pending">Pending </option>
+            <option value="Confirmed">Order Confirmed</option>
             <option value="Dispatched / Courier Tracking Sent">Dispatched / Courier Tracking Sent</option>
-            <option value="Delivered">Delivered to Seeker</option>
+            <option value="Delivered">Delivered </option>
           </select>
         </div>
       </div>
@@ -789,6 +844,7 @@
     // State Variables
     let currentOrders = [];
     let currentGemstones = [];
+    let gemstoneImagesLoaded = false;
     let activeModalOrder = null;
 
     // Initialization
@@ -808,29 +864,14 @@
       const errorMsg = document.getElementById('login-error-msg');
       const togglePwdBtn = document.getElementById('toggle-pwd-visibility');
       const logoutBtn = document.getElementById('admin-logout-btn');
+      const loginButton = passForm?.querySelector('button[type="submit"]');
 
-      // Only verify when a token exists; anonymous visitors are expected here.
-      const token = sessionStorage.getItem('shree_karthik_admin_token');
-      let serverVerified = false;
-      if (token) {
-        try {
-          const verifyRes = await fetch('/api/admin/verify', {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          if (verifyRes.ok) {
-            const verifyData = await verifyRes.json();
-            serverVerified = verifyData.authenticated === true;
-          } else {
-            sessionStorage.removeItem('shree_karthik_admin_token');
-            sessionStorage.removeItem('shree_karthik_admin_auth');
-          }
-        } catch (err) {
-          console.warn('Could not verify the saved admin session.');
-        }
-      }
-
-      if (serverVerified) {
-        unlockDashboard();
+      sessionStorage.removeItem('shree_karthik_admin_auth');
+      sessionStorage.removeItem('shree_karthik_admin_token');
+      try {
+        await fetch('/api/admin/logout', { method: 'POST', cache: 'no-store' });
+      } catch (error) {
+        console.warn('Could not clear the previous admin browser session:', error);
       }
 
       // Password visibility toggle
@@ -845,6 +886,11 @@
         passForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const entered = passInput.value.trim();
+          if (loginButton) {
+            loginButton.disabled = true;
+            loginButton.textContent = 'Connecting...';
+          }
+          if (errorMsg) errorMsg.classList.add('hidden');
 
           try {
             const loginRes = await fetch('/api/admin/login', {
@@ -869,8 +915,13 @@
             }
           } catch (netErr) {
             if (errorMsg) {
-              errorMsg.textContent = 'Authentication service is unavailable. Please try again.';
+              errorMsg.textContent = 'Authentication service could not be reached. Check that the local server is running, then try again.';
               errorMsg.classList.remove('hidden');
+            }
+          } finally {
+            if (loginButton) {
+              loginButton.disabled = false;
+              loginButton.innerHTML = '<span>Authenticate &amp; Enter Sanctuary ✦</span>';
             }
           }
         });
@@ -901,14 +952,36 @@
         setupAdminModals();
         setupAddGemstoneModal();
         setupSupabaseControls();
+        setupDashboardRefresh();
       }
     }
 
     /* =========================================================================
        2. Data Loading & Synchronizing with Java Backend
        ========================================================================= */
-    async function loadAdminData() {
+    function setupDashboardRefresh() {
+      [
+        ['refresh-orders-count', 'orders-count-refresh-status'],
+        ['refresh-page-views', 'page-views-refresh-status']
+      ].forEach(([buttonId, statusId]) => {
+        document.getElementById(buttonId)?.addEventListener('click', async event => {
+          const button = event.currentTarget;
+          const originalText = button.textContent;
+          const status = document.getElementById(statusId);
+          button.disabled = true;
+          button.textContent = 'Loading...';
+          if (status) status.textContent = 'Refreshing live data.';
+          const refreshed = await loadAdminData({ quiet: true, refresh: true });
+          button.disabled = false;
+          button.textContent = originalText;
+          if (status) status.textContent = refreshed ? 'Updated just now.' : 'Refresh failed; showing the previous values.';
+        });
+      });
+    }
+
+    async function loadAdminData({ quiet = false, refresh = false } = {}) {
       const token = sessionStorage.getItem('shree_karthik_admin_token');
+      let staleDashboardData = false;
 
       try {
         clearExistingOrdersOnce();
@@ -917,47 +990,73 @@
         currentOrders = [];
       }
       
-      // 1. Fetch orders from the serverless API.
       try {
-        const res = await fetch('/api/orders', {
-          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        const response = await fetch(`/api/admin/dashboard${refresh ? '?refresh=1' : ''}`, {
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+          cache: 'no-store'
         });
-        if (!res.ok) throw new Error(`Order service returned ${res.status}.`);
-        const serverOrders = await res.json();
-        if (!Array.isArray(serverOrders)) throw new Error('Order service returned an invalid list.');
-        currentOrders = serverOrders;
-        localStorage.setItem('shree_karthik_orders', JSON.stringify(serverOrders));
-      } catch (error) {
-        console.error('Could not load persisted gemstone orders:', error);
-        currentOrders = [];
-        alert(`Could not load saved orders from the server. They will not be replaced with this browser's cached list. ${error.message}`);
-      }
-
-      // 2. Fetch gemstones from the serverless API.
-      try {
-        const gemRes = await fetch('/api/gemstones', { cache: 'no-store' });
-        if (!gemRes.ok) throw new Error(`Gemstone catalog returned ${gemRes.status}.`);
-        const serverGems = await gemRes.json();
-        if (!Array.isArray(serverGems)) throw new Error('Gemstone service returned an invalid list.');
+        if (response.status === 401) {
+          sessionStorage.removeItem('shree_karthik_admin_token');
+          sessionStorage.removeItem('shree_karthik_admin_auth');
+          document.getElementById('admin-dashboard-screen')?.classList.add('hidden');
+          document.getElementById('admin-login-screen')?.classList.remove('hidden');
+          return false;
+        }
+        if (!response.ok) throw new Error(`Dashboard service returned ${response.status}.`);
+        const dashboard = await response.json();
+        if (!Array.isArray(dashboard.orders) || !Array.isArray(dashboard.gemstones)) {
+          throw new Error('Dashboard service returned invalid data.');
+        }
+        staleDashboardData = dashboard.stale === true;
+        currentOrders = dashboard.orders;
+        localStorage.setItem('shree_karthik_orders', JSON.stringify(dashboard.orders));
         const localGemstoneImages = readGemstoneOverrides();
-        currentGemstones = serverGems.map(sg => {
-          const localGem = localGemstoneImages.find(gem => gem.id === sg.id) || {};
+        currentGemstones = dashboard.gemstones.map(gemstone => {
+          const localGem = localGemstoneImages.find(item => item.id === gemstone.id) || {};
+          const previousGem = currentGemstones.find(item => item.id === gemstone.id) || {};
           return {
-            ...sg,
-            imageUrl: sg.imageUrl || localGem.imageUrl || '',
-            outOfStock: sg.inStock === false
+            ...gemstone,
+            imageUrl: gemstone.imageUrl || localGem.imageUrl || previousGem.imageUrl || '',
+            outOfStock: gemstone.inStock === false
           };
         });
+        const viewsEl = document.getElementById('stat-total-views');
+        const viewsHelpEl = document.getElementById('stat-total-views-help');
+        if (viewsEl) {
+          viewsEl.textContent = dashboard.totalViews === null
+            ? '—'
+            : Number.isSafeInteger(dashboard.totalViews)
+              ? dashboard.totalViews.toLocaleString()
+              : '—';
+          viewsEl.title = dashboard.totalViewsError || 'Page views recorded since the site_page_views table was installed.';
+        }
+        if (viewsHelpEl && dashboard.totalViewsError) {
+          viewsHelpEl.textContent = 'Run supabase_schema.sql to enable view tracking';
+        }
+        if (dashboard.stale && viewsHelpEl) {
+          viewsHelpEl.textContent = 'Live data temporarily unavailable; showing the last successful refresh';
+        }
+        if (dashboard.totalViewsError) {
+          console.warn('Total page-view count is unavailable:', dashboard.totalViewsError);
+        }
+        if (dashboard.stale) {
+          console.warn('Showing cached dashboard data because the live refresh failed:', dashboard.dashboardError);
+        }
       } catch (error) {
-        console.error('Could not load the server gemstone catalog:', error);
-        currentGemstones = [];
-        alert(`Could not load the current gemstone catalog from the server. ${error.message}`);
+        console.error('Could not load the admin dashboard:', error);
+        if (!quiet) {
+          currentOrders = [];
+          currentGemstones = [];
+          alert(`Could not load admin data from the server. ${error.message}`);
+        }
+        return false;
       }
 
       // Render Everything
       renderKPICounters();
       renderOrdersTable();
       renderGemstonesManagerGrid();
+      return !staleDashboardData;
     }
 
     function renderKPICounters() {
@@ -1015,8 +1114,8 @@
         });
 
         const statusBadges = {
-          'Pending Consecration': 'bg-amber-100 text-amber-900 border-amber-300',
-          'Consecrated in Puja': 'bg-purple-100 text-purple-900 border-purple-300',
+          'Pending': 'bg-amber-100 text-amber-900 border-amber-300',
+          'Confirmed': 'bg-purple-100 text-purple-900 border-purple-300',
           'Dispatched / Courier Tracking Sent': 'bg-blue-100 text-blue-900 border-blue-300',
           'Delivered': 'bg-emerald-100 text-emerald-900 border-emerald-300'
         };
@@ -1046,8 +1145,8 @@
                 class="order-status-selector text-[11px] font-serif font-bold px-2 py-1 rounded-full border ${badgeClass} cursor-pointer"
                 data-order-id="${order.id}"
               >
-                <option value="Pending Consecration" ${order.status === 'Pending Consecration' ? 'selected' : ''}>Pending Consecration</option>
-                <option value="Consecrated in Puja" ${order.status === 'Consecrated in Puja' ? 'selected' : ''}>Consecration Complete</option>
+                <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Confirmed" ${order.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
                 <option value="Dispatched / Courier Tracking Sent" ${order.status === 'Dispatched / Courier Tracking Sent' ? 'selected' : ''}>Dispatched / In Transit</option>
                 <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
               </select>
@@ -1121,14 +1220,37 @@
         localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
         renderKPICounters();
         renderOrdersTable();
-        alert(result.emailStatus === 'QUEUED'
-          ? 'Order status saved. A status update email has been queued for the customer.'
-          : `Order status saved. Customer email status: ${result.emailStatus || 'not available'}.`);
+        notifyAdminInBackground('/api/orders/notify-status', { orderId, status: newStatus });
+        alert('Order status saved. Customer email notification is processing in the background.');
       } catch (error) {
         currentOrders[idx].status = previousStatus;
         renderOrdersTable();
         alert(`Could not update the order status: ${error.message}`);
       }
+    }
+
+    function notifyAdminInBackground(url, body) {
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify(body)
+      }).then(async response => {
+        const result = await response.json();
+        if (!response.ok || result.success !== true) {
+          throw new Error(result.error || `Notification request failed (${response.status}).`);
+        }
+        if (result.emailStatus === 'FAILED'
+          || result.businessEmailStatus === 'FAILED'
+          || result.customerEmailStatus === 'FAILED') {
+          console.warn('Order was saved, but at least one email could not be sent.', result);
+        }
+      }).catch(error => {
+        console.error('Order was saved, but its email notification could not be completed:', error);
+      });
     }
 
     async function deleteOrder(orderId) {
@@ -1178,7 +1300,7 @@
       const phoneDigits = (order.buyerPhone || '').replace(/[^0-9]/g, '');
       const waBtn = document.getElementById('modal-order-whatsapp-btn');
       if (waBtn) {
-        const text = encodeURIComponent(`Hello ${order.buyerName}, Shree Karthik's Sanctuary here regarding your Order ${order.id} for natural ${order.gemName}. Current Status: ${order.status === 'Consecrated in Puja' ? 'Consecration Complete' : order.status}.`);
+        const text = encodeURIComponent(`Hello ${order.buyerName}, Shree Karthik's Sanctuary here regarding your Order ${order.id} for natural ${order.gemName}. Current Status: ${order.status === 'Confirmed' ? 'Order Confirmed' : order.status}.`);
         waBtn.href = `https://wa.me/${phoneDigits || '919655375550'}?text=${text}`;
       }
 
@@ -1272,7 +1394,7 @@
               body: JSON.stringify({ id: gemId })
             });
             const result = await response.json();
-            if (!response.ok) {
+            if (!response.ok || result.success !== true || result.cloudSynced !== true) {
               throw new Error(result.error || `Gemstone deletion failed (${response.status}).`);
             }
 
@@ -1281,7 +1403,9 @@
             saveGemstoneOverrides(overrides);
             renderKPICounters();
             renderGemstonesManagerGrid();
-            alert(`${gem.name} was deleted from Supabase and the local catalog.`);
+            alert(result.cloudDeleted
+              ? `${gem.name} was deleted from Supabase and the local catalog.`
+              : `${gem.name} was already absent from Supabase and has been removed from the local catalog.`);
           } catch (error) {
             console.error('Could not delete gemstone:', error);
             alert(`Could not delete ${gem.name}: ${error.message}`);
@@ -1379,7 +1503,18 @@
             throw new Error(data.error || 'Could not add gemstone to the server catalog.');
           }
           close();
-          await loadAdminData();
+          currentGemstones.push({
+            id: gemId,
+            name,
+            description,
+            priceINR,
+            imageUrl,
+            inStock: true,
+            outOfStock: false
+          });
+          renderKPICounters();
+          renderGemstonesManagerGrid();
+          void loadAdminData({ quiet: true });
           alert('Gemstone saved to the server catalog.');
         } catch (error) {
           alert(`Gemstone could not be saved to the server catalog: ${error.message}`);
@@ -1411,6 +1546,7 @@
         contentGems.classList.remove('hidden');
         contentOrders.classList.add('hidden');
         contentSupabase?.classList.add('hidden');
+        void loadGemstoneImages();
       });
 
       tabSupabase?.addEventListener('click', () => {
@@ -1431,6 +1567,29 @@
       document.getElementById('export-orders-btn')?.addEventListener('click', () => {
         exportOrdersToCSV();
       });
+    }
+
+    async function loadGemstoneImages() {
+      if (gemstoneImagesLoaded) return;
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      try {
+        const response = await fetch('/api/admin/gemstone-images', {
+          headers: token ? { 'x-admin-token': token } : {},
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error(`Gemstone image service returned ${response.status}.`);
+        const images = await response.json();
+        if (!Array.isArray(images)) throw new Error('Gemstone image service returned invalid data.');
+        const imageById = new Map(images.map(image => [image.id, image.imageUrl]));
+        currentGemstones = currentGemstones.map(gemstone => ({
+          ...gemstone,
+          imageUrl: imageById.get(gemstone.id) || gemstone.imageUrl || ''
+        }));
+        gemstoneImagesLoaded = true;
+        renderGemstonesManagerGrid();
+      } catch (error) {
+        console.error('Could not load gemstone images:', error);
+      }
     }
 
     function setupAdminModals() {
@@ -1569,6 +1728,8 @@
           const manualOrder = {
             id: orderId,
             gemId: gem.id,
+            gemName: gem.name,
+            priceINR: gem.priceINR,
             buyerName: name,
             buyerGotra: gotra,
             buyerEmail: email,
@@ -1579,7 +1740,7 @@
 
           const token = sessionStorage.getItem('shree_karthik_admin_token');
           try {
-            const response = await fetch('/api/orders/create', {
+            const response = await fetch('/api/orders/admin-create', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -1591,10 +1752,14 @@
             if (!response.ok || result.success !== true) {
               throw new Error(result.error || 'The server could not save this order.');
             }
-            await loadAdminData();
+            currentOrders.unshift(result.order);
+            localStorage.setItem('shree_karthik_orders', JSON.stringify(currentOrders));
+            renderKPICounters();
+            renderOrdersTable();
             manualModal.classList.add('hidden');
             manualForm.reset();
-            alert(`Order ${orderId} registered successfully.`);
+            notifyAdminInBackground('/api/orders/admin-notify', { orderId });
+            alert(`Order ${orderId} registered successfully. Email notification is processing in the background.`);
           } catch (error) {
             alert(`Could not register order ${orderId}: ${error.message}`);
           }

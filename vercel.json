@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/index?__route=:path*" },
+    { "source": "/api/:resource/:action", "destination": "/api/index?__route=:resource/:action" },
+    { "source": "/api/:resource", "destination": "/api/index?__route=:resource" },
     { "source": "/about", "destination": "/about.html" },
     { "source": "/contact", "destination": "/contact.html" },
     { "source": "/services", "destination": "/services.html" },

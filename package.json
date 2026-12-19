@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Science of Astrology - A luxury White & Gold celestial astrology platform featuring Kundli, Western Natal Charts, Horoscopes, Synastry, Lunar Transits, and Oracle readings.",
   "scripts": {
-    "dev": "vercel dev",
+    "dev": "node dev-server.js",
     "test": "node --test"
   },
   "engines": {

@@ -7,6 +7,29 @@
 create extension if not exists "uuid-ossp";
 
 -- -----------------------------------------------------------------------------
+-- 0. TABLE: admin_credentials (Salted admin password verifier)
+-- -----------------------------------------------------------------------------
+create table if not exists public.admin_credentials (
+    id text primary key check (id = 'primary'),
+    password_salt text not null,
+    password_hash text not null,
+    updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table public.admin_credentials enable row level security;
+revoke all on table public.admin_credentials from anon, authenticated, public;
+grant select, insert on table public.admin_credentials to service_role;
+
+-- Seed the initial admin credential as a salted scrypt verifier.
+insert into public.admin_credentials (id, password_salt, password_hash)
+values (
+    'primary',
+    '127GQZxiQxgm-VYYh7trxw',
+    'Wugt9Ru1vLFi45flwtl_QG1Vz2rmym6DmWh19JwoASXjTmQO6LGXvTLUQ3nn-pHaQhrAhs11-PiwCbV8cVDBJQ'
+)
+on conflict (id) do nothing;
+
+-- -----------------------------------------------------------------------------
 -- 1. TABLE: gemstones (Navaratna Sacred Gemstones Catalog)
 -- -----------------------------------------------------------------------------
 create table if not exists public.gemstones (
@@ -38,6 +61,32 @@ create policy "Admins can manage gemstones"
 
 -- Ensure the server-side service role can delete catalog rows through PostgREST.
 grant select, insert, update, delete on table public.gemstones to service_role;
+
+-- -----------------------------------------------------------------------------
+-- 1b. TABLE: site_visitors (Anonymous unique-browser counts)
+-- -----------------------------------------------------------------------------
+create table if not exists public.site_visitors (
+    visitor_id uuid primary key,
+    first_seen timestamp with time zone default timezone('utc'::text, now()) not null,
+    last_seen timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table public.site_visitors enable row level security;
+grant select, insert, update on table public.site_visitors to service_role;
+
+-- -----------------------------------------------------------------------------
+-- 1c. TABLE: site_page_views (Anonymous public page-view totals)
+-- -----------------------------------------------------------------------------
+create table if not exists public.site_page_views (
+    id bigint generated always as identity primary key,
+    page_path text not null,
+    viewed_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table public.site_page_views enable row level security;
+revoke all on table public.site_page_views from anon, authenticated, public;
+grant select, insert on table public.site_page_views to service_role;
+create index if not exists site_page_views_viewed_at_idx on public.site_page_views (viewed_at);
 
 -- -----------------------------------------------------------------------------
 -- 2. TABLE: orders (Seeker Gemstone Consecration Orders)
