@@ -4,56 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Sanctuary Portal | Shree Karthik Science of Astrology</title>
-  <meta name="description" content="Administrative Control Portal for managing sacred gemstone inventory, pricing, and consecration orders.">
+  <meta name="description" content="Administrative Control Portal for managing gemstone guide content and consecration orders.">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="images/logo.png">
 
-  <!-- Suppress Tailwind Play CDN development warning in browser console -->
-  <script>
-    (function(){
-      const origWarn = console.warn;
-      console.warn = function(...args) {
-        if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
-        origWarn.apply(console, args);
-      };
-    })();
-  </script>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            gold: {
-              50: '#FAF6EA',
-              100: '#F3E6C2',
-              200: '#E6CB85',
-              300: '#D1A848',
-              400: '#B8861B',
-              500: '#9B6E13',
-              600: '#825A0B',
-              700: '#6A4706',
-              800: '#523503',
-              900: '#382301',
-            }
-          },
-          fontFamily: {
-            serif: ['Arial', 'Helvetica', 'sans-serif'],
-            decorative: ['Arial', 'Helvetica', 'sans-serif'],
-            script: ['Arial', 'Helvetica', 'sans-serif'],
-            sans: ['Arial', 'Helvetica', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-
   <!-- Luxury White & Dark Gold Stylesheet -->
-  <link rel="stylesheet" href="css/luxury-gold.css?v=dark-contrast-20261204">
+  <link rel="stylesheet" href="/css/tailwind.css?v=managed-gemstone-content-20261225">
+  <link rel="stylesheet" href="css/luxury-gold.css?v=managed-gemstone-content-20261225">
   
   <style>
     .admin-tab-btn.active {
@@ -317,6 +277,47 @@
         </div>
       </section>
 
+      <section class="luxury-card space-y-4 border border-yellow-700/25 p-5 sm:p-6" aria-labelledby="page-views-date-title">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="page-views-date-title" class="font-serif text-lg font-bold text-stone-900">Page Views by Date</h2>
+            <p class="mt-1 text-xs text-stone-600">Filter daily view counts by date range. Dates use India Standard Time.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:flex sm:items-end">
+            <div>
+              <label class="luxury-label" for="page-views-range">Show</label>
+              <select id="page-views-range" class="luxury-input">
+                <option value="last7">Last 7 days</option>
+                <option value="last30">Last 30 days</option>
+                <option value="all">All days</option>
+                <option value="custom">Custom date range</option>
+              </select>
+            </div>
+            <div id="page-views-custom-range-controls" class="col-span-2 grid grid-cols-2 gap-3 sm:flex sm:items-end">
+            <div>
+              <label class="luxury-label" for="page-views-from-date">From</label>
+              <input id="page-views-from-date" type="date" class="luxury-input">
+            </div>
+            <div>
+              <label class="luxury-label" for="page-views-to-date">To</label>
+              <input id="page-views-to-date" type="date" class="luxury-input">
+            </div>
+            <button id="apply-page-views-filter" type="button" class="btn-gold-primary px-4 py-2.5 text-xs">Apply Filter</button>
+            </div>
+          </div>
+        </div>
+        <p id="page-views-filter-error" class="hidden rounded-lg border border-rose-500/30 bg-rose-50 px-3 py-2 text-xs text-rose-800" role="alert"></p>
+        <p id="page-views-filter-status" class="text-xs text-stone-600" aria-live="polite"></p>
+        <div class="overflow-x-auto rounded-xl border border-yellow-800/15">
+          <table class="w-full min-w-[320px] text-left text-xs">
+            <thead class="bg-yellow-50/70 text-[10px] uppercase tracking-wider text-yellow-950">
+              <tr><th class="px-4 py-3">Date</th><th class="px-4 py-3 text-right">Page Views</th></tr>
+            </thead>
+            <tbody id="page-views-daily-table-body" class="divide-y divide-yellow-900/10"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- Navigation Tabs -->
       <section id="admin-tabs" class="border-b border-yellow-800/20 flex gap-2">
         <button 
@@ -366,8 +367,8 @@
             <!-- Status Filter -->
             <select id="orders-status-filter" class="luxury-input py-2 text-xs w-auto">
               <option value="all">All Order Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Confirmed">Order Confirmed</option>
+              <option value="Pending Consecration">Pending Consecration</option>
+              <option value="Consecrated in Puja">Consecrated in Puja</option>
               <option value="Dispatched / Courier Tracking Sent">Dispatched / In Transit</option>
               <option value="Delivered">Delivered</option>
             </select>
@@ -419,25 +420,37 @@
            TAB 2: GEMSTONES CATALOG & INVENTORY MANAGER
            ===================================================================== -->
       <section id="tab-content-gemstones" class="hidden space-y-6">
-        
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-xl bg-yellow-50/50 border border-yellow-800/20">
+        <div class="flex flex-col gap-3 rounded-xl border border-yellow-800/20 bg-yellow-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 class="font-serif font-bold text-stone-900 text-base">Gemstone Pricing &amp; Availability</h3>
-            <p class="text-xs text-stone-600">
-              Modifications saved here immediately update the pricing and stock badges displayed on the live public website.
+            <h3 class="font-serif font-bold text-stone-900 text-base">Gemstone Guide</h3>
+            <p class="mt-1 text-xs text-stone-600">Edit gemstone names, Rasi recommendations, benefit text, and images. Selected images are stored in Cloudinary.</p>
+            <p id="gemstone-cloudinary-status" class="mt-2 text-xs text-stone-600" role="status" aria-live="polite">Checking Cloudinary setup...</p>
+            <p id="gemstone-page-content-error" class="mt-2 hidden rounded-lg border border-amber-500/40 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+              <span id="gemstone-page-content-error-message"></span>
+              <a href="/supabase_schema.sql" download="supabase_schema.sql" class="ml-1 font-bold underline underline-offset-2">Download schema SQL</a>
+              and run it in the Supabase SQL Editor.
             </p>
           </div>
-          <div class="flex gap-2 self-start sm:self-auto">
-            <button id="add-gemstone-btn" class="btn-gold-primary text-xs py-2 px-3 whitespace-nowrap">
-              <span>+ Add Gemstone</span>
-            </button>
-          </div>
+          <button id="migrate-gemstone-images-btn" type="button" class="btn-gold-outline shrink-0 px-4 py-2.5 text-xs">
+            Upload Local Images to Cloudinary
+          </button>
         </div>
 
-        <!-- Gemstones Management Grid -->
-        <div id="gemstones-management-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Populated dynamically via JS -->
-        </div>
+        <section class="space-y-4">
+          <div>
+            <h3 class="font-serif font-bold text-stone-900 text-base">Precious Gemstones</h3>
+            <p class="mt-1 text-xs text-stone-600">12 Rasi recommendations: name, Rasi, recommended gemstone, benefit, and image.</p>
+          </div>
+          <div id="precious-gemstones-guide-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+        </section>
+
+        <section class="space-y-4 border-t border-yellow-800/20 pt-6">
+          <div>
+            <h3 class="font-serif font-bold text-stone-900 text-base">Non-Precious Gemstones</h3>
+            <p class="mt-1 text-xs text-stone-600">Popular gemstone names, benefit text, and images.</p>
+          </div>
+          <div id="non-precious-gemstones-guide-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+        </section>
 
       </section>
 
@@ -500,6 +513,25 @@
             </div>
           </form>
 
+        </div>
+
+        <div class="luxury-card space-y-4 border border-yellow-700/30 bg-white p-6">
+          <div class="flex flex-col gap-3 border-b border-yellow-800/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span class="block text-[10px] font-serif font-bold uppercase tracking-widest text-yellow-900">Media Storage</span>
+              <h3 class="mt-1 flex items-center gap-2 font-serif text-xl font-bold text-stone-900">
+                Cloudinary Usage
+                <span id="cloudinary-connection-status-pill" class="rounded-full bg-stone-100 px-2.5 py-0.5 font-mono text-xs font-bold text-stone-700">Not checked</span>
+              </h3>
+              <p id="cloudinary-usage-plan" class="mt-1 text-xs text-stone-600">Checks the live Cloudinary Admin API connection.</p>
+            </div>
+            <button id="refresh-cloudinary-usage" type="button" class="btn-gold-outline px-3 py-2 text-xs">Check Connection &amp; Refresh</button>
+          </div>
+          <div class="rounded-xl border border-yellow-800/15 bg-yellow-50/40 p-4">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-600">Storage Used</span>
+            <strong id="cloudinary-storage-used" class="mt-1 block font-serif text-xl text-stone-900">—</strong>
+          </div>
+          <p id="cloudinary-usage-updated" class="text-[11px] text-stone-500" aria-live="polite">Cloudinary usage has not been checked yet.</p>
         </div>
 
       </section>
@@ -575,10 +607,10 @@
         <div class="border-t border-yellow-900/10 pt-3">
           <label class="luxury-label" for="modal-order-status-select">Update Consecration Status</label>
           <select id="modal-order-status-select" class="luxury-input font-serif font-bold text-xs">
-            <option value="Pending">Pending </option>
-            <option value="Confirmed">Order Confirmed</option>
+            <option value="Pending Consecration">Pending Consecration</option>
+            <option value="Consecrated in Puja">Consecrated in Puja</option>
             <option value="Dispatched / Courier Tracking Sent">Dispatched / Courier Tracking Sent</option>
-            <option value="Delivered">Delivered </option>
+            <option value="Delivered">Delivered</option>
           </select>
         </div>
       </div>
@@ -594,94 +626,36 @@
     </div>
   </div>
 
-  <!-- Modal: Add Gemstone -->
-  <div id="add-gemstone-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white max-w-lg w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
-      <button id="close-add-gem-modal" class="absolute top-4 right-4 text-stone-400 hover:text-stone-900 font-serif text-xl cursor-pointer">✕</button>
+  <div id="edit-page-content-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white max-w-2xl w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-5 sm:p-8 relative max-h-[92vh] overflow-y-auto">
+      <button id="close-page-content-modal" type="button" class="absolute top-4 right-4 text-stone-400 hover:text-stone-900 font-serif text-xl" aria-label="Close editor">✕</button>
       <div class="pb-4 border-b border-yellow-900/15">
-        <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">New Catalog Entry</span>
-        <h3 class="font-serif text-xl font-bold text-stone-900">Add Gemstone</h3>
+        <span id="page-content-section-label" class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Public Gemstone Guide</span>
+        <h3 id="page-content-modal-title" class="font-serif text-xl font-bold text-stone-900">Edit Guide Entry</h3>
       </div>
-      <form id="add-gemstone-form" class="space-y-4 py-4 text-xs">
+      <form id="edit-page-content-form" class="space-y-4 py-4 text-xs">
+        <input type="hidden" id="edit-page-content-id">
+        <input type="hidden" id="edit-page-content-section">
         <div>
-          <label class="luxury-label" for="add-gem-name">Gemstone Name</label>
-          <input type="text" id="add-gem-name" class="luxury-input" required placeholder="Gemstone name">
+          <label class="luxury-label" for="edit-page-content-name">Name</label>
+          <input id="edit-page-content-name" class="luxury-input" maxlength="160" required>
+        </div>
+        <div id="page-content-rasi-fields" class="space-y-4">
+          <div><label class="luxury-label" for="edit-page-content-tamil">Rasi (Tamil)</label><input id="edit-page-content-tamil" class="luxury-input" maxlength="100" required></div>
+          <div><label class="luxury-label" for="edit-page-content-gemstone">Recommended gemstone</label><input id="edit-page-content-gemstone" class="luxury-input" maxlength="160" required></div>
+          <div><label class="luxury-label" for="edit-page-content-benefit">Benefit text</label><textarea id="edit-page-content-benefit" class="luxury-input" rows="3" maxlength="1000" required></textarea></div>
+        </div>
+        <div id="page-content-non-precious-fields" class="space-y-4">
+          <div><label class="luxury-label" for="edit-page-content-description">Benefit text</label><textarea id="edit-page-content-description" class="luxury-input" rows="3" maxlength="1000" required></textarea></div>
         </div>
         <div>
-          <label class="luxury-label" for="add-gem-price">Price (INR ₹)</label>
-          <input type="number" id="add-gem-price" class="luxury-input" step="any" required>
+          <label class="luxury-label" for="edit-page-content-image-file">Gemstone image</label>
+          <input id="edit-page-content-image-file" type="file" accept="image/png,image/jpeg,image/webp" class="luxury-input text-xs file:mr-2 file:rounded file:border-0 file:bg-yellow-100 file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-yellow-950 hover:file:bg-yellow-200">
+          <p id="edit-page-content-image-status" class="mt-1 text-[10px] text-stone-500">Choose an image from this device to upload it to Cloudinary. Leave empty to keep the current image.</p>
         </div>
-        <div>
-          <label class="luxury-label" for="add-gem-description">Description</label>
-          <textarea id="add-gem-description" class="luxury-input" rows="3" required placeholder="Describe this gemstone"></textarea>
-        </div>
-        <div>
-          <label class="luxury-label" for="add-gem-image-file">Gemstone Image</label>
-          <input type="file" id="add-gem-image-file" accept="image/png,image/jpeg,image/webp" class="luxury-input text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-serif file:font-bold file:bg-yellow-100 file:text-yellow-950 hover:file:bg-yellow-200 cursor-pointer" required>
-          <p class="text-[10px] text-stone-500 mt-1">Image is compressed and saved in this browser.</p>
-        </div>
-        <div class="pt-3 flex gap-3">
-          <button type="button" id="cancel-add-gem-btn" class="btn-gold-outline flex-1 py-3 text-xs">Cancel</button>
-          <button type="submit" class="btn-gold-primary flex-1 py-3 text-xs">Add Gemstone ✦</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Edit Gemstone Price & Stock -->
-  <div id="edit-gemstone-modal" class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white max-w-lg w-full rounded-2xl border-2 border-yellow-700 shadow-2xl p-6 sm:p-8 relative">
-      <button id="close-edit-gem-modal" class="absolute top-4 right-4 text-stone-400 hover:text-stone-900 font-serif text-xl cursor-pointer">✕</button>
-
-      <div class="flex items-center gap-3 pb-4 border-b border-yellow-900/15">
-        <div id="modal-edit-gem-svg-thumb" class="w-12 h-12 flex items-center justify-center shrink-0"></div>
-        <div>
-          <span class="text-[10px] font-serif uppercase tracking-widest text-yellow-900 font-bold block">Edit Catalog Gemstone</span>
-          <h3 id="modal-edit-gem-name" class="font-serif text-xl font-bold text-stone-900"></h3>
-        </div>
-      </div>
-
-      <form id="edit-gemstone-form" class="space-y-4 py-4 text-xs">
-        <input type="hidden" id="edit-gem-id">
-
-        <div class="grid grid-cols-1 gap-4">
-          <div>
-            <label class="luxury-label" for="edit-gem-price-inr">Price (INR ₹)</label>
-            <input type="number" id="edit-gem-price-inr" class="luxury-input" step="any" required>
-          </div>
-        </div>
-
-        <div>
-          <label class="luxury-label" for="edit-gem-description">Description</label>
-          <textarea id="edit-gem-description" class="luxury-input" rows="3" required></textarea>
-        </div>
-
-        <div>
-          <label class="luxury-label" for="edit-gem-image-file">Gemstone Image</label>
-          <input type="file" id="edit-gem-image-file" accept="image/png,image/jpeg,image/webp" class="luxury-input text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-serif file:font-bold file:bg-yellow-100 file:text-yellow-950 hover:file:bg-yellow-200 cursor-pointer">
-          <p class="text-[10px] text-stone-500 mt-1">Choose a replacement image to save it in this browser.</p>
-        </div>
-
-        
-
-        <div class="p-3.5 bg-yellow-50/70 rounded-xl border border-yellow-800/25 flex items-center justify-between">
-          <div>
-            <span class="font-serif font-bold text-stone-900 block">Inventory Stock Status</span>
-            <span class="text-[11px] text-stone-600">Toggle whether seekers can place orders online</span>
-          </div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="edit-gem-in-stock" class="sr-only peer" checked>
-            <div class="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-700"></div>
-          </label>
-        </div>
-
-        <div class="pt-3 flex gap-3">
-          <button type="button" id="cancel-edit-gem-btn" class="btn-gold-outline flex-1 py-3 text-xs">
-            Cancel
-          </button>
-          <button type="submit" class="btn-gold-primary flex-1 py-3 text-xs">
-            Save Gemstone ✦
-          </button>
+        <div class="flex gap-3 pt-2">
+          <button type="button" id="cancel-page-content-modal" class="btn-gold-outline flex-1 py-3 text-xs">Cancel</button>
+          <button type="submit" class="btn-gold-primary flex-1 py-3 text-xs">Save Public Guide ✦</button>
         </div>
       </form>
     </div>
@@ -761,7 +735,7 @@
   <script>
     /**
      * SHREE KARTHIK SCIENCE OF ASTROLOGY — ADMIN SANCTUARY CONTROLLER
-     * Handles authentication, gemstone catalog editing, and consecration order pipeline.
+     * Handles authentication, gemstone guide editing, and consecration order pipeline.
      */
     
     const ORDER_STORE_RESET_VERSION = '1';
@@ -771,33 +745,6 @@
       if (localStorage.getItem(versionKey) === ORDER_STORE_RESET_VERSION) return;
       localStorage.removeItem('shree_karthik_orders');
       localStorage.setItem(versionKey, ORDER_STORE_RESET_VERSION);
-    }
-
-    function readGemstoneOverrides() {
-      const overrides = JSON.parse(localStorage.getItem('shree_karthik_gemstones') || '[]');
-      if (!Array.isArray(overrides)) {
-        throw new Error('Saved gemstone data must be an array.');
-      }
-      return overrides;
-    }
-
-    function saveGemstoneOverrides(overrides) {
-      localStorage.setItem('shree_karthik_gemstones', JSON.stringify(overrides));
-    }
-
-    function createGemstoneId(name) {
-      const baseId = name.trim().toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || 'gemstone';
-      const existingIds = new Set(currentGemstones.map(gem => gem.id));
-      let candidate = baseId;
-      let suffix = 2;
-      while (existingIds.has(candidate)) {
-        candidate = `${baseId}-${suffix++}`;
-      }
-      return candidate;
     }
 
     function compressGemstoneImage(file) {
@@ -828,7 +775,7 @@
           context.drawImage(image, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL('image/webp', 0.8);
           if (dataUrl.length > 1_200_000) {
-            reject(new Error('The compressed image is still too large for browser storage. Choose a smaller image.'));
+            reject(new Error('The compressed image is still too large to upload. Choose a smaller image.'));
             return;
           }
           resolve(dataUrl);
@@ -844,7 +791,7 @@
     // State Variables
     let currentOrders = [];
     let currentGemstones = [];
-    let gemstoneImagesLoaded = false;
+    let currentPageGemstoneContent = [];
     let activeModalOrder = null;
 
     // Initialization
@@ -946,11 +893,12 @@
       function unlockDashboard() {
         if (loginScreen) loginScreen.classList.add('hidden');
         if (dashboardScreen) dashboardScreen.classList.remove('hidden');
-        loadAdminData();
+        setupPageViewFilters();
+        loadAdminData({ refresh: true });
         loadSupabaseConfig();
         setupAdminTabs();
         setupAdminModals();
-        setupAddGemstoneModal();
+        setupGemstoneImageMigration();
         setupSupabaseControls();
         setupDashboardRefresh();
       }
@@ -961,8 +909,7 @@
        ========================================================================= */
     function setupDashboardRefresh() {
       [
-        ['refresh-orders-count', 'orders-count-refresh-status'],
-        ['refresh-page-views', 'page-views-refresh-status']
+        ['refresh-orders-count', 'orders-count-refresh-status']
       ].forEach(([buttonId, statusId]) => {
         document.getElementById(buttonId)?.addEventListener('click', async event => {
           const button = event.currentTarget;
@@ -977,11 +924,175 @@
           if (status) status.textContent = refreshed ? 'Updated just now.' : 'Refresh failed; showing the previous values.';
         });
       });
+
+      document.getElementById('refresh-page-views')?.addEventListener('click', async event => {
+        const button = event.currentTarget;
+        const status = document.getElementById('page-views-refresh-status');
+        button.disabled = true;
+        button.textContent = 'Loading...';
+        if (status) status.textContent = 'Refreshing total and date-filtered page views.';
+        const results = await Promise.all([loadPageViewTotal(), loadPageViewsByDate()]);
+        button.disabled = false;
+        button.textContent = '↻ Refresh';
+        if (status) status.textContent = results.every(Boolean) ? 'Updated just now.' : 'Some page-view data could not be refreshed.';
+      });
+    }
+
+    function indiaDateInputValue(date) {
+      const indiaDate = new Date(date.getTime() + 330 * 60 * 1000);
+      const year = indiaDate.getUTCFullYear();
+      const month = String(indiaDate.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(indiaDate.getUTCDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function setPageViewPresetRange(dayCount) {
+      const fromInput = document.getElementById('page-views-from-date');
+      const toInput = document.getElementById('page-views-to-date');
+      if (!fromInput || !toInput) return;
+      const today = new Date(Date.now() + 330 * 60 * 1000);
+      const from = new Date(today);
+      from.setUTCDate(from.getUTCDate() - dayCount + 1);
+      fromInput.value = indiaDateInputValue(from);
+      toInput.value = indiaDateInputValue(today);
+    }
+
+    function setupPageViewFilters() {
+      const rangeSelect = document.getElementById('page-views-range');
+      const customControls = document.getElementById('page-views-custom-range-controls');
+      const applyButton = document.getElementById('apply-page-views-filter');
+      setPageViewPresetRange(7);
+      const showCustomControls = rangeSelect?.value === 'custom';
+      customControls?.classList.toggle('hidden', !showCustomControls);
+      if (applyButton) applyButton.classList.toggle('hidden', !showCustomControls);
+      document.getElementById('apply-page-views-filter')?.addEventListener('click', () => {
+        void loadPageViewsByDate();
+      });
+      rangeSelect?.addEventListener('change', () => {
+        const customRange = rangeSelect.value === 'custom';
+        customControls?.classList.toggle('hidden', !customRange);
+        if (applyButton) applyButton.classList.toggle('hidden', !customRange);
+        if (customRange) {
+          const status = document.getElementById('page-views-filter-status');
+          if (status) status.textContent = 'Choose dates and apply the custom range.';
+          return;
+        }
+        if (rangeSelect.value === 'all') {
+          void loadPageViewsByDate();
+          return;
+        }
+        setPageViewPresetRange(rangeSelect.value === 'last30' ? 30 : 7);
+        void loadPageViewsByDate();
+      });
+    }
+
+    function showPageViewsError(message) {
+      const errorEl = document.getElementById('page-views-filter-error');
+      if (!errorEl) return;
+      errorEl.textContent = message || '';
+      errorEl.classList.toggle('hidden', !message);
+    }
+
+    async function loadPageViewTotal() {
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      const viewsEl = document.getElementById('stat-total-views');
+      const helpEl = document.getElementById('stat-total-views-help');
+      try {
+        const response = await fetch('/api/admin/page-views', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          cache: 'no-store'
+        });
+        const result = await response.json();
+        if (!response.ok || !Number.isSafeInteger(result.totalViews)) {
+          throw new Error(result.totalViewsError || result.error || `Page-view service returned ${response.status}.`);
+        }
+        if (viewsEl) viewsEl.textContent = result.totalViews.toLocaleString();
+        if (helpEl) {
+          helpEl.textContent = 'All public pages';
+          helpEl.title = 'Live total from Supabase.';
+        }
+        return true;
+      } catch (error) {
+        if (helpEl) {
+          helpEl.textContent = error.message;
+          helpEl.title = error.message;
+        }
+        return false;
+      }
+    }
+
+    async function loadPageViewsByDate() {
+      const allDays = document.getElementById('page-views-range')?.value === 'all';
+      const from = document.getElementById('page-views-from-date')?.value || '';
+      const to = document.getElementById('page-views-to-date')?.value || '';
+      const button = document.getElementById('apply-page-views-filter');
+      const tbody = document.getElementById('page-views-daily-table-body');
+      const status = document.getElementById('page-views-filter-status');
+      if (!allDays && (!from || !to)) {
+        showPageViewsError('Select both a start date and an end date.');
+        return false;
+      }
+      if (!allDays && to < from) {
+        showPageViewsError('The end date must be on or after the start date.');
+        return false;
+      }
+
+      const originalText = button?.textContent || 'Apply Filter';
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Loading...';
+      }
+      if (status) status.textContent = 'Loading daily view counts...';
+      showPageViewsError('');
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      try {
+        const query = allDays
+          ? new URLSearchParams({ all: 'true' })
+          : new URLSearchParams({ from, to });
+        const response = await fetch(`/api/admin/page-views?${query.toString()}`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          cache: 'no-store'
+        });
+        const result = await response.json();
+        if (!response.ok || !Array.isArray(result.dailyViews) || !Number.isSafeInteger(result.totalViews)) {
+          throw new Error(result.error || `Daily page-view service returned ${response.status}.`);
+        }
+        if (tbody) {
+          tbody.innerHTML = result.dailyViews.length === 0
+            ? '<tr><td colspan="2" class="px-4 py-6 text-center text-stone-500">No page views have been recorded yet.</td></tr>'
+            : result.dailyViews.map(day => {
+            const date = new Date(`${day.date}T00:00:00Z`);
+            const dateLabel = date.toLocaleDateString('en-IN', {
+              day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'
+            });
+            return `<tr><td class="px-4 py-3 text-stone-700">${escapeGemstoneHtml(dateLabel)}</td><td class="px-4 py-3 text-right font-mono font-bold text-stone-900">${day.views.toLocaleString()}</td></tr>`;
+          }).join('');
+        }
+        if (status) {
+          status.textContent = result.dailyViews.length === 0
+            ? 'No page views have been recorded yet.'
+            : allDays
+              ? `${result.totalViews.toLocaleString()} page views across all recorded days${result.from && result.to ? ` (${result.from} through ${result.to}, IST)` : ''}.`
+              : `${result.totalViews.toLocaleString()} page views from ${from} through ${to} (IST).`;
+        }
+        return true;
+      } catch (error) {
+        if (tbody) tbody.innerHTML = '';
+        showPageViewsError(error.message);
+        if (status) status.textContent = '';
+        return false;
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      }
     }
 
     async function loadAdminData({ quiet = false, refresh = false } = {}) {
       const token = sessionStorage.getItem('shree_karthik_admin_token');
       let staleDashboardData = false;
+      let refreshPageViewTotal = false;
 
       try {
         clearExistingOrdersOnce();
@@ -1004,19 +1115,18 @@
         }
         if (!response.ok) throw new Error(`Dashboard service returned ${response.status}.`);
         const dashboard = await response.json();
-        if (!Array.isArray(dashboard.orders) || !Array.isArray(dashboard.gemstones)) {
+        refreshPageViewTotal = dashboard.totalViews === null || Boolean(dashboard.totalViewsError);
+        if (!Array.isArray(dashboard.orders) || !Array.isArray(dashboard.gemstones)
+          || !Array.isArray(dashboard.pageGemstoneContent)) {
           throw new Error('Dashboard service returned invalid data.');
         }
         staleDashboardData = dashboard.stale === true;
         currentOrders = dashboard.orders;
+        currentPageGemstoneContent = dashboard.pageGemstoneContent;
         localStorage.setItem('shree_karthik_orders', JSON.stringify(dashboard.orders));
-        const localGemstoneImages = readGemstoneOverrides();
         currentGemstones = dashboard.gemstones.map(gemstone => {
-          const localGem = localGemstoneImages.find(item => item.id === gemstone.id) || {};
-          const previousGem = currentGemstones.find(item => item.id === gemstone.id) || {};
           return {
             ...gemstone,
-            imageUrl: gemstone.imageUrl || localGem.imageUrl || previousGem.imageUrl || '',
             outOfStock: gemstone.inStock === false
           };
         });
@@ -1032,6 +1142,12 @@
         }
         if (viewsHelpEl && dashboard.totalViewsError) {
           viewsHelpEl.textContent = 'Run supabase_schema.sql to enable view tracking';
+        }
+        const contentErrorEl = document.getElementById('gemstone-page-content-error');
+        const contentErrorMessageEl = document.getElementById('gemstone-page-content-error-message');
+        if (contentErrorEl) {
+          if (contentErrorMessageEl) contentErrorMessageEl.textContent = dashboard.pageGemstoneContentError || '';
+          contentErrorEl.classList.toggle('hidden', !dashboard.pageGemstoneContentError);
         }
         if (dashboard.stale && viewsHelpEl) {
           viewsHelpEl.textContent = 'Live data temporarily unavailable; showing the last successful refresh';
@@ -1055,7 +1171,10 @@
       // Render Everything
       renderKPICounters();
       renderOrdersTable();
-      renderGemstonesManagerGrid();
+      renderGemstoneGuideSections();
+      updateCloudinaryStatus();
+      if (refreshPageViewTotal) void loadPageViewTotal();
+      void loadPageViewsByDate();
       return !staleDashboardData;
     }
 
@@ -1114,8 +1233,8 @@
         });
 
         const statusBadges = {
-          'Pending': 'bg-amber-100 text-amber-900 border-amber-300',
-          'Confirmed': 'bg-purple-100 text-purple-900 border-purple-300',
+          'Pending Consecration': 'bg-amber-100 text-amber-900 border-amber-300',
+          'Consecrated in Puja': 'bg-purple-100 text-purple-900 border-purple-300',
           'Dispatched / Courier Tracking Sent': 'bg-blue-100 text-blue-900 border-blue-300',
           'Delivered': 'bg-emerald-100 text-emerald-900 border-emerald-300'
         };
@@ -1145,8 +1264,8 @@
                 class="order-status-selector text-[11px] font-serif font-bold px-2 py-1 rounded-full border ${badgeClass} cursor-pointer"
                 data-order-id="${order.id}"
               >
-                <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                <option value="Confirmed" ${order.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option value="Pending Consecration" ${order.status === 'Pending Consecration' ? 'selected' : ''}>Pending Consecration</option>
+                <option value="Consecrated in Puja" ${order.status === 'Consecrated in Puja' ? 'selected' : ''}>Consecrated in Puja</option>
                 <option value="Dispatched / Courier Tracking Sent" ${order.status === 'Dispatched / Courier Tracking Sent' ? 'selected' : ''}>Dispatched / In Transit</option>
                 <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
               </select>
@@ -1308,220 +1427,234 @@
     }
 
     /* =========================================================================
-       4. Gemstones Catalog & Inventory Management
+       4. Gemstone Guide Management
        ========================================================================= */
-    function renderGemstonesManagerGrid() {
-      const grid = document.getElementById('gemstones-management-grid');
-      if (!grid) return;
-      const displayedGemstones = currentGemstones;
-      if (displayedGemstones.length === 0) {
-        grid.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">No gemstones in the catalog yet. Use “Add Gemstone” to publish the first one.</p>';
+    function isCloudinaryImage(imageUrl) {
+      try {
+        const url = new URL(imageUrl, window.location.origin);
+        return url.protocol === 'https:' && url.hostname === 'res.cloudinary.com';
+      } catch {
+        return false;
+      }
+    }
+
+    function renderGemstoneGuideSections() {
+      const preciousGrid = document.getElementById('precious-gemstones-guide-grid');
+      const nonPreciousGrid = document.getElementById('non-precious-gemstones-guide-grid');
+      if (!preciousGrid || !nonPreciousGrid) return;
+
+      const renderEntry = item => {
+        const isRasi = item.section === 'rasi';
+        const benefit = isRasi ? item.benefit : item.description;
+        const imageStatus = isCloudinaryImage(item.image) ? 'Cloudinary image' : 'Local image';
+        return `
+          <article class="luxury-card flex gap-4 border border-yellow-700/25 p-4">
+            <div class="h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-yellow-800/15 bg-yellow-50">
+              <img src="${escapeGemstoneHtml(item.image)}" alt="${escapeGemstoneHtml(item.name)} gemstone" class="h-full w-full object-contain p-1" loading="lazy" onerror="this.style.display='none'">
+            </div>
+            <div class="min-w-0 flex-1">
+              <h4 class="truncate font-serif text-sm font-bold text-stone-900">${escapeGemstoneHtml(item.name)}</h4>
+              ${isRasi ? `
+                <p class="mt-1 break-words text-[11px] text-stone-600"><strong>Rasi:</strong> ${escapeGemstoneHtml(item.name)} · ${escapeGemstoneHtml(item.rasiTamil)}</p>
+                <p class="mt-1 break-words text-[11px] text-stone-600"><strong>Recommended gemstone:</strong> ${escapeGemstoneHtml(item.gemstone)}</p>
+              ` : ''}
+              <p class="mt-1 line-clamp-3 break-words text-[11px] leading-relaxed text-stone-600"><strong>Benefit:</strong> ${escapeGemstoneHtml(benefit)}</p>
+              <p class="mt-2 text-[10px] ${isCloudinaryImage(item.image) ? 'text-emerald-800' : 'text-amber-800'}">${imageStatus}</p>
+              <button type="button" class="edit-page-content-btn mt-2 rounded-lg border border-yellow-800/35 px-3 py-1.5 text-[11px] font-bold text-yellow-950 hover:bg-yellow-50" data-content-id="${escapeGemstoneHtml(item.id)}">Edit entry</button>
+            </div>
+          </article>
+        `;
+      };
+
+      if (currentPageGemstoneContent.length === 0) {
+        const unavailable = '<p class="col-span-full rounded-xl border border-amber-500/30 bg-amber-50 p-4 text-xs text-stone-700">The guide editor is unavailable until its database table is installed. <a href="/supabase_schema.sql" download="supabase_schema.sql" class="font-bold underline underline-offset-2">Download the schema</a>, run it in the Supabase SQL Editor, then refresh this page.</p>';
+        preciousGrid.innerHTML = unavailable;
+        nonPreciousGrid.innerHTML = '';
         return;
       }
 
-      let html = '';
-      displayedGemstones.forEach(gem => {
-        const isOutOfStock = gem.outOfStock === true;
+      preciousGrid.innerHTML = currentPageGemstoneContent
+        .filter(item => item.section === 'rasi')
+        .map(renderEntry)
+        .join('');
+      nonPreciousGrid.innerHTML = currentPageGemstoneContent
+        .filter(item => item.section === 'non_precious')
+        .map(renderEntry)
+        .join('');
 
-        html += `
-          <div class="luxury-card p-5 border border-yellow-700/35 flex flex-col justify-between ${isOutOfStock ? 'opacity-70 bg-stone-50' : ''}">
-            <div>
-              <div class="relative h-48 rounded-xl bg-gradient-to-b from-[#FCFBF7] via-[#F8F4EA] to-[#EFE7D5] border border-yellow-800/15 flex items-center justify-center overflow-hidden">
-                ${gem.imageUrl ? `<img src="${gem.imageUrl}" alt="${escapeGemstoneHtml(gem.name)}" class="w-full h-full object-contain p-5" onerror="this.outerHTML='${(gem.stoneSvg || '').replace(/"/g, '&quot;')}'">` : gem.stoneSvg}
-                ${isOutOfStock ? '<span class="absolute top-3 right-3 rounded-full bg-rose-900 px-3 py-1 text-[10px] font-bold text-white">Out of Stock</span>' : ''}
-              </div>
-              <div class="pt-4">
-                <h4 class="font-serif font-bold text-stone-900 text-base">${escapeGemstoneHtml(gem.name)}</h4>
-                <strong class="mt-2 block font-serif text-sm text-stone-900">₹${Number(gem.priceINR).toLocaleString('en-IN', { maximumFractionDigits: 20 })}</strong>
-                <p class="mt-2 min-h-12 text-xs leading-relaxed text-stone-600">${escapeGemstoneHtml(gem.description)}</p>
-              </div>
-              <div class="mt-3 flex items-center gap-1.5 text-[11px] text-stone-600">
-                  <span class="w-2 h-2 rounded-full ${isOutOfStock ? 'bg-rose-600' : 'bg-emerald-600'}"></span>
-                  <span class="font-serif font-bold ${isOutOfStock ? 'text-rose-700' : 'text-emerald-800'}">
-                    ${isOutOfStock ? 'Out of Stock / Reserved' : 'In Stock (Live for Orders)'}
-                  </span>
-              </div>
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-yellow-900/15 flex gap-2">
-              <button
-                class="edit-gem-btn btn-gold-primary flex-1 text-xs py-2 flex items-center justify-center gap-1.5 cursor-pointer"
-                data-gem-id="${escapeGemstoneHtml(gem.id)}"
-              >
-                <span>Edit Details &amp; Image</span>
-                <span>✏️</span>
-              </button>
-              <button
-                class="delete-gem-btn rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-50 hover:text-rose-900 cursor-pointer"
-                data-gem-id="${escapeGemstoneHtml(gem.id)}"
-                aria-label="Delete ${escapeGemstoneHtml(gem.name)}"
-                title="Delete gemstone"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        `;
-      });
-
-      grid.innerHTML = html;
-
-      // Attach Edit buttons
-      grid.querySelectorAll('.edit-gem-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const gemId = btn.getAttribute('data-gem-id');
-          openEditGemModal(gemId);
-        });
-      });
-
-      grid.querySelectorAll('.delete-gem-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const gemId = btn.getAttribute('data-gem-id');
-          const gem = currentGemstones.find(item => item.id === gemId);
-          if (!gem || !confirm(`Delete ${gem.name} from the gemstone catalog and Supabase? This cannot be undone.`)) return;
-
-          btn.disabled = true;
-          btn.textContent = 'Deleting...';
-          const token = sessionStorage.getItem('shree_karthik_admin_token');
-
-          try {
-            const response = await fetch('/api/gemstones/delete', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': token ? `Bearer ${token}` : ''
-              },
-              body: JSON.stringify({ id: gemId })
-            });
-            const result = await response.json();
-            if (!response.ok || result.success !== true || result.cloudSynced !== true) {
-              throw new Error(result.error || `Gemstone deletion failed (${response.status}).`);
-            }
-
-            currentGemstones = currentGemstones.filter(item => item.id !== gemId);
-            const overrides = readGemstoneOverrides().filter(item => item.id !== gemId);
-            saveGemstoneOverrides(overrides);
-            renderKPICounters();
-            renderGemstonesManagerGrid();
-            alert(result.cloudDeleted
-              ? `${gem.name} was deleted from Supabase and the local catalog.`
-              : `${gem.name} was already absent from Supabase and has been removed from the local catalog.`);
-          } catch (error) {
-            console.error('Could not delete gemstone:', error);
-            alert(`Could not delete ${gem.name}: ${error.message}`);
-            btn.disabled = false;
-            btn.textContent = 'Delete';
-          }
-        });
+      document.querySelectorAll('.edit-page-content-btn').forEach(button => {
+        button.addEventListener('click', () => openEditPageContentModal(button.getAttribute('data-content-id')));
       });
     }
 
-    function openEditGemModal(gemId) {
-      const gem = currentGemstones.find(g => g.id === gemId);
-      if (!gem) return;
+    function openEditPageContentModal(contentId) {
+      const item = currentPageGemstoneContent.find(entry => entry.id === contentId);
+      if (!item) return;
+      const isRasi = item.section === 'rasi';
+      const modal = document.getElementById('edit-page-content-modal');
+      const rasiFields = document.getElementById('page-content-rasi-fields');
+      const nonPreciousFields = document.getElementById('page-content-non-precious-fields');
+      const rasiFieldIds = ['edit-page-content-tamil', 'edit-page-content-gemstone', 'edit-page-content-benefit'];
+      const nonPreciousFieldIds = ['edit-page-content-description'];
 
-      const modal = document.getElementById('edit-gemstone-modal');
-      document.getElementById('edit-gem-id').value = gem.id;
-      document.getElementById('modal-edit-gem-name').textContent = gem.name;
-      const thumbEl = document.getElementById('modal-edit-gem-svg-thumb');
-      if (thumbEl) {
-        thumbEl.innerHTML = gem.imageUrl 
-          ? `<img src="${gem.imageUrl}" alt="${gem.name}" class="w-full h-full object-contain rounded-lg" onerror="this.outerHTML='${(gem.stoneSvg || '').replace(/"/g, '&quot;')}'">`
-          : gem.stoneSvg;
-      }
-      document.getElementById('edit-gem-price-inr').value = gem.priceINR;
-      document.getElementById('edit-gem-description').value = gem.description || '';
-      const imgFileInput = document.getElementById('edit-gem-image-file');
-      if (imgFileInput) imgFileInput.value = '';
-      
-      document.getElementById('edit-gem-in-stock').checked = gem.outOfStock !== true;
+      document.getElementById('edit-page-content-id').value = item.id;
+      document.getElementById('edit-page-content-section').value = item.section;
+      document.getElementById('page-content-section-label').textContent = isRasi ? 'Rasi recommendation' : 'Non-precious gemstone';
+      document.getElementById('page-content-modal-title').textContent = `Edit ${item.name}`;
+      document.getElementById('edit-page-content-name').value = item.name || '';
+      document.getElementById('edit-page-content-tamil').value = item.rasiTamil || '';
+      document.getElementById('edit-page-content-gemstone').value = item.gemstone || '';
+      document.getElementById('edit-page-content-benefit').value = item.benefit || '';
+      document.getElementById('edit-page-content-description').value = item.description || '';
+      document.getElementById('edit-page-content-image-file').value = '';
+      document.getElementById('edit-page-content-image-status').textContent = isCloudinaryImage(item.image)
+        ? 'Current image is stored in Cloudinary. Choose a file to replace it.'
+        : 'Current image is stored locally. Choose a file here or use the bulk migration button.';
 
+      rasiFields.classList.toggle('hidden', !isRasi);
+      nonPreciousFields.classList.toggle('hidden', isRasi);
+      rasiFieldIds.forEach(id => { document.getElementById(id).disabled = !isRasi; });
+      nonPreciousFieldIds.forEach(id => { document.getElementById(id).disabled = isRasi; });
       modal.classList.remove('hidden');
+    }
+
+    async function uploadGemstoneImage(imageData, imageId) {
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      const response = await fetch('/api/admin/gemstone-image-upload', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ id: imageId, imageData })
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true || !isCloudinaryImage(result.imageUrl)) {
+        throw new Error(result.error || `Cloudinary upload failed (${response.status}).`);
+      }
+      return result.imageUrl;
+    }
+
+    async function updateCloudinaryStatus() {
+      const status = document.getElementById('gemstone-cloudinary-status');
+      const button = document.getElementById('migrate-gemstone-images-btn');
+      if (!status || !button) return;
+
+      const guideImages = currentPageGemstoneContent.filter(item => item.image && !isCloudinaryImage(item.image));
+      const catalogImages = currentGemstones.filter(item => item.imageUrl && !isCloudinaryImage(item.imageUrl));
+      const pendingCount = guideImages.length + catalogImages.length;
+      try {
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+        const response = await fetch('/api/admin/cloudinary-status', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          cache: 'no-store'
+        });
+        const result = await response.json();
+        if (!response.ok || typeof result.configured !== 'boolean') {
+          throw new Error(result.error || `Cloudinary status returned ${response.status}.`);
+        }
+        if (!result.configured) {
+          status.textContent = `Configure ${result.missing.join(', ')} in the server environment before uploading gemstone images.`;
+        } else {
+          status.textContent = pendingCount
+            ? `${pendingCount} existing gemstone image${pendingCount === 1 ? '' : 's'} still need to be moved to Cloudinary.`
+            : 'Cloudinary is configured and ready for gemstone image uploads.';
+        }
+        button.disabled = !result.configured || pendingCount === 0;
+        button.classList.toggle('opacity-50', button.disabled);
+        button.dataset.pendingCount = String(pendingCount);
+      } catch (error) {
+        status.textContent = `Could not check Cloudinary configuration: ${error.message}`;
+        button.disabled = true;
+      }
+    }
+
+    async function readImageAsCompressedDataUrl(imageUrl, imageId) {
+      const response = await fetch(imageUrl);
+      if (!response.ok) throw new Error(`Could not read the current image (${response.status}).`);
+      const blob = await response.blob();
+      const file = new File([blob], `${imageId}`, { type: blob.type });
+      return compressGemstoneImage(file);
+    }
+
+    async function saveCloudinaryImageUrl(item, imageUrl) {
+      const token = sessionStorage.getItem('shree_karthik_admin_token');
+      const isGuideEntry = item.section === 'rasi' || item.section === 'non_precious';
+      const endpoint = isGuideEntry
+        ? '/api/admin/gemstone-page-content-image'
+        : '/api/gemstones/update';
+      const payload = isGuideEntry
+        ? { id: item.id, section: item.section, image: imageUrl }
+        : { id: item.id, imageUrl };
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.error || `Could not save the Cloudinary URL (${response.status}).`);
+      }
+      return result;
+    }
+
+    function setupGemstoneImageMigration() {
+      const button = document.getElementById('migrate-gemstone-images-btn');
+      button?.addEventListener('click', async () => {
+        const pending = [
+          ...currentPageGemstoneContent
+            .filter(item => item.image && !isCloudinaryImage(item.image))
+            .map(item => ({ ...item, sourceImage: item.image })),
+          ...currentGemstones
+            .filter(item => item.imageUrl && !isCloudinaryImage(item.imageUrl))
+            .map(item => ({ ...item, sourceImage: item.imageUrl }))
+        ];
+        if (!pending.length) {
+          await updateCloudinaryStatus();
+          return;
+        }
+
+        const status = document.getElementById('gemstone-cloudinary-status');
+        button.disabled = true;
+        let migrated = 0;
+        for (const item of pending) {
+          button.textContent = `Uploading ${migrated + 1} of ${pending.length}...`;
+          if (status) status.textContent = `Uploading ${item.name}'s image to Cloudinary (${migrated + 1}/${pending.length}).`;
+          try {
+            const imageData = await readImageAsCompressedDataUrl(item.sourceImage, item.id);
+            const imageUrl = await uploadGemstoneImage(imageData, item.id);
+            await saveCloudinaryImageUrl(item, imageUrl);
+            if (item.section === 'rasi' || item.section === 'non_precious') {
+              currentPageGemstoneContent = currentPageGemstoneContent.map(entry =>
+                entry.id === item.id ? { ...entry, image: imageUrl } : entry
+              );
+            } else {
+              currentGemstones = currentGemstones.map(entry =>
+                entry.id === item.id ? { ...entry, imageUrl } : entry
+              );
+            }
+            migrated += 1;
+            renderGemstoneGuideSections();
+          } catch (error) {
+            if (status) status.textContent = `Stopped after ${migrated} upload${migrated === 1 ? '' : 's'}; ${item.name}: ${error.message}`;
+            button.textContent = 'Retry Local Image Upload';
+            button.disabled = false;
+            return;
+          }
+        }
+
+        button.textContent = 'Upload Local Images to Cloudinary';
+        await updateCloudinaryStatus();
+        alert(`${migrated} gemstone image${migrated === 1 ? '' : 's'} uploaded to Cloudinary.`);
+      });
     }
 
     /* =========================================================================
        5. Tabs & Modals Wiring
        ========================================================================= */
-    function setupAddGemstoneModal() {
-      const modal = document.getElementById('add-gemstone-modal');
-      const form = document.getElementById('add-gemstone-form');
-      const openButton = document.getElementById('add-gemstone-btn');
-      const closeButton = document.getElementById('close-add-gem-modal');
-      const cancelButton = document.getElementById('cancel-add-gem-btn');
-
-      const close = () => modal?.classList.add('hidden');
-      openButton?.addEventListener('click', () => {
-        form?.reset();
-        modal?.classList.remove('hidden');
-      });
-      closeButton?.addEventListener('click', close);
-      cancelButton?.addEventListener('click', close);
-      modal?.addEventListener('click', (event) => {
-        if (event.target === modal) close();
-      });
-
-      form?.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const token = sessionStorage.getItem('shree_karthik_admin_token');
-        const name = document.getElementById('add-gem-name').value.trim();
-        const description = document.getElementById('add-gem-description').value.trim();
-        const file = document.getElementById('add-gem-image-file').files[0];
-        const priceINR = Number(document.getElementById('add-gem-price').value);
-        if (!Number.isFinite(priceINR) || priceINR <= 0) {
-          alert('Enter a valid numeric gemstone price.');
-          return;
-        }
-        const gemId = createGemstoneId(name);
-        let imageUrl;
-        try {
-          imageUrl = await compressGemstoneImage(file);
-        } catch (error) {
-          alert(error.message);
-          return;
-        }
-
-        const payload = {
-          id: gemId,
-          name,
-          description,
-          priceINR,
-          inStock: true,
-          imageUrl
-        };
-
-        try {
-          const response = await fetch('/api/gemstones/create', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': token ? `Bearer ${token}` : ''
-            },
-            body: JSON.stringify(payload)
-          });
-          const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.error || 'Could not add gemstone to the server catalog.');
-          }
-          close();
-          currentGemstones.push({
-            id: gemId,
-            name,
-            description,
-            priceINR,
-            imageUrl,
-            inStock: true,
-            outOfStock: false
-          });
-          renderKPICounters();
-          renderGemstonesManagerGrid();
-          void loadAdminData({ quiet: true });
-          alert('Gemstone saved to the server catalog.');
-        } catch (error) {
-          alert(`Gemstone could not be saved to the server catalog: ${error.message}`);
-        }
-      });
-    }
-
     function setupAdminTabs() {
       const tabOrders = document.getElementById('tab-btn-orders');
       const tabGems = document.getElementById('tab-btn-gemstones');
@@ -1546,7 +1679,6 @@
         contentGems.classList.remove('hidden');
         contentOrders.classList.add('hidden');
         contentSupabase?.classList.add('hidden');
-        void loadGemstoneImages();
       });
 
       tabSupabase?.addEventListener('click', () => {
@@ -1557,6 +1689,7 @@
         contentOrders.classList.add('hidden');
         contentGems.classList.add('hidden');
         loadSupabaseConfig();
+        void loadCloudinaryUsage();
       });
 
       // Filter & Search listeners
@@ -1567,29 +1700,6 @@
       document.getElementById('export-orders-btn')?.addEventListener('click', () => {
         exportOrdersToCSV();
       });
-    }
-
-    async function loadGemstoneImages() {
-      if (gemstoneImagesLoaded) return;
-      const token = sessionStorage.getItem('shree_karthik_admin_token');
-      try {
-        const response = await fetch('/api/admin/gemstone-images', {
-          headers: token ? { 'x-admin-token': token } : {},
-          cache: 'no-store'
-        });
-        if (!response.ok) throw new Error(`Gemstone image service returned ${response.status}.`);
-        const images = await response.json();
-        if (!Array.isArray(images)) throw new Error('Gemstone image service returned invalid data.');
-        const imageById = new Map(images.map(image => [image.id, image.imageUrl]));
-        currentGemstones = currentGemstones.map(gemstone => ({
-          ...gemstone,
-          imageUrl: imageById.get(gemstone.id) || gemstone.imageUrl || ''
-        }));
-        gemstoneImagesLoaded = true;
-        renderGemstonesManagerGrid();
-      } catch (error) {
-        console.error('Could not load gemstone images:', error);
-      }
     }
 
     function setupAdminModals() {
@@ -1615,82 +1725,63 @@
         });
       }
 
-      // 2. Edit Gemstone Modal
-      const editGemModal = document.getElementById('edit-gemstone-modal');
-      const closeEditGemBtn = document.getElementById('close-edit-gem-modal');
-      const cancelEditGemBtn = document.getElementById('cancel-edit-gem-btn');
-      const editGemForm = document.getElementById('edit-gemstone-form');
-
-      [closeEditGemBtn, cancelEditGemBtn].forEach(btn => {
-        btn?.addEventListener('click', () => editGemModal?.classList.add('hidden'));
+      const pageContentModal = document.getElementById('edit-page-content-modal');
+      const pageContentForm = document.getElementById('edit-page-content-form');
+      const closePageContentModal = () => pageContentModal?.classList.add('hidden');
+      document.getElementById('close-page-content-modal')?.addEventListener('click', closePageContentModal);
+      document.getElementById('cancel-page-content-modal')?.addEventListener('click', closePageContentModal);
+      pageContentModal?.addEventListener('click', event => {
+        if (event.target === pageContentModal) closePageContentModal();
       });
 
-      if (editGemModal) {
-        editGemModal.addEventListener('click', (e) => {
-          if (e.target === editGemModal) editGemModal.classList.add('hidden');
-        });
-      }
-
-      if (editGemForm) {
-        editGemForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const gemId = document.getElementById('edit-gem-id').value;
-          const priceINR = Number(document.getElementById('edit-gem-price-inr').value);
-          const description = document.getElementById('edit-gem-description').value.trim();
-          const inStock = document.getElementById('edit-gem-in-stock').checked;
-          if (!Number.isFinite(priceINR) || priceINR <= 0) {
-            alert('Enter a valid numeric gemstone price.');
-            return;
+      pageContentForm?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const getValue = id => document.getElementById(id).value.trim();
+        const payload = {
+          id: getValue('edit-page-content-id'),
+          section: getValue('edit-page-content-section'),
+          name: getValue('edit-page-content-name'),
+          rasiTamil: getValue('edit-page-content-tamil'),
+          gemstone: getValue('edit-page-content-gemstone'),
+          benefit: getValue('edit-page-content-benefit'),
+          description: getValue('edit-page-content-description')
+        };
+        const saveButton = pageContentForm.querySelector('button[type="submit"]');
+        const originalText = saveButton.textContent;
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+        const imageFile = document.getElementById('edit-page-content-image-file').files[0];
+        saveButton.disabled = true;
+        saveButton.textContent = imageFile ? 'Uploading image...' : 'Saving...';
+        try {
+          if (imageFile) {
+            const imageData = await compressGemstoneImage(imageFile);
+            payload.image = await uploadGemstoneImage(imageData, payload.id);
           }
-          const token = sessionStorage.getItem('shree_karthik_admin_token');
-          const gem = currentGemstones.find(item => item.id === gemId);
-          let imageUrl = gem?.imageUrl || '';
-
-          const fileInput = document.getElementById('edit-gem-image-file');
-          try {
-            if (fileInput?.files?.[0]) {
-              imageUrl = await compressGemstoneImage(fileInput.files[0]);
-            }
-          } catch (error) {
-            alert(error.message);
-            return;
+          saveButton.textContent = 'Saving...';
+          const response = await fetch('/api/admin/gemstone-page-content-update', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify(payload)
+          });
+          const result = await response.json();
+          if (!response.ok || result.success !== true || !result.item) {
+            throw new Error(result.error || `Server rejected this update (${response.status}).`);
           }
-
-          try {
-            const response = await fetch('/api/gemstones/update', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': token ? `Bearer ${token}` : ''
-              },
-              body: JSON.stringify({
-                id: gemId,
-                priceINR,
-                name: gem?.name || '',
-                description,
-                inStock,
-                imageUrl
-              })
-            });
-            if (!response.ok) {
-              const responseData = await response.json();
-              throw new Error(responseData.error || 'Server rejected the gemstone update.');
-            }
-          } catch (err) {
-            alert(`Gemstone changes were not saved: ${err.message}`);
-            return;
-          }
-
-          currentGemstones = currentGemstones.map(item => item.id === gemId
-            ? { ...item, priceINR, description, imageUrl, inStock, outOfStock: !inStock }
-            : item);
-          renderKPICounters();
-          renderGemstonesManagerGrid();
-
-          alert(`Gemstone changes have been saved to the catalog. New price: ₹${priceINR.toLocaleString('en-IN')}.`);
-          editGemModal.classList.add('hidden');
-        });
-      }
+          currentPageGemstoneContent = currentPageGemstoneContent.map(item => item.id === result.item.id ? result.item : item);
+          renderGemstoneGuideSections();
+          await updateCloudinaryStatus();
+          closePageContentModal();
+          alert('Gemstone guide entry saved.');
+        } catch (error) {
+          alert(`Guide entry was not saved: ${error.message}`);
+        } finally {
+          saveButton.disabled = false;
+          saveButton.textContent = originalText;
+        }
+      });
 
       // 3. Manual Order Modal
       const manualModal = document.getElementById('manual-order-modal');
@@ -1770,7 +1861,7 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           detailsModal?.classList.add('hidden');
-          editGemModal?.classList.add('hidden');
+          pageContentModal?.classList.add('hidden');
           manualModal?.classList.add('hidden');
         }
       });
@@ -1847,11 +1938,80 @@
       }
     }
 
+    function formatStorageBytes(value) {
+      if (!Number.isFinite(value) || value < 0) return 'Not provided by Cloudinary';
+      if (value < 1024) return `${value.toLocaleString()} B`;
+      const units = ['KB', 'MB', 'GB', 'TB'];
+      let amount = value / 1024;
+      let unit = 0;
+      while (amount >= 1024 && unit < units.length - 1) {
+        amount /= 1024;
+        unit += 1;
+      }
+      return `${amount.toFixed(2)} ${units[unit]}`;
+    }
+
+    async function loadCloudinaryUsage() {
+      const button = document.getElementById('refresh-cloudinary-usage');
+      const pill = document.getElementById('cloudinary-connection-status-pill');
+      const usedEl = document.getElementById('cloudinary-storage-used');
+      const planEl = document.getElementById('cloudinary-usage-plan');
+      const updatedEl = document.getElementById('cloudinary-usage-updated');
+      if (!pill) return false;
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Checking...';
+      }
+      pill.textContent = 'Checking...';
+      pill.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-900';
+      try {
+        const token = sessionStorage.getItem('shree_karthik_admin_token');
+        const response = await fetch('/api/admin/cloudinary-usage', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          cache: 'no-store'
+        });
+        const result = await response.json();
+        if (!response.ok || result.connectionStatus !== 'connected') {
+          throw new Error(result.error || `Cloudinary usage request returned ${response.status}.`);
+        }
+        pill.textContent = 'Connected';
+        pill.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-900';
+        if (usedEl) usedEl.textContent = formatStorageBytes(result.storageUsedBytes);
+        if (planEl) planEl.textContent = result.plan
+          ? `Cloudinary plan: ${result.plan}`
+          : `Cloud name: ${result.cloudName}`;
+        if (updatedEl) {
+          const updated = result.lastUpdated ? new Date(result.lastUpdated) : null;
+          updatedEl.textContent = updated && !Number.isNaN(updated.getTime())
+            ? `Usage last updated ${updated.toLocaleString()}.`
+            : 'Cloudinary connection verified; usage timestamp unavailable.';
+        }
+        return true;
+      } catch (error) {
+        pill.textContent = 'Connection failed';
+        pill.className = 'rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-xs font-bold text-rose-900';
+        if (updatedEl) updatedEl.textContent = error.message;
+        if (planEl) planEl.textContent = 'Check Cloudinary environment variables and API permissions on the server.';
+        if (usedEl) usedEl.textContent = 'Unavailable';
+        console.error('Could not load Cloudinary usage:', error);
+        return false;
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Check Connection & Refresh';
+        }
+      }
+    }
+
     function setupSupabaseControls() {
       const cfgForm = document.getElementById('supabase-config-form');
       const testBtn = document.getElementById('supabase-test-btn');
       const syncBtn = document.getElementById('supabase-sync-gemstones-btn');
       const retryCloudDeleteBtn = document.getElementById('retry-cloud-gemstone-delete-btn');
+      document.getElementById('refresh-cloudinary-usage')?.addEventListener('click', () => {
+        void loadCloudinaryUsage();
+      });
 
       retryCloudDeleteBtn?.addEventListener('click', async () => {
         const idInput = document.getElementById('retry-cloud-gemstone-delete-id');
@@ -1885,7 +2045,6 @@
           const pending = readPendingGemstoneDeletes().filter(item => item.id !== gemId);
           savePendingGemstoneDeletes(pending);
           idInput.value = '';
-          renderGemstonesManagerGrid();
           alert(`Gemstone ${gemId} was deleted from Supabase.`);
         } catch (error) {
           console.error('Could not retry the Supabase gemstone deletion:', error);

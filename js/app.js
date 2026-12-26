@@ -14,7 +14,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initCelestialCanvas();
   initHeroZodiacRing();
   initVisitorTracking();
+  if (typeof RASI_GEMSTONES !== 'undefined' && typeof NON_PRECIOUS_GEMSTONES !== 'undefined') {
+    initRasiGemstonesSection();
+    initNonPreciousGemstonesSection();
+    void loadManagedGemstonePageContent();
+  }
   initGemstonesModule();
+  initGemstoneOrderRequestModal();
   initGemstoneOrderingModal();
   initThemeModeControl();
   initMobileNav();
@@ -199,10 +205,11 @@ function initGemstonesModule() {
 
   if (!container.dataset.catalogRefreshStarted && typeof loadServerGemstoneCatalog === 'function') {
     container.dataset.catalogRefreshStarted = 'true';
-    container.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">Loading current gemstone prices...</p>';
+    container.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">Loading gemstones...</p>';
     loadServerGemstoneCatalog()
       .then(() => {
         initGemstonesModule();
+        initRasiGemstonesSection();
         updateOrderPricingPreview();
       })
       .catch(error => {
@@ -214,7 +221,7 @@ function initGemstonesModule() {
 
   const gems = (typeof getActiveGemstones === 'function') ? getActiveGemstones() : SACRED_GEMSTONES;
   if (gems.length === 0) {
-    container.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">Gemstones added through the Admin page will appear here.</p>';
+    container.innerHTML = '<p class="col-span-full py-10 text-center text-sm text-stone-600">Gemstones will be displayed here once available.</p>';
     return;
   }
 
@@ -247,7 +254,7 @@ function initGemstonesModule() {
         <div class="p-6 flex flex-col justify-between flex-1">
           <div>
             <h4 class="font-serif text-lg font-bold text-stone-900 group-hover:text-yellow-800 transition-colors">${escapeGemstoneHtml(gem.name)}</h4>
-            <p class="mt-2 text-sm font-serif font-bold text-stone-900">${formatGemstonePrice(gem.priceINR)}</p>
+            <p class="mt-2 text-[11px] font-bold tracking-wide text-emerald-700">✓ 100% Precious Stone · Original Certificate · Best Price</p>
             <p class="mt-3 text-xs text-stone-600 leading-relaxed">${escapeGemstoneHtml(gem.description)}</p>
           </div>
 
@@ -281,6 +288,230 @@ function initGemstonesModule() {
     });
   });
 
+}
+
+let ACTIVE_RASI_GEMSTONES = typeof RASI_GEMSTONES === 'undefined' ? [] : RASI_GEMSTONES;
+let ACTIVE_NON_PRECIOUS_GEMSTONES = typeof NON_PRECIOUS_GEMSTONES === 'undefined' ? [] : NON_PRECIOUS_GEMSTONES;
+
+async function loadManagedGemstonePageContent() {
+  const status = document.getElementById('gemstone-content-status');
+  try {
+    const response = await fetch('/api/gemstone-page-content', { cache: 'no-store' });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `Content service returned ${response.status}.`);
+    if (!Array.isArray(data)) throw new Error('Content service returned invalid data.');
+
+    const rasiItems = data.filter(item => item.section === 'rasi').map(item => ({
+      rasiEnglish: item.name,
+      rasiTamil: item.rasiTamil,
+      symbol: item.symbol,
+      planet: item.planet,
+      gemstone: item.gemstone,
+      image: item.image,
+      benefit: item.benefit
+    }));
+    const nonPreciousItems = data.filter(item => item.section === 'non_precious').map(item => ({
+      name: item.name,
+      description: item.description,
+      image: item.image,
+      imageCredit: item.imageCredit,
+      imageSource: item.imageSource,
+      imageLicense: item.imageLicense,
+      imageLicenseUrl: item.imageLicenseUrl
+    }));
+    if (rasiItems.length !== 12 || nonPreciousItems.length !== 10) {
+      throw new Error('Content service did not return all 12 Rasi and 10 non-precious entries.');
+    }
+
+    ACTIVE_RASI_GEMSTONES = rasiItems;
+    ACTIVE_NON_PRECIOUS_GEMSTONES = nonPreciousItems;
+    initRasiGemstonesSection();
+    initNonPreciousGemstonesSection();
+  } catch (error) {
+    console.error('Could not load managed gemstone page content:', error);
+    if (status) {
+      status.textContent = /gemstone_page_content|schema cache/i.test(error.message)
+        ? 'Showing the built-in gemstone guide. Run supabase_schema.sql to enable live admin-managed updates.'
+        : 'Live gemstone updates are temporarily unavailable. Showing the built-in guide; please try again later.';
+      status.classList.remove('hidden');
+    }
+  }
+}
+
+function initRasiGemstonesSection() {
+  const container = document.getElementById('rasi-gemstones-grid');
+  if (!container || !Array.isArray(ACTIVE_RASI_GEMSTONES)) return;
+
+  container.innerHTML = ACTIVE_RASI_GEMSTONES.map((item, index) => `
+    <article class="luxury-card flex flex-col overflow-hidden border border-yellow-700/30 p-4 sm:p-5" role="listitem" aria-labelledby="rasi-gemstone-title-${index}">
+      <div class="flex items-center gap-3 border-b border-yellow-800/15 pb-3">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-yellow-700/30 bg-yellow-50 text-3xl" aria-hidden="true">${escapeGemstoneHtml(item.symbol)}</span>
+        <div class="min-w-0">
+          <h3 class="font-serif text-lg font-bold text-stone-900">${escapeGemstoneHtml(item.rasiTamil)}</h3>
+          <p class="text-xs text-stone-600">${escapeGemstoneHtml(item.rasiEnglish)}</p>
+        </div>
+      </div>
+      <div class="mt-4 flex h-36 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-b from-[#FCFBF7] via-[#F8F4EA] to-[#EFE7D5] p-3">
+        <img src="${escapeGemstoneHtml(item.image)}" alt="${escapeGemstoneHtml(item.gemstone)} for ${escapeGemstoneHtml(item.rasiEnglish)}" class="h-full w-full object-contain" loading="lazy" decoding="async">
+      </div>
+      <div class="flex flex-1 flex-col pt-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-yellow-900">Recommended precious gemstone</p>
+        <h4 id="rasi-gemstone-title-${index}" class="mt-1 font-serif text-lg font-bold text-stone-900">${escapeGemstoneHtml(item.gemstone)}</h4>
+        <p class="mt-1 text-xs font-semibold text-stone-600">Ruling planet: ${escapeGemstoneHtml(item.planet)}</p>
+        <p class="mt-3 flex-1 text-xs leading-relaxed text-stone-600">${escapeGemstoneHtml(item.benefit)}</p>
+        <button type="button" class="rasi-order-request-btn btn-gold-primary mt-4 w-full py-2.5 text-xs" data-rasi-index="${index}">
+          Order ${escapeGemstoneHtml(item.gemstone)}
+        </button>
+      </div>
+    </article>
+  `).join('');
+
+  container.querySelectorAll('.rasi-order-request-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      const item = ACTIVE_RASI_GEMSTONES[Number(button.getAttribute('data-rasi-index'))];
+      if (!item) return;
+      openGemstoneOrderRequestModal({
+        gemstone: item.gemstone,
+        category: 'Precious',
+        rasi: `${item.rasiTamil} (${item.rasiEnglish})`
+      });
+    });
+  });
+}
+
+function initNonPreciousGemstonesSection() {
+  const container = document.getElementById('non-precious-gemstones-grid');
+  if (!container || !Array.isArray(ACTIVE_NON_PRECIOUS_GEMSTONES)) return;
+
+  container.innerHTML = ACTIVE_NON_PRECIOUS_GEMSTONES.map((gemstone, index) => `
+    <article class="luxury-card flex flex-col items-center p-5 text-center">
+      <div class="flex h-36 w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#FCFBF7] via-[#F8F4EA] to-[#EFE7D5]">
+        <img src="${escapeGemstoneHtml(gemstone.image)}" alt="${escapeGemstoneHtml(gemstone.name)} gemstone photograph" class="h-full w-full rounded-xl object-contain p-2" loading="lazy" decoding="async">
+      </div>
+      <h3 class="mt-4 font-serif text-lg font-bold text-stone-900">${escapeGemstoneHtml(gemstone.name)}</h3>
+      <p class="mt-2 min-h-12 text-xs leading-relaxed text-stone-600"><span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-yellow-900">Benefit</span>${escapeGemstoneHtml(gemstone.description)}</p>
+      <button type="button" class="non-precious-order-request-btn btn-gold-primary mt-4 w-full py-2.5 text-xs" data-gemstone-index="${index}">
+        Order ${escapeGemstoneHtml(gemstone.name)}
+      </button>
+    </article>
+  `).join('');
+  container.insertAdjacentHTML('beforeend', `
+    <article class="luxury-card flex flex-col items-center justify-center border border-dashed border-yellow-700/45 p-5 text-center">
+      <div class="flex h-36 w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#FCFBF7] via-[#F8F4EA] to-[#EFE7D5]">
+        <span class="font-serif text-4xl font-black text-yellow-900">1,000+</span>
+      </div>
+      <h3 class="mt-4 font-serif text-lg font-bold text-stone-900">Still 1,000+ Non-Precious Gemstones Available</h3>
+      <button type="button" class="non-precious-order-request-btn btn-gold-primary mt-4 w-full py-2.5 text-xs" data-gemstone-index="all">
+        Request another gemstone
+      </button>
+    </article>
+  `);
+
+  container.querySelectorAll('.non-precious-order-request-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      const gemstoneIndex = button.getAttribute('data-gemstone-index');
+      if (gemstoneIndex === 'all') {
+        openGemstoneOrderRequestModal({
+          gemstone: 'Other non-precious gemstone from the 1,000+ collection',
+          category: 'Non-Precious',
+          rasi: ''
+        });
+        return;
+      }
+      const gemstone = ACTIVE_NON_PRECIOUS_GEMSTONES[Number(gemstoneIndex)];
+      if (!gemstone) return;
+      openGemstoneOrderRequestModal({ gemstone: gemstone.name, category: 'Non-Precious', rasi: '' });
+    });
+  });
+}
+
+let activeGemstoneOrderRequest = null;
+
+function initGemstoneOrderRequestModal() {
+  const modal = document.getElementById('gemstone-enquiry-modal');
+  const closeButton = document.getElementById('close-gem-enquiry-modal');
+  const form = document.getElementById('gemstone-enquiry-form');
+  const status = document.getElementById('gem-enquiry-status');
+  const submitButton = document.getElementById('gem-enquiry-submit');
+
+  if (!modal || !form) return;
+  closeButton?.addEventListener('click', () => modal.classList.add('hidden'));
+  modal.addEventListener('click', event => {
+    if (event.target === modal) modal.classList.add('hidden');
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!activeGemstoneOrderRequest) return;
+
+    const name = document.getElementById('gem-enquiry-name').value.trim();
+    const email = document.getElementById('gem-enquiry-email').value.trim();
+    const phone = document.getElementById('gem-enquiry-phone').value.trim();
+    const address = document.getElementById('gem-enquiry-address').value.trim();
+    if (status) {
+      status.textContent = 'Saving your order request and sending email notifications...';
+      status.className = 'mt-3 text-center text-xs font-semibold text-stone-600';
+    }
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Submitting request...';
+    }
+
+    try {
+      const response = await fetch('/api/gemstone-order-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          address,
+          gemstone: activeGemstoneOrderRequest.gemstone,
+          gemstoneType: activeGemstoneOrderRequest.category,
+          rasi: activeGemstoneOrderRequest.rasi
+        })
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.error || 'The server could not save your order request.');
+      }
+
+      const emailState = value => {
+        if (value === 'SENT') return 'sent';
+        if (value === 'NOT_CONFIGURED') return 'not configured';
+        if (value === 'FAILED') return 'failed; the mail server settings need attention';
+        return 'could not be confirmed';
+      };
+      if (status) {
+        status.textContent = `Your ${activeGemstoneOrderRequest.gemstone} order request (${result.orderId}) was saved. Price is to be confirmed by our team. Your confirmation email: ${emailState(result.customerEmailStatus)}. Team recieved your order email.`;
+        status.className = 'mt-3 text-center text-xs font-semibold text-emerald-700';
+      }
+      form.reset();
+    } catch (error) {
+      console.error('Could not submit the gemstone order request:', error);
+      if (status) {
+        status.textContent = `We could not submit your order request. Please try again. ${error.message}`;
+        status.className = 'mt-3 text-center text-xs font-semibold text-rose-700';
+      }
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Submit Order Request ✦';
+      }
+    }
+  });
+}
+
+function openGemstoneOrderRequestModal(enquiry) {
+  const modal = document.getElementById('gemstone-enquiry-modal');
+  if (!modal) return;
+  activeGemstoneOrderRequest = enquiry;
+  document.getElementById('gem-enquiry-category').textContent = `${enquiry.category} Gemstone Order Request`;
+  document.getElementById('gem-enquiry-title').textContent = enquiry.gemstone;
+  document.getElementById('gem-enquiry-rasi').textContent = enquiry.rasi ? `Rasi: ${enquiry.rasi}` : '';
+  document.getElementById('gem-enquiry-status').textContent = '';
+  modal.classList.remove('hidden');
+  document.getElementById('gem-enquiry-name').focus();
 }
 
 /* ==========================================================================
@@ -422,18 +653,10 @@ function openGemstoneOrderModal(gemId) {
 }
 
 function updateOrderPricingPreview() {
-  const currentGems = (typeof getActiveGemstones === 'function') ? getActiveGemstones() : SACRED_GEMSTONES;
-  const gem = currentGems.find(g => g.id === activeOrderGemId);
-  if (!gem) {
-    const grandTotalEl = document.getElementById('order-price-grand-total');
-    if (grandTotalEl) grandTotalEl.textContent = '—';
-    return;
-  }
-
-  const pricing = calculateGemstonePrice(activeOrderGemId);
   const grandTotalEl = document.getElementById('order-price-grand-total');
-
-  if (grandTotalEl) grandTotalEl.textContent = formatGemstonePrice(pricing.grandTotal);
+  if (grandTotalEl) {
+    grandTotalEl.textContent = '100% Precious Stone · Original Certificate · Best Price';
+  }
 }
 
 function formatGemstonePrice(price) {
@@ -578,7 +801,7 @@ Inquiry Details: ${message}`);
           if (value === 'NOT_CONFIGURED') return 'not configured';
           return 'unconfirmed';
         };
-        status.textContent = `Message received and saved. Team notification: ${describeStatus(adminStatus)}. Your confirmation email: ${describeStatus(senderStatus)}.`;
+        status.textContent = `Message received and saved. Team recieved your email and for your confirmation email: ${describeStatus(senderStatus)}.`;
         const bothEmailsSent = adminStatus === 'SENT' && senderStatus === 'SENT';
         status.className = `rounded-lg border px-4 py-3 text-sm leading-relaxed font-semibold ${bothEmailsSent ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`;
       }

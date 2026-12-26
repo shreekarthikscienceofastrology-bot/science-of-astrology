@@ -14,6 +14,11 @@ const ADMIN_DASHBOARD_REQUEST_TIMEOUT_MS = 5000;
 const ADMIN_DASHBOARD_WARM_TIMEOUT_MS = 8000;
 const ADMIN_DASHBOARD_CACHE_TTL_MS = 5 * 60 * 1000;
 const PUBLIC_GEMSTONE_CATALOG_CACHE_TTL_MS = 60 * 1000;
+const MAX_CLOUDINARY_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_ALL_PAGE_VIEW_DAYS = 36525;
+const INDIA_OFFSET_MS = 330 * 60 * 1000;
+const PRICE_PENDING_ORDER_NOTE = 'Gemstone guide order request; price to be confirmed.';
+const GEMSTONE_ORDER_ADMIN_EMAIL = 'shreekarthikscienceofastrology@gmail.com';
 const scrypt = promisify(crypto.scrypt);
 let adminCredentialCache = null;
 let adminCredentialLoad = null;
@@ -61,6 +66,167 @@ function requiredText(value, field, maxLength = 2000) {
     throw new ApiError(400, `${field} is required and must be at most ${maxLength} characters.`);
   }
   return value.trim();
+}
+
+function requiredCloudinaryImageUrl(value) {
+  const imageUrl = requiredText(value, 'Cloudinary image URL', 2000);
+  try {
+    const parsedUrl = new URL(imageUrl);
+    if (
+      parsedUrl.protocol === 'https:'
+      && parsedUrl.hostname === 'res.cloudinary.com'
+      && parsedUrl.pathname.includes('/image/upload/')
+      && !parsedUrl.username
+      && !parsedUrl.password
+    ) return imageUrl;
+  } catch {
+    // Report invalid URLs through the shared validation error below.
+  }
+  throw new ApiError(400, 'Gemstone images must use a secure Cloudinary image URL.');
+}
+
+function cloudinaryMissingSettings() {
+  const missing = [];
+  if (!process.env.CLOUDINARY_CLOUD_NAME?.trim()
+    || !/^[a-z0-9-]+$/i.test(process.env.CLOUDINARY_CLOUD_NAME.trim())) {
+    missing.push('CLOUDINARY_CLOUD_NAME');
+  }
+  if (!process.env.CLOUDINARY_API_KEY?.trim()) missing.push('CLOUDINARY_API_KEY');
+  if (!process.env.CLOUDINARY_API_SECRET?.trim()) missing.push('CLOUDINARY_API_SECRET');
+  return missing;
+}
+
+function cloudinaryConfig() {
+  const missing = cloudinaryMissingSettings();
+  if (missing.length) {
+    throw new ApiError(503, `Configure ${missing.join(', ')} in the server environment to upload gemstone images.`);
+  }
+  return {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME.trim(),
+    apiKey: process.env.CLOUDINARY_API_KEY.trim(),
+    apiSecret: process.env.CLOUDINARY_API_SECRET.trim()
+  };
+}
+
+async function readCloudinaryUsage() {
+  const { cloudName, apiKey, apiSecret } = cloudinaryConfig();
+  let response;
+  try {
+    response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/usage`, {
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString('base64')}`
+      },
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch {
+    throw new ApiError(502, 'Cloudinary usage API could not be reached. Check the network and Cloudinary credentials.');
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new ApiError(502, 'Cloudinary returned an invalid usage response.');
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new ApiError(502, 'Cloudinary returned an invalid usage response.');
+  }
+  if (!response.ok) {
+    throw new ApiError(
+      response.status === 401 || response.status === 403 ? 502 : response.status,
+      response.status === 401 || response.status === 403
+        ? 'Cloudinary rejected the configured API credentials.'
+        : `Cloudinary usage request failed (${response.status}).`
+    );
+  }
+
+  const toStorageBytes = value => {
+    if (value === null || value === undefined || value === '') return null;
+    const bytes = Number(value);
+    return Number.isFinite(bytes) && bytes >= 0 ? bytes : null;
+  };
+  return {
+    connectionStatus: 'connected',
+    cloudName,
+    plan: typeof data.plan === 'string' ? data.plan : '',
+    lastUpdated: typeof data.last_updated === 'string' ? data.last_updated : null,
+    storageUsedBytes: toStorageBytes(data?.storage?.usage)
+  };
+}
+
+function gemstoneImageBuffer(value) {
+  if (typeof value !== 'string') {
+    throw new ApiError(400, 'Choose a PNG, JPG, or WEBP gemstone image.');
+  }
+  const match = value.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
+  if (!match) throw new ApiError(400, 'Gemstone image data must be PNG, JPG, or WEBP.');
+
+  const [, contentType, base64] = match;
+  const image = Buffer.from(base64, 'base64');
+  if (!image.length || image.length > MAX_CLOUDINARY_IMAGE_BYTES) {
+    throw new ApiError(400, 'Compressed gemstone images must be no larger than 5 MB.');
+  }
+
+  const isPng = contentType === 'image/png'
+    && image.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  const isJpeg = contentType === 'image/jpeg'
+    && image[0] === 255 && image[1] === 216 && image[2] === 255;
+  const isWebp = contentType === 'image/webp'
+    && image.toString('ascii', 0, 4) === 'RIFF'
+    && image.toString('ascii', 8, 12) === 'WEBP';
+  if (!isPng && !isJpeg && !isWebp) {
+    throw new ApiError(400, 'The selected image data does not match its declared image type.');
+  }
+  return { contentType, image };
+}
+
+async function uploadGemstoneImageToCloudinary(id, imageData) {
+  const { cloudName, apiKey, apiSecret } = cloudinaryConfig();
+  const { contentType, image } = gemstoneImageBuffer(imageData);
+  const folder = 'gemstones';
+  const publicId = `guide-${id}`;
+  const timestamp = Math.floor(Date.now() / 1000);
+  const parameters = { folder, public_id: publicId, timestamp };
+  const signatureBase = Object.keys(parameters)
+    .sort()
+    .map(key => `${key}=${parameters[key]}`)
+    .join('&');
+  const signature = crypto.createHash('sha1')
+    .update(`${signatureBase}${apiSecret}`)
+    .digest('hex');
+  const form = new FormData();
+  form.append('file', new Blob([image], { type: contentType }), `${id}`);
+  form.append('api_key', apiKey);
+  form.append('folder', folder);
+  form.append('public_id', publicId);
+  form.append('timestamp', String(timestamp));
+  form.append('signature', signature);
+
+  let response;
+  try {
+    response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(20000)
+    });
+  } catch (error) {
+    throw new ApiError(502, `Cloudinary upload could not be reached: ${error.message}`);
+  }
+
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new ApiError(502, 'Cloudinary returned an invalid upload response.');
+  }
+  if (!response.ok) {
+    const message = typeof result?.error?.message === 'string'
+      ? result.error.message.slice(0, 300)
+      : 'Cloudinary rejected the gemstone image.';
+    throw new ApiError(502, message);
+  }
+  const imageUrl = requiredCloudinaryImageUrl(result.secure_url);
+  return { imageUrl, publicId: result.public_id };
 }
 
 function serviceConfig() {
@@ -303,13 +469,17 @@ function fromGemstone(row) {
 }
 
 function fromOrder(row) {
+  const pricePending = Number(row.total_price_inr) === 0
+    && String(row.special_notes || '').includes(PRICE_PENDING_ORDER_NOTE);
   return {
     id: row.id,
     date: row.created_at,
     gemId: row.gem_id,
     gemName: row.gem_name,
     currency: row.currency || 'INR',
-    total: `₹${Number(row.total_price_inr).toLocaleString('en-IN', { maximumFractionDigits: 20 })}`,
+    total: pricePending
+      ? 'Price to be confirmed'
+      : `₹${Number(row.total_price_inr).toLocaleString('en-IN', { maximumFractionDigits: 20 })}`,
     buyerName: row.buyer_name,
     buyerGotra: row.buyer_gotra || '',
     buyerEmail: row.buyer_email,
@@ -320,6 +490,67 @@ function fromOrder(row) {
     trackingNumber: row.tracking_number || '',
     specialNotes: row.special_notes || ''
   };
+}
+
+function fromPageGemstoneContent(row) {
+  return {
+    id: row.id,
+    section: row.section,
+    displayOrder: row.display_order,
+    name: row.name,
+    rasiTamil: row.rasi_tamil || '',
+    symbol: row.symbol || '',
+    planet: row.planet || '',
+    gemstone: row.gemstone_name || '',
+    description: row.description || '',
+    benefit: row.benefit || '',
+    image: row.image_url || '',
+    imageCredit: row.image_credit || '',
+    imageSource: row.image_source || '',
+    imageLicense: row.image_license || '',
+    imageLicenseUrl: row.image_license_url || ''
+  };
+}
+
+function isMissingSupabaseTable(error, table) {
+  return error instanceof ApiError
+    && new RegExp(`${table}.*(does not exist|not found)|could not find.*${table}`, 'i').test(error.message);
+}
+
+function parsePageViewDate(value, field) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new ApiError(400, `${field} must be a valid date in YYYY-MM-DD format.`);
+  }
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.toISOString().slice(0, 10) !== value) {
+    throw new ApiError(400, `${field} must be a valid date in YYYY-MM-DD format.`);
+  }
+  return date;
+}
+
+function pageViewDateRange(fromValue, toValue, maxDays = 366) {
+  const from = parsePageViewDate(fromValue, 'Start date');
+  const to = parsePageViewDate(toValue, 'End date');
+  const startDay = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate());
+  const endDay = Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate());
+  const dayCount = Math.floor((endDay - startDay) / 86400000) + 1;
+  if (dayCount < 1) throw new ApiError(400, 'End date must be on or after the start date.');
+  if (dayCount > maxDays) throw new ApiError(400, `Choose a date range of ${maxDays} days or less.`);
+
+  const endExclusive = endDay + 86400000;
+  return {
+    from: fromValue,
+    to: toValue,
+    dayCount,
+    startDay,
+    startAt: new Date(startDay - INDIA_OFFSET_MS).toISOString(),
+    endAt: new Date(endExclusive - INDIA_OFFSET_MS).toISOString()
+  };
+}
+
+function pageViewDateInIndia(date) {
+  return new Date(date.getTime() + INDIA_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 function adminDashboardCacheKey() {
@@ -392,18 +623,27 @@ async function loadAdminDashboard({ forceRefresh = false, warm = false } = {}) {
       returnCount: true,
       timeoutMs
     }).catch(error => {
-      if (
-        error instanceof ApiError
-        && /site_page_views.*(does not exist|not found)|could not find.*site_page_views/i.test(error.message)
-      ) {
+      if (isMissingSupabaseTable(error, 'site_page_views')) {
         return { count: null, error: 'Apply supabase_schema.sql to create site_page_views.' };
       }
+      return { count: null, error: error.message };
+    }),
+    supabase(
+      'gemstone_page_content',
+      'select=*&order=display_order.asc',
+      { timeoutMs }
+    ).catch(error => {
+      if (isMissingSupabaseTable(error, 'gemstone_page_content')) {
+        return { rows: [], error: 'Apply supabase_schema.sql to create gemstone_page_content.' };
+      }
       throw error;
-    })
-  ]).then(([orderRows, gemstoneRows, pageViewResult]) => {
+    }).then(result => Array.isArray(result) ? { rows: result, error: null } : result)
+  ]).then(([orderRows, gemstoneRows, pageViewResult, pageContentResult]) => {
     const data = {
       orders: (orderRows || []).map(fromOrder),
       gemstones: (gemstoneRows || []).map(fromGemstone),
+      pageGemstoneContent: pageContentResult.rows.map(fromPageGemstoneContent),
+      pageGemstoneContentError: pageContentResult.error,
       totalViews: pageViewResult.count,
       totalViewsError: pageViewResult.error || null
     };
@@ -503,28 +743,74 @@ function notificationRecipient() {
   return process.env.NOTIFICATION_EMAIL?.trim() || process.env.SMTP_USER?.trim() || '';
 }
 
-function gemstoneOrderEmailHtml({ audience, orderId, buyerName, buyerEmail, buyerPhone, buyerAddress, gemName, total }) {
+const mobileEmailStyles = `<style>
+@media only screen and (max-width:600px) {
+  .email-shell { padding: 8px 0 !important; }
+  .email-contact-body { padding: 8px !important; }
+  .email-card { border-radius: 0 !important; }
+  .email-contact-card { width: 100% !important; }
+  .email-header { padding: 22px 18px !important; }
+  .email-content { padding-left: 18px !important; padding-right: 18px !important; }
+  .email-heading { font-size: 23px !important; }
+  .email-summary-cell,
+  .email-detail-label,
+  .email-detail-value {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+  }
+  .email-summary-cell { padding-left: 0 !important; padding-right: 0 !important; }
+  .email-summary-total { padding-top: 0 !important; }
+  .email-detail-label { padding-bottom: 2px !important; border-bottom: 0 !important; }
+  .email-detail-value { padding-top: 2px !important; overflow-wrap: anywhere !important; word-break: break-word !important; }
+}
+</style>`;
+
+function gemstoneOrderEmailHtml({
+  audience,
+  orderId,
+  buyerName,
+  buyerEmail,
+  buyerPhone,
+  buyerAddress,
+  gemName,
+  total,
+  pricePending = false,
+  statusUpdate = false,
+  orderStatus = 'Pending Consecration'
+}) {
   const isCustomer = audience === 'customer';
-  const title = isCustomer ? 'Your order is received' : 'A new gemstone order';
-  const intro = isCustomer
-    ? `Thank You ${escapeHtml(buyerName)}, for placing your gemstone order. Our team will prepare it for consecration.`
-    : 'A new gemstone order has been placed on the website. Review the details below and follow up with the customer as needed.';
+  const title = statusUpdate
+    ? 'Your gemstone order status has been updated'
+    : pricePending
+    ? isCustomer ? 'Your order request is received' : 'A new gemstone order request'
+    : isCustomer ? 'Your order is received' : 'A new gemstone order';
+  const intro = statusUpdate
+    ? `Hello ${escapeHtml(buyerName)}, the latest consecration status for your gemstone order is shown below.`
+    : pricePending
+    ? isCustomer
+      ? `Thank you ${escapeHtml(buyerName)}. Our team will confirm pricing and availability before processing your request.`
+      : 'A gemstone order request has been submitted. Confirm pricing and availability with the customer.'
+    : isCustomer
+      ? `Thank You ${escapeHtml(buyerName)}, for placing your gemstone order. Our team will prepare it for consecration.`
+      : 'A new gemstone order has been placed on the website. Review the details below and follow up with the customer as needed.';
   const contactRows = isCustomer ? '' : `
     <tr>
-      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Customer</td>
-      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerName)}</td>
+      <td class="email-detail-label" style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Customer</td>
+      <td class="email-detail-value" style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerName)}</td>
     </tr>
     <tr>
-      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Email</td>
-      <td style="padding:12px 0;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc"><a href="mailto:${escapeHtml(buyerEmail)}" style="color:#805b10;text-decoration:none">${escapeHtml(buyerEmail)}</a></td>
+      <td class="email-detail-label" style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Email</td>
+      <td class="email-detail-value" style="padding:12px 0;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc"><a href="mailto:${escapeHtml(buyerEmail)}" style="color:#805b10;text-decoration:none">${escapeHtml(buyerEmail)}</a></td>
     </tr>
     <tr>
-      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Phone</td>
-      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerPhone)}</td>
+      <td class="email-detail-label" style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Phone</td>
+      <td class="email-detail-value" style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerPhone)}</td>
     </tr>
     <tr>
-      <td style="padding:12px 0;color:#756b5a;font-size:13px;vertical-align:top">Shipping address</td>
-      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;white-space:pre-line">${escapeHtml(buyerAddress)}</td>
+      <td class="email-detail-label" style="padding:12px 0;color:#756b5a;font-size:13px;vertical-align:top">Shipping address</td>
+      <td class="email-detail-value" style="padding:12px 0;color:#302719;font-size:13px;text-align:right;white-space:pre-line">${escapeHtml(buyerAddress)}</td>
     </tr>`;
 
   return `<!doctype html>
@@ -534,28 +820,33 @@ function gemstoneOrderEmailHtml({ audience, orderId, buyerName, buyerEmail, buye
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light">
     <title>${title}</title>
+    ${mobileEmailStyles}
   </head>
   <body style="margin:0;padding:0;background:#f4f1e9;font-family:Arial,Helvetica,sans-serif;color:#302719">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0">${title} — ${escapeHtml(gemName)} · ${escapeHtml(total)}</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1e9;padding:32px 12px">
+    <table class="email-shell" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1e9;padding:32px 12px">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border:1px solid #e8dfcd;border-radius:16px;overflow:hidden">
+          <table class="email-card" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border:1px solid #e8dfcd;border-radius:16px;overflow:hidden">
             <tr>
-              <td style="padding:27px 32px;background:#382b12;text-align:center">
+              <td class="email-header" style="padding:27px 32px;background:#382b12;text-align:center">
                 <div style="color:#e9cf89;font-family:Georgia,'Times New Roman',serif;font-size:23px;letter-spacing:1px">Shree Karthik</div>
                 <div style="margin-top:7px;color:#f5edda;font-size:10px;letter-spacing:2px;text-transform:uppercase">Science of Astrology · Gemstone Boutique</div>
               </td>
             </tr>
             <tr>
-              <td style="padding:32px 32px 12px">
-                <div style="color:#a17820;font-size:10px;font-weight:bold;letter-spacing:2px;text-transform:uppercase">${isCustomer ? 'ORDER CONFIRMATION' : 'NEW WEBSITE ORDER'}</div>
-                <h1 style="margin:10px 0 12px;color:#382b12;font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:normal;line-height:1.25">${title}</h1>
+              <td class="email-content" style="padding:32px 32px 12px">
+                <div style="color:#a17820;font-size:10px;font-weight:bold;letter-spacing:2px;text-transform:uppercase">${statusUpdate
+                  ? 'CONSECRATION STATUS UPDATE'
+                  : pricePending
+                    ? isCustomer ? 'ORDER REQUEST RECEIVED' : 'NEW WEBSITE ORDER REQUEST'
+                    : isCustomer ? 'ORDER CONFIRMATION' : 'NEW WEBSITE ORDER'}</div>
+                <h1 class="email-heading" style="margin:10px 0 12px;color:#382b12;font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:normal;line-height:1.25">${title}</h1>
                 <p style="margin:0;color:#62594a;font-size:14px;line-height:1.7">${intro}</p>
               </td>
             </tr>
             <tr>
-              <td style="padding:18px 32px 8px">
+              <td class="email-content" style="padding:18px 32px 8px">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf7ee;border:1px solid #eee2c7;border-radius:12px">
                   <tr>
                     <td style="padding:19px 20px 8px;color:#75613a;font-size:10px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase">Order summary</td>
@@ -564,12 +855,16 @@ function gemstoneOrderEmailHtml({ audience, orderId, buyerName, buyerEmail, buye
                     <td style="padding:0 20px 18px">
                       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td style="padding:8px 0;color:#302719;font-family:Georgia,'Times New Roman',serif;font-size:19px">${escapeHtml(gemName)}</td>
-                          <td style="padding:8px 0;color:#805b10;font-size:17px;font-weight:bold;text-align:right;white-space:nowrap">${escapeHtml(total)}</td>
+                          <td class="email-summary-cell" style="padding:8px 0;color:#302719;font-family:Georgia,'Times New Roman',serif;font-size:19px;overflow-wrap:anywhere;word-break:break-word">${escapeHtml(gemName)}</td>
+                          <td class="email-summary-cell email-summary-total" style="padding:8px 0;color:#805b10;font-size:17px;font-weight:bold;text-align:right;overflow-wrap:anywhere;word-break:break-word">${escapeHtml(total)}</td>
                         </tr>
                         <tr>
-                          <td colspan="2" style="padding-top:12px;border-top:1px solid #eadfca;color:#756b5a;font-size:12px">Order reference: <strong style="color:#302719">${escapeHtml(orderId)}</strong></td>
+                          <td class="email-detail-value" colspan="2" style="padding-top:12px;border-top:1px solid #eadfca;color:#756b5a;font-size:12px;overflow-wrap:anywhere;word-break:break-word">Order reference: <strong style="color:#302719">${escapeHtml(orderId)}</strong></td>
                         </tr>
+                        ${statusUpdate ? `
+                          <tr>
+                            <td class="email-detail-value" colspan="2" style="padding-top:12px;color:#756b5a;font-size:12px;overflow-wrap:anywhere;word-break:break-word">Consecration status: <strong style="color:#302719">${escapeHtml(orderStatus)}</strong></td>
+                          </tr>` : ''}
                       </table>
                     </td>
                   </tr>
@@ -577,39 +872,47 @@ function gemstoneOrderEmailHtml({ audience, orderId, buyerName, buyerEmail, buye
               </td>
             </tr>
             <tr>
-              <td style="padding:18px 32px 8px">
+              <td class="email-content" style="padding:18px 32px 8px">
                 <div style="margin-bottom:5px;color:#75613a;font-size:10px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase">${isCustomer ? 'Delivery details' : 'Customer details'}</div>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                   ${isCustomer ? `
                     <tr>
-                      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Ship to</td>
-                      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerName)}</td>
+                      <td class="email-detail-label" style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Ship to</td>
+                      <td class="email-detail-value" style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerName)}</td>
                     </tr>
                     <tr>
-                      <td style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Phone</td>
-                      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerPhone)}</td>
+                      <td class="email-detail-label" style="padding:12px 0;color:#756b5a;font-size:13px;border-bottom:1px solid #eee8dc">Phone</td>
+                      <td class="email-detail-value" style="padding:12px 0;color:#302719;font-size:13px;text-align:right;border-bottom:1px solid #eee8dc">${escapeHtml(buyerPhone)}</td>
                     </tr>
                     <tr>
-                      <td style="padding:12px 0;color:#756b5a;font-size:13px;vertical-align:top">Address</td>
-                      <td style="padding:12px 0;color:#302719;font-size:13px;text-align:right;white-space:pre-line">${escapeHtml(buyerAddress)}</td>
+                      <td class="email-detail-label" style="padding:12px 0;color:#756b5a;font-size:13px;vertical-align:top">Address</td>
+                      <td class="email-detail-value" style="padding:12px 0;color:#302719;font-size:13px;text-align:right;white-space:pre-line">${escapeHtml(buyerAddress)}</td>
                     </tr>` : contactRows}
                 </table>
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 32px 30px">
+              <td class="email-content" style="padding:20px 32px 30px">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-left:3px solid #b8861b;background:#fbf7ee">
                   <tr>
                     <td style="padding:13px 15px;color:#51483a;font-size:13px;line-height:1.6">
                       <strong style="color:#382b12">Next step</strong><br>
-                      ${isCustomer ? 'Your order is pending consecration. We will contact you with updates as it is prepared.' : 'The order is pending consecration. Coordinate preparation and customer follow-up.'}
+                      ${statusUpdate
+                        ? 'Our team will contact you with any further updates as your gemstone order progresses.'
+                        : pricePending
+                        ? isCustomer
+                          ? 'Our team will confirm gemstone pricing and availability with you before processing this request.'
+                          : 'Confirm the gemstone price and availability with the customer before processing this order request.'
+                        : isCustomer
+                          ? 'Your order is pending consecration. We will contact you with updates as it is prepared.'
+                          : 'The order is pending consecration. Coordinate preparation and customer follow-up.'}
                     </td>
                   </tr>
                 </table>
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 24px;background:#f8f5ee;text-align:center;border-top:1px solid #eee8dc">
+              <td class="email-content" style="padding:20px 24px;background:#f8f5ee;text-align:center;border-top:1px solid #eee8dc">
                 <div style="color:#766d60;font-size:11px;line-height:1.7">Shree Karthik Science of Astrology<br>Coimbatore, Tamil Nadu, India</div>
               </td>
             </tr>
@@ -621,17 +924,47 @@ function gemstoneOrderEmailHtml({ audience, orderId, buyerName, buyerEmail, buye
 </html>`;
 }
 
-function gemstoneOrderEmailText({ audience, orderId, buyerName, buyerEmail, buyerPhone, buyerAddress, gemName, total }) {
-  const greeting = audience === 'customer'
-    ? `Thankyou ${buyerName},  for your order.`
-    : 'A new gemstone order has been placed.';
+function gemstoneOrderEmailText({
+  audience,
+  orderId,
+  buyerName,
+  buyerEmail,
+  buyerPhone,
+  buyerAddress,
+  gemName,
+  total,
+  pricePending = false,
+  statusUpdate = false,
+  orderStatus = 'Pending Consecration'
+}) {
+  const greeting = statusUpdate
+    ? `Hello ${buyerName}, your gemstone order status has been updated.`
+    : pricePending
+    ? audience === 'customer'
+      ? `Your order request for ${gemName} has been received.`
+      : 'A new gemstone order request has been received.'
+    : audience === 'customer'
+      ? `Thankyou ${buyerName},  for your order.`
+      : 'A new gemstone order has been placed.';
   return `${greeting}
 
 Gemstone: ${gemName}
 Total: ${total}
 Order reference: ${orderId}
-Status: Pending Consecration
-${audience === 'customer' ? 'We will contact you with updates as your order is prepared.' : `Customer: ${buyerName}
+Status: ${statusUpdate ? orderStatus : pricePending ? 'Price to be confirmed' : 'Pending Consecration'}
+${statusUpdate
+  ? 'Our team will contact you with any further updates as your gemstone order progresses.'
+  : pricePending
+  ? audience === 'customer'
+    ? 'Our team will confirm pricing and availability before processing your request.'
+    : `Customer: ${buyerName}
+Email: ${buyerEmail}
+Phone: ${buyerPhone}
+Shipping address: ${buyerAddress}
+Confirm price and availability before processing this request.`
+  : audience === 'customer'
+    ? 'We will contact you with updates as your order is prepared.'
+    : `Customer: ${buyerName}
 Email: ${buyerEmail}
 Phone: ${buyerPhone}
 Shipping address: ${buyerAddress}`}`;
@@ -661,25 +994,25 @@ function contactEmailHtml(inquiry, confirmation = false) {
   const details = confirmation
     ? ''
     : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:20px 0;background:#fbf7ee;border:1px solid #ead8aa;border-radius:12px">
-        <tr><td style="padding:12px 16px;color:#75613a;font-size:12px">NAME</td><td style="padding:12px 16px;color:#251f16;font-size:14px;font-weight:600">${safeName}</td></tr>
-        <tr><td style="padding:12px 16px;color:#75613a;font-size:12px">EMAIL</td><td style="padding:12px 16px;color:#251f16;font-size:14px"><a href="mailto:${safeEmail}" style="color:#805b10">${safeEmail}</a></td></tr>
-        <tr><td style="padding:12px 16px;color:#75613a;font-size:12px">PHONE</td><td style="padding:12px 16px;color:#251f16;font-size:14px">${safePhone}</td></tr>
-        <tr><td style="padding:12px 16px;color:#75613a;font-size:12px">SERVICE</td><td style="padding:12px 16px;color:#251f16;font-size:14px">${safeService}</td></tr>
+        <tr><td class="email-detail-label" style="padding:12px 16px;color:#75613a;font-size:12px">NAME</td><td class="email-detail-value" style="padding:12px 16px;color:#251f16;font-size:14px;font-weight:600">${safeName}</td></tr>
+        <tr><td class="email-detail-label" style="padding:12px 16px;color:#75613a;font-size:12px">EMAIL</td><td class="email-detail-value" style="padding:12px 16px;color:#251f16;font-size:14px;overflow-wrap:anywhere;word-break:break-word"><a href="mailto:${safeEmail}" style="color:#805b10">${safeEmail}</a></td></tr>
+        <tr><td class="email-detail-label" style="padding:12px 16px;color:#75613a;font-size:12px">PHONE</td><td class="email-detail-value" style="padding:12px 16px;color:#251f16;font-size:14px;overflow-wrap:anywhere;word-break:break-word">${safePhone}</td></tr>
+        <tr><td class="email-detail-label" style="padding:12px 16px;color:#75613a;font-size:12px">SERVICE</td><td class="email-detail-value" style="padding:12px 16px;color:#251f16;font-size:14px;overflow-wrap:anywhere;word-break:break-word">${safeService}</td></tr>
       </table>`;
   const messageBlock = confirmation
     ? `<div style="margin:22px 0;padding:18px 20px;background:#fbf7ee;border-left:3px solid #b8861b;border-radius:8px;color:#443a29;font-size:14px;line-height:1.7">${safeMessage}</div>`
     : `<h2 style="margin:24px 0 8px;color:#382301;font-size:15px">Message</h2><div style="padding:18px 20px;background:#fbf7ee;border-left:3px solid #b8861b;border-radius:8px;color:#443a29;font-size:14px;line-height:1.7">${safeMessage}</div>`;
-  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f1e9;font-family:Arial,Helvetica,sans-serif;color:#30291f">
-    <div style="max-width:620px;margin:0 auto;background:#fff;border:1px solid #e8dfcd;border-radius:16px;overflow:hidden">
-      <div style="padding:24px 28px;background:#382b12;color:#fff">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">${mobileEmailStyles}</head><body class="email-contact-body" style="margin:0;padding:24px;background:#f4f1e9;font-family:Arial,Helvetica,sans-serif;color:#30291f">
+    <div class="email-card email-contact-card" style="width:100%;max-width:620px;margin:0 auto;background:#fff;border:1px solid #e8dfcd;border-radius:16px;overflow:hidden">
+      <div class="email-header" style="padding:24px 28px;background:#382b12;color:#fff">
         <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e9cf89">Shree Karthik Science of Astrology</div>
-        <h1 style="margin:14px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.3;color:#fff">${heading}</h1>
+        <h1 class="email-heading" style="margin:14px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.3;color:#fff;overflow-wrap:anywhere">${heading}</h1>
       </div>
-      <div style="padding:26px 28px">
-        <p style="margin:0;color:#51483a;font-size:15px;line-height:1.7">${intro}</p>
+      <div class="email-content" style="padding:26px 28px">
+        <p style="margin:0;color:#51483a;font-size:15px;line-height:1.7;overflow-wrap:anywhere">${intro}</p>
         ${details}
-        ${messageBlock}
-        ${confirmation ? '<p style="margin:20px 0 0;color:#6b6254;font-size:13px;line-height:1.6">If your request is urgent, you can reply to this email or contact us directly through WhatsApp.</p>' : ''}
+        <div style="overflow-wrap:anywhere;word-break:break-word">${messageBlock}</div>
+        ${confirmation ? '<p style="margin:20px 0 0;color:#6b6254;font-size:13px;line-height:1.6">We will Contact to you soon in WhatsApp.</p>' : ''}
         <div style="margin-top:28px;padding-top:18px;border-top:1px solid #eee7d9;color:#766d60;font-size:12px;line-height:1.6">
           Shree Karthik Science of Astrology<br>Coimbatore, Tamil Nadu, India
         </div>
@@ -728,12 +1061,131 @@ async function route(req, res) {
     return json(res, 200, gemstones);
   }
 
+  if (action === 'gemstone-page-content' && method === 'GET') {
+    const rows = await supabase('gemstone_page_content', 'select=*&order=display_order.asc', {
+      timeoutMs: PUBLIC_SUPABASE_REQUEST_TIMEOUT_MS
+    });
+    return json(res, 200, (rows || []).map(fromPageGemstoneContent));
+  }
+
   if (action === 'admin/dashboard' && method === 'GET') {
     requireAdmin(req);
     const dashboard = await loadAdminDashboard({
       forceRefresh: requestUrl.searchParams.get('refresh') === '1'
     });
     return json(res, 200, dashboard);
+  }
+
+  if (action === 'admin/cloudinary-status' && method === 'GET') {
+    requireAdmin(req);
+    const missing = cloudinaryMissingSettings();
+    return json(res, 200, { configured: missing.length === 0, missing });
+  }
+
+  if (action === 'admin/cloudinary-usage' && method === 'GET') {
+    requireAdmin(req);
+    return json(res, 200, await readCloudinaryUsage());
+  }
+
+  if (action === 'admin/page-views' && method === 'GET') {
+    requireAdmin(req);
+    const fromValue = requestUrl.searchParams.get('from');
+    const toValue = requestUrl.searchParams.get('to');
+    const allDays = requestUrl.searchParams.get('all') === 'true';
+    if (fromValue === null && toValue === null && !allDays) {
+      try {
+        const result = await supabase('site_page_views', 'select=id&limit=1', {
+          prefer: 'count=exact',
+          returnCount: true,
+          timeoutMs: ADMIN_DASHBOARD_REQUEST_TIMEOUT_MS
+        });
+        return json(res, 200, { totalViews: result.count, totalViewsError: null });
+      } catch (error) {
+        if (isMissingSupabaseTable(error, 'site_page_views')) {
+          return json(res, 200, {
+            totalViews: null,
+            totalViewsError: 'Apply supabase_schema.sql to create site_page_views.'
+          });
+        }
+        return json(res, 200, { totalViews: null, totalViewsError: error.message });
+      }
+    }
+
+    try {
+      let range;
+      if (allDays) {
+        const earliestRows = await supabase(
+          'site_page_views',
+          'select=viewed_at&order=viewed_at.asc&limit=1',
+          { timeoutMs: ADMIN_DASHBOARD_REQUEST_TIMEOUT_MS }
+        );
+        if (!Array.isArray(earliestRows)) {
+          throw new ApiError(502, 'Supabase returned invalid page-view history.');
+        }
+        if (earliestRows.length === 0) {
+          return json(res, 200, { from: null, to: null, totalViews: 0, dailyViews: [] });
+        }
+        const earliestTimestamp = typeof earliestRows[0].viewed_at === 'string'
+          ? Date.parse(earliestRows[0].viewed_at)
+          : NaN;
+        if (!Number.isFinite(earliestTimestamp)) {
+          throw new ApiError(502, 'Supabase returned an invalid page-view timestamp.');
+        }
+        const from = pageViewDateInIndia(new Date(earliestTimestamp));
+        const today = pageViewDateInIndia(new Date());
+        range = pageViewDateRange(from, today < from ? from : today, MAX_ALL_PAGE_VIEW_DAYS);
+      } else {
+        range = pageViewDateRange(fromValue, toValue);
+      }
+
+      const rows = await supabase('rpc/get_site_page_view_daily_counts', '', {
+        method: 'POST',
+        timeoutMs: ADMIN_DASHBOARD_REQUEST_TIMEOUT_MS,
+        body: { p_start_at: range.startAt, p_end_at: range.endAt }
+      });
+      if (!Array.isArray(rows)) throw new ApiError(502, 'Supabase returned invalid daily page-view data.');
+      const counts = new Map();
+      for (const row of rows) {
+        if (typeof row.view_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row.view_date)) {
+          throw new ApiError(502, 'Supabase returned an invalid daily page-view date.');
+        }
+        const views = Number(row.views);
+        if (!Number.isSafeInteger(views) || views < 0) {
+          throw new ApiError(502, 'Supabase returned an invalid daily page-view count.');
+        }
+        counts.set(row.view_date, views);
+      }
+      const dailyViews = [];
+      let totalViews = 0;
+      for (let index = 0; index < range.dayCount; index += 1) {
+        const date = new Date(range.startDay + index * 86400000).toISOString().slice(0, 10);
+        const views = counts.has(date) ? counts.get(date) : 0;
+        totalViews += views;
+        if (!Number.isSafeInteger(totalViews)) throw new ApiError(502, 'Supabase returned an invalid page-view total.');
+        dailyViews.push({ date, views });
+      }
+      return json(res, 200, { from: range.from, to: range.to, totalViews, dailyViews });
+    } catch (error) {
+      if (isMissingSupabaseTable(error, 'site_page_views')
+        || /get_site_page_view_daily_counts.*(does not exist|not found)|could not find.*get_site_page_view_daily_counts/i.test(error.message)) {
+        return json(res, 503, {
+          success: false,
+          error: 'Run the updated supabase_schema.sql to enable daily page-view reporting.'
+        });
+      }
+      throw error;
+    }
+  }
+
+  if (action === 'admin/gemstone-image-upload' && method === 'POST') {
+    requireAdmin(req);
+    const body = parseBody(req);
+    const id = requiredText(body.id, 'Image ID', 120);
+    if (!/^[a-z0-9][a-z0-9_-]*$/i.test(id)) {
+      throw new ApiError(400, 'Image ID may only contain letters, numbers, underscores, and hyphens.');
+    }
+    const uploaded = await uploadGemstoneImageToCloudinary(id, body.imageData);
+    return json(res, 201, { success: true, ...uploaded });
   }
 
   if (action === 'admin/gemstone-images' && method === 'GET') {
@@ -743,6 +1195,69 @@ async function route(req, res) {
       id: row.id,
       imageUrl: row.image_url || ''
     })));
+  }
+
+  if (['admin/gemstone-page-content/update', 'admin/gemstone-page-content-update'].includes(action) && method === 'POST') {
+    requireAdmin(req);
+    const body = parseBody(req);
+    const id = requiredText(body.id, 'Content ID', 120);
+    const section = requiredText(body.section, 'Section', 40);
+    if (!['rasi', 'non_precious'].includes(section)) {
+      throw new ApiError(400, 'Section must be rasi or non_precious.');
+    }
+
+    const name = requiredText(body.name, 'Name', 160);
+    const updates = {
+      name,
+      updated_at: new Date().toISOString()
+    };
+    if (body.image !== undefined) updates.image_url = requiredCloudinaryImageUrl(body.image);
+    if (section === 'rasi') {
+      updates.rasi_tamil = requiredText(body.rasiTamil, 'Tamil Rasi name', 100);
+      updates.gemstone_name = requiredText(body.gemstone, 'Recommended gemstone', 160);
+      updates.benefit = requiredText(body.benefit, 'Benefit', 1000);
+      updates.description = '';
+    } else {
+      updates.description = requiredText(body.description, 'Description', 1000);
+    }
+
+    const rows = await supabase(
+      'gemstone_page_content',
+      `id=eq.${encodeURIComponent(id)}&section=eq.${encodeURIComponent(section)}&select=*`,
+      {
+        method: 'PATCH',
+        prefer: 'return=representation',
+        timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS,
+        body: updates
+      }
+    );
+    if (!rows?.length) throw new ApiError(404, 'Gemstone page content entry not found.');
+    invalidateAdminDashboardCache();
+    return json(res, 200, { success: true, item: fromPageGemstoneContent(rows[0]) });
+  }
+
+  if (['admin/gemstone-page-content/image', 'admin/gemstone-page-content-image'].includes(action) && method === 'POST') {
+    requireAdmin(req);
+    const body = parseBody(req);
+    const id = requiredText(body.id, 'Content ID', 120);
+    const section = requiredText(body.section, 'Section', 40);
+    if (!['rasi', 'non_precious'].includes(section)) {
+      throw new ApiError(400, 'Section must be rasi or non_precious.');
+    }
+    const imageUrl = requiredCloudinaryImageUrl(body.image);
+    const rows = await supabase(
+      'gemstone_page_content',
+      `id=eq.${encodeURIComponent(id)}&section=eq.${encodeURIComponent(section)}&select=*`,
+      {
+        method: 'PATCH',
+        prefer: 'return=representation',
+        timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS,
+        body: { image_url: imageUrl, updated_at: new Date().toISOString() }
+      }
+    );
+    if (!rows?.length) throw new ApiError(404, 'Gemstone page content entry not found.');
+    invalidateAdminDashboardCache();
+    return json(res, 200, { success: true, item: fromPageGemstoneContent(rows[0]) });
   }
 
   if (action === 'visits' && method === 'POST') {
@@ -755,19 +1270,22 @@ async function route(req, res) {
     if (!['/', '/about', '/contact', '/gemstones', '/services'].includes(pagePath)) {
       throw new ApiError(400, 'Page path must identify a supported public website page.');
     }
-    await supabase('site_visitors', 'on_conflict=visitor_id', {
-      method: 'POST',
-      prefer: 'resolution=merge-duplicates,return=minimal',
-      body: [{ visitor_id: visitorId, last_seen: new Date().toISOString() }]
-    });
-    try {
-      await supabase('site_page_views', '', {
+    const [visitorResult, pageViewResult] = await Promise.allSettled([
+      supabase('site_visitors', 'on_conflict=visitor_id', {
+        method: 'POST',
+        prefer: 'resolution=merge-duplicates,return=minimal',
+        timeoutMs: PUBLIC_SUPABASE_REQUEST_TIMEOUT_MS,
+        body: [{ visitor_id: visitorId, last_seen: new Date().toISOString() }]
+      }),
+      supabase('site_page_views', '', {
         method: 'POST',
         prefer: 'return=minimal',
+        timeoutMs: PUBLIC_SUPABASE_REQUEST_TIMEOUT_MS,
         body: [{ page_path: pagePath }]
-      });
-      return json(res, 202, { success: true, pageViewRecorded: true });
-    } catch (error) {
+      })
+    ]);
+    if (pageViewResult.status === 'rejected') {
+      const error = pageViewResult.reason;
       if (!(error instanceof ApiError) || !/site_page_views.*(does not exist|not found)|could not find.*site_page_views/i.test(error.message)) {
         throw error;
       }
@@ -777,6 +1295,10 @@ async function route(req, res) {
         warning: 'Total page-view tracking is pending. Apply supabase_schema.sql to create site_page_views.'
       });
     }
+    if (visitorResult.status === 'rejected') {
+      console.warn('Page view was recorded, but the anonymous visitor update failed:', visitorResult.reason.message);
+    }
+    return json(res, 202, { success: true, pageViewRecorded: true });
   }
 
   if (action === 'visits' && method === 'GET') {
@@ -808,10 +1330,10 @@ async function route(req, res) {
     const name = requiredText(body.name, 'Name', 160);
     const description = typeof body.description === 'string' ? body.description.slice(0, 3000) : '';
     const price = Number(body.priceINR);
-    if (typeof body.imageUrl === 'string' && body.imageUrl.length > 1_200_000) {
-      throw new ApiError(400, 'Compressed gemstone images must be no larger than 1.2 MB.');
-    }
     if (!Number.isFinite(price) || price <= 0) throw new ApiError(400, 'Enter a valid positive gemstone price.');
+    const imageUrl = body.imageUrl === undefined || body.imageUrl === ''
+      ? ''
+      : requiredCloudinaryImageUrl(body.imageUrl);
     const rows = await supabase('gemstones', '', {
       method: 'POST',
       prefer: 'return=representation',
@@ -822,7 +1344,7 @@ async function route(req, res) {
         description,
         price_inr: price,
         in_stock: body.inStock !== false,
-        image_url: typeof body.imageUrl === 'string' ? body.imageUrl : ''
+        image_url: imageUrl
       }]
     });
     invalidateAdminDashboardCache();
@@ -844,10 +1366,7 @@ async function route(req, res) {
     }
     if (typeof body.inStock === 'boolean') updates.in_stock = body.inStock;
     if (typeof body.imageUrl === 'string') {
-      if (body.imageUrl.length > 1_200_000) {
-        throw new ApiError(400, 'Compressed gemstone images must be no larger than 1.2 MB.');
-      }
-      updates.image_url = body.imageUrl;
+      updates.image_url = requiredCloudinaryImageUrl(body.imageUrl);
     }
     if (!Object.keys(updates).length) throw new ApiError(400, 'Provide at least one gemstone field to update.');
     const rows = await supabase('gemstones', `id=eq.${encodeURIComponent(id)}&select=id`, {
@@ -1001,18 +1520,36 @@ async function route(req, res) {
     const status = requiredText(body.status, 'Status', 100);
     const rows = await supabase(
       'orders',
-      `id=eq.${encodeURIComponent(orderId)}&select=id,buyer_name,buyer_email,buyer_phone,gem_name,total_price_inr,status`
+      `id=eq.${encodeURIComponent(orderId)}&select=id,buyer_name,buyer_email,buyer_phone,buyer_address,gem_name,total_price_inr,special_notes,status`
     );
     const order = rows?.[0];
     if (!order) throw new ApiError(404, 'Order not found.');
     if (order.status !== status) throw new ApiError(409, 'The order status changed before its email could be sent.');
+    const pricePending = Number(order.total_price_inr) === 0
+      && String(order.special_notes || '').includes(PRICE_PENDING_ORDER_NOTE);
+    const total = pricePending
+      ? 'Price to be confirmed'
+      : `₹${Number(order.total_price_inr).toLocaleString('en-IN', { maximumFractionDigits: 20 })}`;
+    const emailDetails = {
+      audience: 'customer',
+      orderId,
+      buyerName: order.buyer_name,
+      buyerEmail: order.buyer_email,
+      buyerPhone: order.buyer_phone,
+      buyerAddress: order.buyer_address || '',
+      gemName: order.gem_name,
+      total,
+      pricePending,
+      statusUpdate: true,
+      orderStatus: status
+    };
     const emailStatus = emailTransport()
       ? await dispatchEmail({
         orderId,
         recipient: order.buyer_email,
-        subject: `Order ${orderId} update`,
-        text: `Hello ${order.buyer_name},\n\nYour gemstone order status is now: ${status}.`,
-        html: `<p>Hello ${escapeHtml(order.buyer_name)},</p><p>Your gemstone order status is now: <b>${escapeHtml(status)}</b>.</p>`,
+        subject: `Gemstone order status update ${orderId}`,
+        text: gemstoneOrderEmailText(emailDetails),
+        html: gemstoneOrderEmailHtml(emailDetails),
         buyerName: order.buyer_name,
         buyerPhone: order.buyer_phone,
         gemName: order.gem_name,
@@ -1171,6 +1708,138 @@ async function route(req, res) {
       emailStatus,
       customerEmailStatus,
       message: 'Your inquiry has been recorded.'
+    });
+  }
+
+  if (['gemstone-order-requests', 'gemstone-inquiries'].includes(action) && method === 'POST') {
+    const body = parseBody(req);
+    const fullName = requiredText(body.name, 'Name', 160);
+    const email = requiredText(body.email, 'Email', 320);
+    const phone = requiredText(body.phone, 'Phone', 80);
+    const address = requiredText(body.address, 'Address', 1000);
+    const gemstone = requiredText(body.gemstone, 'Gemstone', 160);
+    const gemstoneType = requiredText(body.gemstoneType, 'Gemstone type', 40);
+    const rasi = typeof body.rasi === 'string' ? body.rasi.trim().slice(0, 100) : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new ApiError(400, 'Enter a valid email address.');
+    }
+    if (!['Precious', 'Non-Precious'].includes(gemstoneType)) {
+      throw new ApiError(400, 'Gemstone type must be Precious or Non-Precious.');
+    }
+
+    const id = `SK-GEM-REQ-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+    const orderPayload = {
+      id,
+      gem_id: null,
+      gem_name: gemstone,
+      currency: 'INR',
+      total_price_inr: 0,
+      buyer_name: fullName,
+      buyer_gotra: '',
+      buyer_email: email,
+      buyer_phone: phone,
+      buyer_address: address,
+      special_notes: [
+        PRICE_PENDING_ORDER_NOTE,
+        `${gemstoneType} gemstone`,
+        ...(rasi ? [`Rasi: ${rasi}`] : [])
+      ].join('\n'),
+      puja_included: false,
+      status: 'Pending Consecration'
+    };
+    const rows = await supabase('orders', '', {
+      method: 'POST',
+      prefer: 'return=representation',
+      timeoutMs: PUBLIC_SUPABASE_REQUEST_TIMEOUT_MS,
+      body: [{ ...orderPayload, payload: orderPayload }]
+    });
+    if (!Array.isArray(rows) || rows.length !== 1) {
+      throw new ApiError(502, 'The gemstone order request could not be confirmed as saved.');
+    }
+    invalidateAdminDashboardCache();
+
+    let emailStatus = 'NOT_CONFIGURED';
+    let customerEmailStatus = 'NOT_CONFIGURED';
+    if (emailTransport()) {
+      emailStatus = await dispatchEmail({
+        orderId: id,
+        recipient: GEMSTONE_ORDER_ADMIN_EMAIL,
+        subject: `New gemstone order request ${id}: ${gemstone}`,
+        text: gemstoneOrderEmailText({
+          audience: 'business',
+          orderId: id,
+          buyerName: fullName,
+          buyerEmail: email,
+          buyerPhone: phone,
+          buyerAddress: address,
+          gemName: gemstone,
+          total: 'Price to be confirmed',
+          pricePending: true
+        }),
+        html: gemstoneOrderEmailHtml({
+          audience: 'business',
+          orderId: id,
+          buyerName: fullName,
+          buyerEmail: email,
+          buyerPhone: phone,
+          buyerAddress: address,
+          gemName: gemstone,
+          total: 'Price to be confirmed',
+          pricePending: true
+        }),
+        replyTo: email,
+        buyerName: fullName,
+        buyerPhone: phone,
+        gemName: gemstone,
+        total: 0
+      });
+      customerEmailStatus = await dispatchEmail({
+        orderId: id,
+        recipient: email,
+        subject: `Your ${gemstone} order request | Shree Karthik Science of Astrology`,
+        text: gemstoneOrderEmailText({
+          audience: 'customer',
+          orderId: id,
+          buyerName: fullName,
+          buyerEmail: email,
+          buyerPhone: phone,
+          buyerAddress: address,
+          gemName: gemstone,
+          total: 'Price to be confirmed',
+          pricePending: true
+        }),
+        html: gemstoneOrderEmailHtml({
+          audience: 'customer',
+          orderId: id,
+          buyerName: fullName,
+          buyerEmail: email,
+          buyerPhone: phone,
+          buyerAddress: address,
+          gemName: gemstone,
+          total: 'Price to be confirmed',
+          pricePending: true
+        }),
+        buyerName: fullName,
+        buyerPhone: phone,
+        gemName: gemstone,
+        total: 0
+      });
+      await supabase('orders', `id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        prefer: 'return=minimal',
+        timeoutMs: SUPABASE_WRITE_REQUEST_TIMEOUT_MS,
+        body: { notification_email_sent: emailStatus === 'SENT' }
+      });
+    }
+
+    return json(res, 201, {
+      success: true,
+      saved: true,
+      orderId: id,
+      total: 'Price to be confirmed',
+      emailStatus,
+      customerEmailStatus,
+      message: 'Your gemstone order request has been recorded. Price is to be confirmed by our team.'
     });
   }
 

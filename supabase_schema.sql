@@ -63,6 +63,89 @@ create policy "Admins can manage gemstones"
 grant select, insert, update, delete on table public.gemstones to service_role;
 
 -- -----------------------------------------------------------------------------
+-- 1a. TABLE: gemstone_page_content (Public Rasi and non-precious guide cards)
+-- -----------------------------------------------------------------------------
+create table if not exists public.gemstone_page_content (
+    id text primary key,
+    section text not null check (section in ('rasi', 'non_precious')),
+    display_order integer not null,
+    name text not null,
+    rasi_tamil text not null default '',
+    symbol text not null default '',
+    planet text not null default '',
+    gemstone_name text not null default '',
+    description text not null default '',
+    benefit text not null default '',
+    image_url text not null default '',
+    image_credit text not null default '',
+    image_source text not null default '',
+    image_license text not null default '',
+    image_license_url text not null default '',
+    updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table public.gemstone_page_content enable row level security;
+revoke all on table public.gemstone_page_content from anon, authenticated, public;
+grant select, update on table public.gemstone_page_content to service_role;
+
+insert into public.gemstone_page_content
+    (id, section, display_order, name, rasi_tamil, symbol, planet, gemstone_name, description, benefit, image_url)
+values
+    ('rasi-aries', 'rasi', 1, 'Aries', 'மேஷம்', '♈', 'Mars (Mangala)', 'Red Coral (Moonga)', '', 'Strengthens courage, vitality, leadership, and protection from Martian obstacles.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264104/gemstones/guide-red-coral.jpg'),
+    ('rasi-taurus', 'rasi', 2, 'Taurus', 'ரிஷபம்', '♉', 'Venus (Shukra)', 'Diamond / White Sapphire (Heera)', '', 'Attracts harmony, luxury, artistic brilliance, and stable financial prosperity.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264114/gemstones/guide-white-sapphire.jpg'),
+    ('rasi-gemini', 'rasi', 3, 'Gemini', 'மிதுனம்', '♊', 'Mercury (Budha)', 'Emerald (Panna)', '', 'Enhances intellect, eloquence, business acumen, and calm mental clarity.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264136/gemstones/guide-emerald.jpg'),
+    ('rasi-cancer', 'rasi', 4, 'Cancer', 'கடகம்', '♋', 'Moon (Chandra)', 'Natural Pearl (Moti)', '', 'Brings emotional balance, inner peace, intuition, and domestic serenity.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264142/gemstones/guide-pearl.svg'),
+    ('rasi-leo', 'rasi', 5, 'Leo', 'சிம்மம்', '♌', 'Sun (Surya)', 'Ruby (Manik)', '', 'Awakens royal authority, confidence, health, and career recognition.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264156/gemstones/guide-ruby.jpg'),
+    ('rasi-virgo', 'rasi', 6, 'Virgo', 'கன்னி', '♍', 'Mercury (Budha)', 'Emerald (Panna)', '', 'Sharpens analytical focus, communication mastery, and steady career growth.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264136/gemstones/guide-emerald.jpg'),
+    ('rasi-libra', 'rasi', 7, 'Libra', 'துலாம்', '♎', 'Venus (Shukra)', 'Diamond / White Sapphire (Heera)', '', 'Supports relationship harmony, refined grace, and balanced abundance.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264114/gemstones/guide-white-sapphire.jpg'),
+    ('rasi-scorpio', 'rasi', 8, 'Scorpio', 'விருச்சிகம்', '♏', 'Mars (Mangala)', 'Red Coral (Moonga)', '', 'Builds resilience, decisive willpower, and spiritual protection.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264104/gemstones/guide-red-coral.jpg'),
+    ('rasi-sagittarius', 'rasi', 9, 'Sagittarius', 'தனுசு', '♐', 'Jupiter (Guru)', 'Yellow Sapphire (Pukhraj)', '', 'Blesses with wisdom, fortune, righteous growth, and family auspiciousness.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264171/gemstones/guide-yellow-sapphire.jpg'),
+    ('rasi-capricorn', 'rasi', 10, 'Capricorn', 'மகரம்', '♑', 'Saturn (Shani)', 'Blue Sapphire (Neelam)', '', 'Accelerates disciplined success, focus, and protection from Saturnine delays.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264179/gemstones/guide-blue-sapphire.jpg'),
+    ('rasi-aquarius', 'rasi', 11, 'Aquarius', 'கும்பம்', '♒', 'Saturn (Shani)', 'Blue Sapphire (Neelam)', '', 'Elevates clarity of vision, stability, and long-term material breakthroughs.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264179/gemstones/guide-blue-sapphire.jpg'),
+    ('rasi-pisces', 'rasi', 12, 'Pisces', 'மீனம்', '♓', 'Jupiter (Guru)', 'Yellow Sapphire (Pukhraj)', '', 'Nurtures spiritual wisdom, prosperity, peace of mind, and divine grace.', 'https://res.cloudinary.com/byessntf/image/upload/v1798264171/gemstones/guide-yellow-sapphire.jpg'),
+    ('non-precious-amethyst', 'non_precious', 1, 'Amethyst', '', '', '', '', 'A purple quartz variety prized for its rich color.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264106/gemstones/guide-non-precious-amethyst.jpg'),
+    ('non-precious-rose-quartz', 'non_precious', 2, 'Rose Quartz', '', '', '', '', 'A soft pink quartz with a gentle translucent glow.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264117/gemstones/guide-non-precious-rose-quartz.jpg'),
+    ('non-precious-citrine', 'non_precious', 3, 'Citrine', '', '', '', '', 'A golden-yellow quartz with warm sunny tones.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264124/gemstones/guide-non-precious-citrine.jpg'),
+    ('non-precious-garnet', 'non_precious', 4, 'Garnet', '', '', '', '', 'A deep red gemstone known for its bold, glassy luster.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264141/gemstones/guide-non-precious-garnet.jpg'),
+    ('non-precious-peridot', 'non_precious', 5, 'Peridot', '', '', '', '', 'A bright olive-green gemstone with lively sparkle.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264158/gemstones/guide-non-precious-peridot.jpg'),
+    ('non-precious-turquoise', 'non_precious', 6, 'Turquoise', '', '', '', '', 'A blue-green stone with distinctive natural character.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264160/gemstones/guide-non-precious-turquoise.jpg'),
+    ('non-precious-lapis-lazuli', 'non_precious', 7, 'Lapis Lazuli', '', '', '', '', 'A vivid blue stone with a timeless, celestial look.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264162/gemstones/guide-non-precious-lapis-lazuli.jpg'),
+    ('non-precious-labradorite', 'non_precious', 8, 'Labradorite', '', '', '', '', 'A grey stone known for flashes of iridescent color.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264163/gemstones/guide-non-precious-labradorite.jpg'),
+    ('non-precious-moonstone', 'non_precious', 9, 'Moonstone', '', '', '', '', 'A pale gemstone with a cool, luminous sheen.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264164/gemstones/guide-non-precious-moonstone.jpg'),
+    ('non-precious-onyx', 'non_precious', 10, 'Onyx', '', '', '', '', 'A smooth black gemstone with a sleek, polished finish.', '', 'https://res.cloudinary.com/byessntf/image/upload/v1798264173/gemstones/guide-non-precious-onyx.jpg')
+on conflict (id) do nothing;
+
+update public.gemstone_page_content
+set description = benefit,
+    benefit = ''
+where section = 'non_precious'
+  and description = ''
+  and benefit <> '';
+
+update public.gemstone_page_content
+set image_credit = seed.image_credit,
+    image_source = seed.image_source,
+    image_license = seed.image_license,
+    image_license_url = seed.image_license_url
+from (values
+    ('non-precious-amethyst', 'Gonzalo Devia', 'https://commons.wikimedia.org/wiki/File:Amatista_Laye_2.jpg', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'),
+    ('non-precious-rose-quartz', 'James St. John', 'https://commons.wikimedia.org/wiki/File:Rose_quartz_12.jpg', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'),
+    ('non-precious-citrine', 'Didier Descouens', 'https://commons.wikimedia.org/wiki/File:Citrine_taillee.jpg', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'),
+    ('non-precious-garnet', 'Moha112100', 'https://commons.wikimedia.org/wiki/File:Garnet_Andradite20.jpg', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'),
+    ('non-precious-peridot', 'Robert M. Lavinsky', 'https://commons.wikimedia.org/wiki/File:Forsterite-Olivine-tmu14a.jpg', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'),
+    ('non-precious-turquoise', 'Robert M. Lavinsky', 'https://commons.wikimedia.org/wiki/File:Turquoise-40031.jpg', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'),
+    ('non-precious-lapis-lazuli', 'Hannes Grobe', 'https://commons.wikimedia.org/wiki/File:Lapis-lazuli_hg.jpg', 'CC BY-SA 2.5', 'https://creativecommons.org/licenses/by-sa/2.5/'),
+    ('non-precious-labradorite', 'Parent Géry', 'https://commons.wikimedia.org/wiki/File:Labradorite_polie_3(Madagascar).jpg', 'Public domain', ''),
+    ('non-precious-moonstone', 'Didier Descouens', 'https://commons.wikimedia.org/wiki/File:AdulaireSuisse2.jpg', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'),
+    ('non-precious-onyx', 'Robert M. Lavinsky', 'https://commons.wikimedia.org/wiki/File:Agate-Quartz-49959.jpg', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/')
+) as seed(id, image_credit, image_source, image_license, image_license_url)
+where gemstone_page_content.id = seed.id
+  and gemstone_page_content.image_credit = ''
+  and gemstone_page_content.image_source = ''
+  and gemstone_page_content.image_license = ''
+  and gemstone_page_content.image_license_url = '';
+
+-- -----------------------------------------------------------------------------
 -- 1b. TABLE: site_visitors (Anonymous unique-browser counts)
 -- -----------------------------------------------------------------------------
 create table if not exists public.site_visitors (
@@ -87,6 +170,30 @@ alter table public.site_page_views enable row level security;
 revoke all on table public.site_page_views from anon, authenticated, public;
 grant select, insert on table public.site_page_views to service_role;
 create index if not exists site_page_views_viewed_at_idx on public.site_page_views (viewed_at);
+
+create or replace function public.get_site_page_view_daily_counts(
+    p_start_at timestamp with time zone,
+    p_end_at timestamp with time zone
+)
+returns table (view_date date, views bigint)
+language sql
+stable
+set search_path = pg_catalog, public
+as $$
+    select
+        (page_view.viewed_at at time zone 'Asia/Kolkata')::date as view_date,
+        count(*)::bigint as views
+    from public.site_page_views as page_view
+    where page_view.viewed_at >= p_start_at
+      and page_view.viewed_at < p_end_at
+    group by 1
+    order by 1;
+$$;
+
+revoke all on function public.get_site_page_view_daily_counts(timestamp with time zone, timestamp with time zone)
+    from public, anon, authenticated;
+grant execute on function public.get_site_page_view_daily_counts(timestamp with time zone, timestamp with time zone)
+    to service_role;
 
 -- -----------------------------------------------------------------------------
 -- 2. TABLE: orders (Seeker Gemstone Consecration Orders)

@@ -11,49 +11,9 @@
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="images/logo.png">
 
-  <!-- Suppress Tailwind Play CDN development warning in browser console -->
-  <script>
-    (function(){
-      const origWarn = console.warn;
-      console.warn = function(...args) {
-        if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
-        origWarn.apply(console, args);
-      };
-    })();
-  </script>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            gold: {
-              50: '#FAF6EA',
-              100: '#F3E6C2',
-              200: '#E6CB85',
-              300: '#D1A848',
-              400: '#B8861B',
-              500: '#9B6E13',
-              600: '#825A0B',
-              700: '#6A4706',
-              800: '#523503',
-              900: '#382301',
-            }
-          },
-          fontFamily: {
-            serif: ['Arial', 'Helvetica', 'sans-serif'],
-            decorative: ['Arial', 'Helvetica', 'sans-serif'],
-            script: ['Arial', 'Helvetica', 'sans-serif'],
-            sans: ['Arial', 'Helvetica', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-
   <!-- Luxury White & Dark Gold Stylesheet -->
-  <link rel="stylesheet" href="css/luxury-gold.css?v=dark-contrast-20261204">
+  <link rel="stylesheet" href="/css/tailwind.css?v=local-tailwind-20261224">
+  <link rel="stylesheet" href="css/luxury-gold.css?v=mobile-responsive-20261225">
 
   <style>
     .hero-brand-logo {
@@ -662,7 +622,7 @@
           <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> 100% Natural Certified Gemstones</span>
           <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> Authentic Vedic Planetary Alignment</span>
           <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> Certified Consecration Ritual</span>
-          <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> All Prices Strictly in INR (₹)</span>
+          <span class="flex items-center gap-1.5"><span class="text-emerald-700 font-bold text-sm">✓</span> 100% Precious Stones · Original Certificate · Best Price</span>
         </div>
       </div>
 
@@ -858,14 +818,11 @@
           <div id="order-modal-gem-svg" class="w-36 h-36 flex items-center justify-center"></div>
         </div>
 
-        <!-- Cost of Gemstone Summary -->
+        <!-- Gemstone Guarantee Summary -->
         <div class="md:col-span-7 p-4 sm:p-6 rounded-xl bg-yellow-50/80 border border-yellow-800/30 flex flex-col justify-center space-y-2">
-          <span class="text-xs text-stone-500 uppercase font-serif font-bold tracking-wider block">Cost of Gemstone</span>
-          <div class="flex items-baseline gap-2">
-            <span id="order-price-grand-total" class="font-serif text-3xl font-black gold-gradient-text">—</span>
-            <span class="text-xs text-yellow-950 font-bold bg-yellow-100 border border-yellow-700/40 px-2 py-0.5 rounded">INR (₹)</span>
-          </div>
-          <p class="text-[11px] text-stone-600">Pure natural Vedic gemstone.</p>
+          <span class="text-xs text-yellow-900 uppercase font-serif font-bold tracking-wider block">Purity &amp; Certification Guarantee</span>
+          <p class="font-serif text-base sm:text-lg font-bold text-stone-900">100% Precious Stone · With Original Certificate at Best Price</p>
+          <p class="text-[11px] text-stone-600">Pure natural Vedic gemstone with authentic lab certification.</p>
         </div>
       </div>
 
@@ -969,6 +926,6 @@
   <!-- Core Scripts -->
   <script src="js/zodiac-data.js?v=english-mobile-20261130"></script>
   <script src="js/gemstones-data.js?v=flat-price-20261202-2"></script>
-  <script src="js/app.js?v=contact-email-views-20261219"></script>
+  <script src="js/app.js?v=gemstone-data-guard-20261226"></script>
 </body>
 </html>

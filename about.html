@@ -11,49 +11,9 @@
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="images/logo.png">
 
-  <!-- Suppress Tailwind Play CDN development warning in browser console -->
-  <script>
-    (function(){
-      const origWarn = console.warn;
-      console.warn = function(...args) {
-        if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
-        origWarn.apply(console, args);
-      };
-    })();
-  </script>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            gold: {
-              50: '#FAF6EA',
-              100: '#F3E6C2',
-              200: '#E6CB85',
-              300: '#D1A848',
-              400: '#B8861B',
-              500: '#9B6E13',
-              600: '#825A0B',
-              700: '#6A4706',
-              800: '#523503',
-              900: '#382301',
-            }
-          },
-          fontFamily: {
-            serif: ['Arial', 'Helvetica', 'sans-serif'],
-            decorative: ['Arial', 'Helvetica', 'sans-serif'],
-            script: ['Arial', 'Helvetica', 'sans-serif'],
-            sans: ['Arial', 'Helvetica', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-
   <!-- Luxury White & Dark Gold Stylesheet -->
-  <link rel="stylesheet" href="css/luxury-gold.css?v=dark-contrast-20261204">
+  <link rel="stylesheet" href="/css/tailwind.css?v=local-tailwind-20261224">
+  <link rel="stylesheet" href="css/luxury-gold.css?v=mobile-responsive-20261225">
 </head>
 <body class="relative selection:bg-yellow-200 selection:text-yellow-900">
 
@@ -375,7 +335,8 @@
       </div>
 
       <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-4">
-        <p>© 2026 Shree Karthik Science of Astrology. All rights reserved. Crafted with White &amp; Antique Gold Majesty. In partnership with <a href="https://www.netcraftstudios.org" target="_blank" class="text-yellow-900 font-bold hover:underline">Netcraft Studios</a>.</p>
+        <p>© 2026 Shree Karthik Science of Astrology. All rights reserved. Crafted with White &amp; Antique Gold Majesty. 
+          <br><center>Powered by <a href="https://www.netcraftstudios.org" target="_blank" class="text-yellow-900 font-bold hover:underline">Netcraft Studios</a>.</center></p>
         <div class="flex items-center gap-6 font-serif">
           <a href="/" class="hover:text-yellow-900">Home Sanctuary</a>
           <a href="/about" class="hover:text-yellow-900">About</a>
@@ -386,6 +347,6 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="js/app.js?v=contact-email-views-20261219"></script>
+  <script src="js/app.js?v=gemstone-data-guard-20261226"></script>
 </body>
 </html>

@@ -12,6 +12,9 @@ const originalEnv = {
   ADMIN_SESSION_SECRET: process.env.ADMIN_SESSION_SECRET,
   SUPABASE_URL: process.env.SUPABASE_URL,
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
   VERCEL: process.env.VERCEL,
   NODE_ENV: process.env.NODE_ENV,
   SMTP_HOST: process.env.SMTP_HOST,
@@ -234,22 +237,31 @@ test('public gemstone catalog accepts a cold Supabase read and caches its result
   assert.equal(catalogReads, 1);
 });
 
-test('admin gemstone creation stores the image in Supabase', async () => {
+test('admin gemstone creation stores a Cloudinary URL in Supabase', async () => {
   configureAdmin();
+  const imageUrl = 'https://res.cloudinary.com/test-cloud/image/upload/v1/gemstones/ruby.webp';
   global.fetch = async (url, options) => {
     assert.match(url, /\/rest\/v1\/gemstones$/);
     assert.equal(options.method, 'POST');
     const saved = JSON.parse(options.body);
-    assert.equal(saved[0].image_url, 'data:image/webp;base64,dGVzdA==');
+    assert.equal(saved[0].image_url, imageUrl);
     return new Response(JSON.stringify([{ id: 'ruby' }]), { status: 201 });
   };
 
   const token = await getAdminToken();
-  const response = await invoke('/api/index?__route=gemstones/create', 'POST', {
+  const invalid = await invoke('/api/index?__route=gemstones/create', 'POST', {
     id: 'ruby',
     name: 'Ruby',
     priceINR: 1000,
     imageUrl: 'data:image/webp;base64,dGVzdA=='
+  }, { authorization: `Bearer ${token}` });
+  assert.equal(invalid.statusCode, 400);
+
+  const response = await invoke('/api/index?__route=gemstones/create', 'POST', {
+    id: 'ruby',
+    name: 'Ruby',
+    priceINR: 1000,
+    imageUrl
   }, { authorization: `Bearer ${token}` });
   assert.equal(response.statusCode, 201);
   assert.equal(response.json.success, true);
@@ -358,7 +370,208 @@ test('visitor tracking stores page views and returns a protected total count', a
   assert.equal(count.json.totalViewsError, null);
 });
 
-test('admin dashboard loads orders, gemstones, and views in one protected request', async () => {
+test('page views are recorded even if the anonymous visitor update fails', async () => {
+  configureAdmin();
+  const originalWarn = console.warn;
+  console.warn = () => {};
+  global.fetch = async url => {
+    if (url.includes('/rest/v1/site_visitors?')) throw new Error('Visitor update unavailable.');
+    assert.equal(url.endsWith('/rest/v1/site_page_views'), true);
+    return new Response(null, { status: 201 });
+  };
+  try {
+    const response = await invoke('/api/index?__route=visits', 'POST', {
+      visitorId: 'c0a80123-4567-489a-8abc-0123456789ab',
+      pagePath: '/gemstones'
+    });
+    assert.equal(response.statusCode, 202);
+    assert.equal(response.json.pageViewRecorded, true);
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test('page-view date filters return daily counts for inclusive India-time dates', async () => {
+  configureAdmin();
+  const token = await getAdminToken();
+  let observedBody;
+  global.fetch = async (url, options) => {
+    assert.match(url, /\/rest\/v1\/rpc\/get_site_page_view_daily_counts$/);
+    assert.equal(options.method, 'POST');
+    observedBody = JSON.parse(options.body);
+    return new Response(JSON.stringify([
+      { view_date: '2026-12-24', views: 3 },
+      { view_date: '2026-12-26', views: 2 }
+    ]), { status: 200 });
+  };
+
+  const response = await invoke(
+    '/api/index?__route=admin/page-views&from=2026-12-24&to=2026-12-26',
+    'GET',
+    {},
+    { authorization: `Bearer ${token}` }
+  );
+  assert.equal(response.statusCode, 200);
+  assert.equal(observedBody.p_start_at, '2026-12-23T18:30:00.000Z');
+  assert.equal(observedBody.p_end_at, '2026-12-26T18:30:00.000Z');
+  assert.equal(response.json.totalViews, 5);
+  assert.deepEqual(response.json.dailyViews, [
+    { date: '2026-12-24', views: 3 },
+    { date: '2026-12-25', views: 0 },
+    { date: '2026-12-26', views: 2 }
+  ]);
+
+  const invalid = await invoke(
+    '/api/index?__route=admin/page-views&from=2026-02-30&to=2026-03-01',
+    'GET',
+    {},
+    { authorization: `Bearer ${token}` }
+  );
+  assert.equal(invalid.statusCode, 400);
+});
+
+test('all-days page-view filter returns history from the earliest recorded day', async () => {
+  configureAdmin();
+  const token = await getAdminToken();
+  const indiaOffsetMs = 330 * 60 * 1000;
+  const today = new Date(Date.now() + indiaOffsetMs);
+  const firstDay = new Date(today);
+  firstDay.setUTCDate(firstDay.getUTCDate() - 1);
+  const firstDate = firstDay.toISOString().slice(0, 10);
+  const earliestTimestamp = new Date(Date.UTC(
+    firstDay.getUTCFullYear(),
+    firstDay.getUTCMonth(),
+    firstDay.getUTCDate()
+  ) - indiaOffsetMs).toISOString();
+  const endExclusiveDay = Date.UTC(
+    today.getUTCFullYear(),
+    today.getUTCMonth(),
+    today.getUTCDate() + 1
+  );
+  let observedBody;
+  global.fetch = async (url, options = {}) => {
+    if (url.includes('/rest/v1/site_page_views?')) {
+      assert.match(url, /order=viewed_at\.asc&limit=1$/);
+      return new Response(JSON.stringify([{ viewed_at: earliestTimestamp }]), { status: 200 });
+    }
+    assert.match(url, /\/rest\/v1\/rpc\/get_site_page_view_daily_counts$/);
+    observedBody = JSON.parse(options.body);
+    return new Response(JSON.stringify([{ view_date: firstDate, views: 4 }]), { status: 200 });
+  };
+
+  const response = await invoke(
+    '/api/index?__route=admin/page-views&all=true',
+    'GET',
+    {},
+    { authorization: `Bearer ${token}` }
+  );
+  assert.equal(response.statusCode, 200);
+  assert.equal(observedBody.p_start_at, earliestTimestamp);
+  assert.equal(
+    observedBody.p_end_at,
+    new Date(endExclusiveDay - indiaOffsetMs).toISOString()
+  );
+  assert.equal(response.json.totalViews, 4);
+  assert.deepEqual(response.json.dailyViews, [
+    { date: firstDate, views: 4 },
+    { date: today.toISOString().slice(0, 10), views: 0 }
+  ]);
+});
+
+test('all-days page-view filter handles an empty history without a daily query', async () => {
+  configureAdmin();
+  const token = await getAdminToken();
+  global.fetch = async url => {
+    assert.match(url, /\/rest\/v1\/site_page_views\?select=viewed_at&order=viewed_at\.asc&limit=1$/);
+    return new Response('[]', { status: 200 });
+  };
+  const response = await invoke(
+    '/api/index?__route=admin/page-views&all=true',
+    'GET',
+    {},
+    { authorization: `Bearer ${token}` }
+  );
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.json, { from: null, to: null, totalViews: 0, dailyViews: [] });
+});
+
+test('daily page-view filters clearly request the schema update when the SQL function is missing', async () => {
+  configureAdmin();
+  const token = await getAdminToken();
+  global.fetch = async url => {
+    assert.match(url, /\/rest\/v1\/rpc\/get_site_page_view_daily_counts$/);
+    return new Response(JSON.stringify({
+      message: 'Could not find the function public.get_site_page_view_daily_counts(p_start_at, p_end_at) in the schema cache'
+    }), { status: 404 });
+  };
+  const response = await invoke(
+    '/api/index?__route=admin/page-views&from=2026-12-24&to=2026-12-26',
+    'GET',
+    {},
+    { authorization: `Bearer ${token}` }
+  );
+  assert.equal(response.statusCode, 503);
+  assert.match(response.json.error, /updated supabase_schema\.sql/i);
+});
+
+test('Cloudinary usage reports connection and storage without returning credentials', async () => {
+  configureAdmin();
+  const envNames = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
+  const savedEnv = Object.fromEntries(envNames.map(name => [name, process.env[name]]));
+  const savedFetch = global.fetch;
+  process.env.CLOUDINARY_CLOUD_NAME = 'usage-test-cloud';
+  process.env.CLOUDINARY_API_KEY = 'usage-test-key';
+  process.env.CLOUDINARY_API_SECRET = 'usage-test-secret';
+  try {
+    const token = await getAdminToken();
+    global.fetch = async (url, options) => {
+      assert.equal(url, 'https://api.cloudinary.com/v1_1/usage-test-cloud/usage');
+      assert.equal(options.headers.Authorization, `Basic ${Buffer.from('usage-test-key:usage-test-secret').toString('base64')}`);
+      return new Response(JSON.stringify({
+        plan: 'test',
+        last_updated: '2026-12-26T05:00:00Z',
+        storage: { usage: 1024, limit: 4096 }
+      }), { status: 200 });
+    };
+    const response = await invoke('/api/index?__route=admin/cloudinary-usage', 'GET', {}, {
+      authorization: `Bearer ${token}`
+    });
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(response.json, {
+      connectionStatus: 'connected',
+      cloudName: 'usage-test-cloud',
+      plan: 'test',
+      lastUpdated: '2026-12-26T05:00:00Z',
+      storageUsedBytes: 1024
+    });
+    assert.equal(JSON.stringify(response.json).includes('usage-test-secret'), false);
+  } finally {
+    global.fetch = savedFetch;
+    for (const [name, value] of Object.entries(savedEnv)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
+test('visitor tracking allows cold Supabase writes to finish within the public deadline', async () => {
+  configureAdmin();
+  process.env.SUPABASE_URL = 'https://visitor-cold-write-test.supabase.co';
+  global.fetch = async url => {
+    assert.match(url, /\/rest\/v1\/site_(visitors|page_views)/);
+    await new Promise(resolve => setTimeout(resolve, 1900));
+    return new Response(null, { status: 201 });
+  };
+
+  const response = await invoke('/api/index?__route=visits', 'POST', {
+    visitorId: 'c0a80123-4567-489a-8abc-0123456789ab',
+    pagePath: '/gemstones'
+  });
+  assert.equal(response.statusCode, 202);
+  assert.equal(response.json.pageViewRecorded, true);
+});
+
+test('admin dashboard includes orders, catalog and views without enquiries', async () => {
   configureAdmin();
   process.env.SUPABASE_URL = 'https://dashboard-cache-test.supabase.co';
   const requests = [];
@@ -393,6 +606,7 @@ test('admin dashboard loads orders, gemstones, and views in one protected reques
         image_url: ''
       }]), { status: 200 });
     }
+    if (url.includes('/rest/v1/gemstone_page_content?')) return new Response('[]', { status: 200 });
     assert.match(url, /\/rest\/v1\/site_page_views\?select=id&limit=1$/);
     assert.equal(options.headers.Prefer, 'count=exact');
     return new Response('[]', {
@@ -412,21 +626,78 @@ test('admin dashboard loads orders, gemstones, and views in one protected reques
   assert.equal(response.statusCode, 200);
   assert.equal(response.json.orders.length, 1);
   assert.equal(response.json.gemstones.length, 1);
+  assert.equal(Object.hasOwn(response.json, 'gemstoneEnquiries'), false);
+  assert.deepEqual(response.json.pageGemstoneContent, []);
   assert.equal(response.json.totalViews, 128);
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 4);
 
   const cached = await invoke('/api/index?__route=admin/dashboard', 'GET', {}, {
     authorization: `Bearer ${token}`
   });
   assert.equal(cached.statusCode, 200);
   assert.equal(cached.json.cached, true);
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 4);
 
   const refreshed = await invoke('/api/index?__route=admin/dashboard&refresh=1', 'GET', {}, {
     authorization: `Bearer ${token}`
   });
   assert.equal(refreshed.statusCode, 200);
-  assert.equal(requests.length, 6);
+  assert.equal(requests.length, 8);
+});
+
+test('gemstone guide submissions create price-pending orders for the order manager', async () => {
+  configureAdmin();
+  process.env.SUPABASE_URL = 'https://dashboard-enquiry-cache-test.supabase.co';
+  delete process.env.SMTP_HOST;
+  delete process.env.SMTP_USER;
+  delete process.env.SMTP_PASSWORD;
+  const token = await getAdminToken();
+  const savedOrders = [];
+  global.fetch = async (url, options) => {
+    if (url.includes('/rest/v1/orders?')) return new Response(JSON.stringify(savedOrders), { status: 200 });
+    if (url.includes('/rest/v1/gemstones?') || url.includes('/rest/v1/gemstone_page_content?')) {
+      return new Response('[]', { status: 200 });
+    }
+    if (url.includes('/rest/v1/site_page_views?')) {
+      return new Response('[]', { status: 200, headers: { 'Content-Range': '0-0/0' } });
+    }
+    if (url.endsWith('/rest/v1/orders') && options.method === 'POST') {
+      const saved = { created_at: '2026-12-25T10:00:00Z', ...JSON.parse(options.body)[0] };
+      savedOrders.unshift(saved);
+      return new Response(JSON.stringify([saved]), { status: 201 });
+    }
+    assert.fail(`Unexpected Supabase request: ${url}`);
+  };
+
+  const headers = { authorization: `Bearer ${token}` };
+  const initial = await invoke('/api/index?__route=admin/dashboard', 'GET', {}, headers);
+  assert.equal(initial.statusCode, 200);
+  assert.equal(initial.json.orders.length, 0);
+
+  const submitted = await invoke('/api/index?__route=gemstone-order-requests', 'POST', {
+    name: 'New Seeker',
+    email: 'new-seeker@example.test',
+    phone: '0000000000',
+    address: 'New address',
+    gemstone: 'Ruby (Manik)',
+    gemstoneType: 'Precious',
+    rasi: 'சிம்மம் (Leo)'
+  });
+  assert.equal(submitted.statusCode, 201);
+  assert.equal(submitted.json.saved, true);
+  assert.equal(submitted.json.total, 'Price to be confirmed');
+  assert.equal(savedOrders.length, 1);
+  assert.equal(savedOrders[0].buyer_name, 'New Seeker');
+  assert.equal(savedOrders[0].gem_name, 'Ruby (Manik)');
+  assert.equal(savedOrders[0].total_price_inr, 0);
+  assert.match(savedOrders[0].special_notes, /price to be confirmed/i);
+
+  const refreshed = await invoke('/api/index?__route=admin/dashboard', 'GET', {}, headers);
+  assert.equal(refreshed.statusCode, 200);
+  assert.equal(refreshed.json.cached, undefined);
+  assert.equal(refreshed.json.orders.length, 1);
+  assert.equal(refreshed.json.orders[0].buyerName, 'New Seeker');
+  assert.equal(refreshed.json.orders[0].total, 'Price to be confirmed');
 });
 
 test('admin dashboard tolerates a cold Supabase read taking longer than the general API deadline', async () => {
@@ -437,6 +708,9 @@ test('admin dashboard tolerates a cold Supabase read taking longer than the gene
     await new Promise(resolve => setTimeout(resolve, 1900));
     if (url.includes('/rest/v1/orders?')) return new Response('[]', { status: 200 });
     if (url.includes('/rest/v1/gemstones?')) return new Response('[]', { status: 200 });
+    if (url.includes('/rest/v1/inquiries?') || url.includes('/rest/v1/gemstone_page_content?')) {
+      return new Response('[]', { status: 200 });
+    }
     assert.match(url, /\/rest\/v1\/site_page_views\?select=id&limit=1$/);
     return new Response('[]', {
       status: 200,
@@ -451,6 +725,231 @@ test('admin dashboard tolerates a cold Supabase read taking longer than the gene
   assert.equal(response.json.totalViews, 24);
 });
 
+test('page-view count failures do not fail or stale the admin dashboard', async () => {
+  configureAdmin();
+  process.env.SUPABASE_URL = 'https://dashboard-page-view-failure-test.supabase.co';
+  const token = await getAdminToken();
+  global.fetch = async url => {
+    if (url.includes('/rest/v1/orders?') || url.includes('/rest/v1/gemstones?')
+      || url.includes('/rest/v1/inquiries?') || url.includes('/rest/v1/gemstone_page_content?')) {
+      return new Response('[]', { status: 200 });
+    }
+    if (url.includes('/rest/v1/site_page_views?')) throw new Error('Simulated page-view count outage.');
+    assert.fail(`Unexpected Supabase request: ${url}`);
+  };
+
+  const response = await invoke('/api/index?__route=admin/dashboard', 'GET', {}, {
+    authorization: `Bearer ${token}`
+  });
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.json.stale, undefined);
+  assert.equal(response.json.totalViews, null);
+  assert.match(response.json.totalViewsError, /Supabase could not be reached/);
+});
+
+test('public gemstone page content is read from the managed page catalog', async () => {
+  configureAdmin();
+  global.fetch = async url => {
+    assert.match(url, /\/rest\/v1\/gemstone_page_content\?select=\*&order=display_order\.asc$/);
+    return new Response(JSON.stringify([{
+      id: 'rasi-leo',
+      section: 'rasi',
+      display_order: 5,
+      name: 'Leo',
+      rasi_tamil: 'சிம்மம்',
+      symbol: '♌',
+      planet: 'Sun (Surya)',
+      gemstone_name: 'Ruby (Manik)',
+      benefit: 'Promotes confidence.',
+      image_url: 'https://res.cloudinary.com/byessntf/image/upload/v1798264156/gemstones/guide-ruby.jpg'
+    }]), { status: 200 });
+  };
+
+  const response = await invoke('/api/index?__route=gemstone-page-content');
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.json, [{
+    id: 'rasi-leo',
+    section: 'rasi',
+    displayOrder: 5,
+    name: 'Leo',
+    rasiTamil: 'சிம்மம்',
+    symbol: '♌',
+    planet: 'Sun (Surya)',
+    gemstone: 'Ruby (Manik)',
+    description: '',
+    benefit: 'Promotes confidence.',
+    image: 'https://res.cloudinary.com/byessntf/image/upload/v1798264156/gemstones/guide-ruby.jpg',
+    imageCredit: '',
+    imageSource: '',
+    imageLicense: '',
+    imageLicenseUrl: ''
+  }]);
+});
+
+test('managed gemstone page content edits require admin access and reject unsafe images', async () => {
+  configureAdmin();
+  const token = await getAdminToken();
+  let writeCount = 0;
+  global.fetch = async (url, options) => {
+    assert.match(url, /\/rest\/v1\/gemstone_page_content\?id=eq\.rasi-leo&section=eq\.rasi&select=\*$/);
+    assert.equal(options.method, 'PATCH');
+    writeCount += 1;
+    const body = JSON.parse(options.body);
+    return new Response(JSON.stringify([{
+      id: 'rasi-leo',
+      section: 'rasi',
+      display_order: 5,
+      name: body.name,
+      rasi_tamil: body.rasi_tamil,
+      symbol: body.symbol,
+      planet: body.planet,
+      gemstone_name: body.gemstone_name,
+      benefit: body.benefit,
+      image_url: body.image_url || 'https://res.cloudinary.com/test-cloud/image/upload/v1/gemstones/ruby.webp'
+    }]), { status: 200 });
+  };
+  const payload = {
+    id: 'rasi-leo',
+    section: 'rasi',
+    name: 'Leo',
+    rasiTamil: 'சிம்மம்',
+    symbol: '♌',
+    planet: 'Sun (Surya)',
+    gemstone: 'Ruby (Manik)',
+    benefit: 'Promotes confidence.',
+  };
+
+  const updateRoute = '/api/index?__route=admin/gemstone-page-content-update';
+  const unauthorized = await invoke(updateRoute, 'POST', payload);
+  assert.equal(unauthorized.statusCode, 401);
+  const invalidImage = await invoke(updateRoute, 'POST', {
+    ...payload,
+    image: 'javascript:alert(1)'
+  }, { authorization: `Bearer ${token}` });
+  assert.equal(invalidImage.statusCode, 400);
+  assert.equal(writeCount, 0);
+
+  const saved = await invoke(updateRoute, 'POST', payload, {
+    authorization: `Bearer ${token}`
+  });
+  assert.equal(saved.statusCode, 200);
+  assert.equal(saved.json.item.gemstone, 'Ruby (Manik)');
+  assert.equal(saved.json.item.image, 'https://res.cloudinary.com/test-cloud/image/upload/v1/gemstones/ruby.webp');
+  assert.equal(writeCount, 1);
+});
+
+test('Cloudinary status reports missing server settings without exposing secrets', async () => {
+  configureAdmin();
+  const keys = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
+  const saved = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  keys.forEach(key => delete process.env[key]);
+  try {
+    const token = await getAdminToken();
+    const response = await invoke('/api/index?__route=admin/cloudinary-status', 'GET', {}, {
+      authorization: `Bearer ${token}`
+    });
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(response.json, {
+      configured: false,
+      missing: keys
+    });
+    assert.equal(JSON.stringify(response.json).includes('test-api-secret'), false);
+
+    const unauthorized = await invoke('/api/index?__route=admin/cloudinary-status');
+    assert.equal(unauthorized.statusCode, 401);
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test('admin gemstone image uploads use a server-signed Cloudinary request', async () => {
+  configureAdmin();
+  const keys = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
+  const saved = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  const savedFetch = global.fetch;
+  process.env.CLOUDINARY_CLOUD_NAME = 'test-cloud';
+  process.env.CLOUDINARY_API_KEY = 'test-api-key';
+  process.env.CLOUDINARY_API_SECRET = 'test-api-secret';
+  try {
+    const token = await getAdminToken();
+    let uploadRequest;
+    global.fetch = async (url, options) => {
+      uploadRequest = { url, options };
+      return new Response(JSON.stringify({
+        secure_url: 'https://res.cloudinary.com/test-cloud/image/upload/v1/gemstones/guide-rasi-leo.png',
+        public_id: 'gemstones/guide-rasi-leo'
+      }), { status: 200 });
+    };
+
+    const response = await invoke('/api/index?__route=admin/gemstone-image-upload', 'POST', {
+      id: 'rasi-leo',
+      imageData: 'data:image/png;base64,iVBORw0KGgo='
+    }, { authorization: `Bearer ${token}` });
+    assert.equal(response.statusCode, 201);
+    assert.equal(response.json.imageUrl, 'https://res.cloudinary.com/test-cloud/image/upload/v1/gemstones/guide-rasi-leo.png');
+    assert.equal(uploadRequest.url, 'https://api.cloudinary.com/v1_1/test-cloud/image/upload');
+    assert.equal(uploadRequest.options.body.get('api_key'), 'test-api-key');
+    assert.equal(uploadRequest.options.body.get('folder'), 'gemstones');
+    const timestamp = uploadRequest.options.body.get('timestamp');
+    const expectedSignature = crypto.createHash('sha1')
+      .update(`folder=gemstones&public_id=guide-rasi-leo&timestamp=${timestamp}test-api-secret`)
+      .digest('hex');
+    assert.equal(uploadRequest.options.body.get('signature'), expectedSignature);
+  } finally {
+    global.fetch = savedFetch;
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test('admin gemstone image migration only accepts Cloudinary image URLs', async () => {
+  configureAdmin();
+  const token = await getAdminToken();
+  let writeCount = 0;
+  global.fetch = async (url, options) => {
+    assert.match(url, /\/rest\/v1\/gemstone_page_content\?id=eq\.rasi-leo&section=eq\.rasi&select=\*$/);
+    assert.equal(options.method, 'PATCH');
+    writeCount += 1;
+    const body = JSON.parse(options.body);
+    return new Response(JSON.stringify([{
+      id: 'rasi-leo',
+      section: 'rasi',
+      display_order: 5,
+      name: 'Leo',
+      image_url: body.image_url
+    }]), { status: 200 });
+  };
+  const route = '/api/index?__route=admin/gemstone-page-content-image';
+  const unauthorized = await invoke(route, 'POST', {
+    id: 'rasi-leo',
+    section: 'rasi',
+    image: 'https://res.cloudinary.com/test-cloud/image/upload/v1/gemstones/guide-rasi-leo.webp'
+  });
+  assert.equal(unauthorized.statusCode, 401);
+
+  const invalid = await invoke(route, 'POST', {
+    id: 'rasi-leo',
+    section: 'rasi',
+    image: '/images/gemstones/ruby.jpg'
+  }, { authorization: `Bearer ${token}` });
+  assert.equal(invalid.statusCode, 400);
+  assert.equal(writeCount, 0);
+
+  const saved = await invoke(route, 'POST', {
+    id: 'rasi-leo',
+    section: 'rasi',
+    image: 'https://res.cloudinary.com/test-cloud/image/upload/v1/gemstones/guide-rasi-leo.webp'
+  }, { authorization: `Bearer ${token}` });
+  assert.equal(saved.statusCode, 200);
+  assert.equal(saved.json.item.image, 'https://res.cloudinary.com/test-cloud/image/upload/v1/gemstones/guide-rasi-leo.webp');
+  assert.equal(writeCount, 1);
+});
+
 test('public page-view writes do not evict the warm admin dashboard snapshot', async () => {
   configureAdmin();
   process.env.SUPABASE_URL = 'https://dashboard-view-cache-test.supabase.co';
@@ -458,6 +957,7 @@ test('public page-view writes do not evict the warm admin dashboard snapshot', a
   let dashboardReads = 0;
   global.fetch = async (url, options) => {
     if (url.includes('/rest/v1/orders?') || url.includes('/rest/v1/gemstones?')
+      || url.includes('/rest/v1/gemstone_page_content?')
       || url.includes('/rest/v1/site_page_views?select=id&limit=1')) {
       dashboardReads += 1;
       if (url.includes('/rest/v1/site_page_views?')) {
@@ -481,7 +981,7 @@ test('public page-view writes do not evict the warm admin dashboard snapshot', a
   const headers = { 'x-admin-token': token };
   const initial = await invoke('/api/index?__route=admin/dashboard', 'GET', {}, headers);
   assert.equal(initial.statusCode, 200);
-  assert.equal(dashboardReads, 3);
+  assert.equal(dashboardReads, 4);
 
   const tracked = await invoke('/api/index?__route=visits', 'POST', {
     visitorId: 'c0a80123-4567-489a-8abc-0123456789ab',
@@ -492,7 +992,7 @@ test('public page-view writes do not evict the warm admin dashboard snapshot', a
   const cached = await invoke('/api/index?__route=admin/dashboard', 'GET', {}, headers);
   assert.equal(cached.statusCode, 200);
   assert.equal(cached.json.cached, true);
-  assert.equal(dashboardReads, 3);
+  assert.equal(dashboardReads, 4);
 });
 
 test('admin gemstone images are returned only to an authenticated session', async () => {
@@ -525,6 +1025,9 @@ test('admin dashboard serves the last successful snapshot when a forced refresh 
     if (failLiveRefresh) throw new Error('test network outage');
     if (url.includes('/rest/v1/orders?')) return new Response('[]', { status: 200 });
     if (url.includes('/rest/v1/gemstones?')) return new Response('[]', { status: 200 });
+    if (url.includes('/rest/v1/inquiries?') || url.includes('/rest/v1/gemstone_page_content?')) {
+      return new Response('[]', { status: 200 });
+    }
     assert.match(url, /\/rest\/v1\/site_page_views\?select=id&limit=1$/);
     return new Response('[]', {
       status: 200,
@@ -772,6 +1275,10 @@ test('gemstone order emails use distinct polished templates with escaped order d
     assert.match(customerEmail.html, /Your order is received/);
     assert.match(customerEmail.html, /ORDER CONFIRMATION/);
     assert.match(customerEmail.html, /Order summary/);
+    assert.match(customerEmail.html, /@media only screen and \(max-width:600px\)/);
+    assert.match(customerEmail.html, /email-summary-cell/);
+    assert.match(customerEmail.html, /email-detail-label/);
+    assert.match(customerEmail.html, /overflow-wrap:anywhere/);
     assert.match(customerEmail.html, /pending consecration/i);
     assert.match(customerEmail.html, /Asha &lt;Dev&gt;/);
     assert.match(customerEmail.html, /Ruby &amp; &lt;Pearl&gt;/);
@@ -788,6 +1295,73 @@ test('gemstone order emails use distinct polished templates with escaped order d
       if (originalEnv[key] === undefined) delete process.env[key];
       else process.env[key] = originalEnv[key];
     }
+  }
+});
+
+test('consecration status updates use the responsive gemstone order email template', async () => {
+  configureAdmin();
+  const token = await getAdminToken();
+  process.env.SMTP_HOST = 'smtp.example.test';
+  process.env.SMTP_PORT = '465';
+  process.env.SMTP_USER = 'admin@example.test';
+  process.env.SMTP_PASSWORD = 'test-password';
+  const originalCreateTransport = nodemailer.createTransport;
+  const sentMessages = [];
+  nodemailer.createTransport = () => ({
+    sendMail: async message => {
+      sentMessages.push(message);
+      return { accepted: [message.to], rejected: [] };
+    }
+  });
+  global.fetch = async (url, options) => {
+    if (url.includes('/rest/v1/orders?')) {
+      assert.match(url, /select=id,buyer_name,buyer_email,buyer_phone,buyer_address,gem_name,total_price_inr,special_notes,status/);
+      return new Response(JSON.stringify([{
+        id: 'order-status-email',
+        buyer_name: 'Asha <Dev>',
+        buyer_email: 'seeker@example.com',
+        buyer_phone: '+910000000000',
+        buyer_address: '12 Temple Road\nCoimbatore',
+        gem_name: 'Ruby & <Pearl>',
+        total_price_inr: 1500,
+        special_notes: '',
+        status: 'Consecrated in Puja'
+      }]), { status: 200 });
+    }
+    if (url.endsWith('/rest/v1/email_dispatches')) return new Response(null, { status: 201 });
+    assert.fail(`Unexpected Supabase request: ${url} ${options?.method || ''}`);
+  };
+
+  try {
+    const response = await invoke(
+      '/api/index?__route=orders/notify-status',
+      'POST',
+      { orderId: 'order-status-email', status: 'Consecrated in Puja' },
+      { authorization: `Bearer ${token}` }
+    );
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.json.emailStatus, 'SENT');
+    assert.equal(sentMessages.length, 1);
+    const message = sentMessages[0];
+    assert.equal(message.to, 'seeker@example.com');
+    assert.match(message.subject, /Gemstone order status update/);
+    assert.match(message.html, /CONSECRATION STATUS UPDATE/);
+    assert.match(message.html, /Your gemstone order status has been updated/);
+    assert.match(message.html, /Order summary/);
+    assert.match(message.html, /Consecration status: <strong style="color:#302719">Consecrated in Puja<\/strong>/);
+    assert.match(message.html, /@media only screen and \(max-width:600px\)/);
+    assert.match(message.html, /Asha &lt;Dev&gt;/);
+    assert.match(message.html, /Ruby &amp; &lt;Pearl&gt;/);
+    assert.match(message.html, /12 Temple Road\s+Coimbatore/);
+    assert.match(message.text, /Status: Consecrated in Puja/);
+  } finally {
+    nodemailer.createTransport = originalCreateTransport;
+    for (const key of ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD']) {
+      if (originalEnv[key] === undefined) delete process.env[key];
+      else process.env[key] = originalEnv[key];
+    }
+    global.fetch = originalFetch;
   }
 });
 
@@ -884,6 +1458,10 @@ test('contact emails use polished escaped HTML and reply to the sender', async (
     assert.match(sentMessages[0].html, /A new consultation inquiry/);
     assert.match(sentMessages[0].html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
     assert.doesNotMatch(sentMessages[0].html, /<script>/);
+    assert.match(sentMessages[0].html, /<meta name="viewport" content="width=device-width,initial-scale=1">/);
+    assert.match(sentMessages[0].html, /@media only screen and \(max-width:600px\)/);
+    assert.match(sentMessages[0].html, /email-detail-label/);
+    assert.match(sentMessages[0].html, /overflow-wrap:anywhere/);
     assert.match(sentMessages[1].html, /We have received your message/);
     assert.match(sentMessages[1].html, /Please help\.<br>Thank you\./);
     assert.equal(emailRecords.length, 2);
@@ -895,6 +1473,112 @@ test('contact emails use polished escaped HTML and reply to the sender', async (
     }
     global.fetch = originalFetch;
   }
+});
+
+test('public gemstone order request saves an order and emails the requester and gemstone mailbox', async () => {
+  configureAdmin();
+  process.env.SMTP_HOST = 'smtp.example.test';
+  process.env.SMTP_PORT = '465';
+  process.env.SMTP_USER = 'admin@example.test';
+  process.env.SMTP_PASSWORD = 'test-password';
+  process.env.NOTIFICATION_EMAIL = 'other-notify@example.test';
+  const originalCreateTransport = nodemailer.createTransport;
+  const sentMessages = [];
+  const savedOrders = [];
+  const emailRecords = [];
+  nodemailer.createTransport = () => ({
+    sendMail: async message => {
+      sentMessages.push(message);
+      return { accepted: [message.to], rejected: [] };
+    }
+  });
+  global.fetch = async (url, options) => {
+    if (url.endsWith('/rest/v1/orders') && options.method === 'POST') {
+      const saved = { created_at: '2026-12-26T06:00:00Z', ...JSON.parse(options.body)[0] };
+      savedOrders.push(saved);
+      return new Response(JSON.stringify([saved]), { status: 201 });
+    }
+    if (url.includes('/rest/v1/orders?id=eq.') && options.method === 'PATCH') {
+      return new Response(null, { status: 204 });
+    }
+    if (url.endsWith('/rest/v1/email_dispatches')) {
+      emailRecords.push(JSON.parse(options.body));
+      return new Response(null, { status: 201 });
+    }
+    assert.fail(`Unexpected Supabase request: ${url}`);
+  };
+
+  try {
+    const response = await invoke('/api/index?__route=gemstone-inquiries', 'POST', {
+      name: 'Test Seeker',
+      email: 'seeker@example.test',
+      phone: '+910000000000',
+      address: '12 Temple Road',
+      gemstone: 'Amethyst',
+      gemstoneType: 'Non-Precious',
+      rasi: ''
+    });
+
+    assert.equal(response.statusCode, 201);
+    assert.equal(response.json.saved, true);
+    assert.match(response.json.orderId, /^SK-GEM-REQ-/);
+    assert.equal(response.json.total, 'Price to be confirmed');
+    assert.equal(response.json.emailStatus, 'SENT');
+    assert.equal(response.json.customerEmailStatus, 'SENT');
+    assert.equal(savedOrders[0].buyer_name, 'Test Seeker');
+    assert.equal(savedOrders[0].buyer_email, 'seeker@example.test');
+    assert.equal(savedOrders[0].buyer_phone, '+910000000000');
+    assert.equal(savedOrders[0].buyer_address, '12 Temple Road');
+    assert.equal(savedOrders[0].gem_name, 'Amethyst');
+    assert.equal(savedOrders[0].total_price_inr, 0);
+    assert.match(savedOrders[0].special_notes, /price to be confirmed/i);
+    assert.deepEqual(sentMessages.map(message => message.to), [
+      'shreekarthikscienceofastrology@gmail.com',
+      'seeker@example.test'
+    ]);
+    assert.match(sentMessages[0].text, /Shipping address: 12 Temple Road/);
+    assert.match(sentMessages[0].subject, /Amethyst/);
+    assert.match(sentMessages[0].text, /Price to be confirmed/);
+    assert.match(sentMessages[1].subject, /Amethyst order request/);
+    assert.match(sentMessages[1].html, /confirm pricing and availability/i);
+    assert.equal(emailRecords.length, 2);
+  } finally {
+    nodemailer.createTransport = originalCreateTransport;
+    for (const key of ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'NOTIFICATION_EMAIL']) {
+      if (originalEnv[key] === undefined) delete process.env[key];
+      else process.env[key] = originalEnv[key];
+    }
+    global.fetch = originalFetch;
+  }
+});
+
+test('gemstone order request rejects invalid email and gemstone type before database writes', async () => {
+  configureAdmin();
+  global.fetch = async () => {
+    assert.fail('Invalid gemstone order requests must not be written to Supabase.');
+  };
+
+  const invalidEmail = await invoke('/api/index?__route=gemstone-order-requests', 'POST', {
+    name: 'Test Seeker',
+    email: 'not-an-email',
+    phone: '+910000000000',
+    address: '12 Temple Road',
+    gemstone: 'Amethyst',
+    gemstoneType: 'Non-Precious'
+  });
+  const invalidType = await invoke('/api/index?__route=gemstone-order-requests', 'POST', {
+    name: 'Test Seeker',
+    email: 'seeker@example.test',
+    phone: '+910000000000',
+    address: '12 Temple Road',
+    gemstone: 'Amethyst',
+    gemstoneType: 'Unknown'
+  });
+
+  assert.equal(invalidEmail.statusCode, 400);
+  assert.match(invalidEmail.json.error, /valid email/);
+  assert.equal(invalidType.statusCode, 400);
+  assert.match(invalidType.json.error, /Gemstone type/);
 });
 
 test('public catalog reports missing Supabase environment clearly', async () => {

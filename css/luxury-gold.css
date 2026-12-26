@@ -121,7 +121,81 @@ body.theme-nocturne section:nth-of-type(even) {
 body.theme-nocturne .luxury-card,
 body.theme-nocturne .service-showcase-card {
   background-color: var(--bg-card) !important;
+  background-image: none !important;
   border-color: rgba(184, 134, 27, 0.4) !important;
+}
+
+body.theme-nocturne #mobile-nav,
+body.theme-nocturne #gemstone-order-modal > div,
+body.theme-nocturne #gemstone-enquiry-modal > div {
+  background-color: #17151D !important;
+  color: #FAF7F0 !important;
+}
+
+body.theme-nocturne button.bg-white,
+body.theme-nocturne button.bg-white\/90,
+body.theme-nocturne a.bg-white {
+  background-color: #24212B !important;
+  color: #F0D88B !important;
+}
+
+body.theme-nocturne [class*="from-white"],
+body.theme-nocturne [class*="from-[#fffdf7]"],
+body.theme-nocturne [class*="from-[#FFFDF7]"],
+body.theme-nocturne [class*="from-[#FCFBF7]"] {
+  background-image: none !important;
+  background-color: var(--bg-card) !important;
+}
+
+body.theme-nocturne .btn-gold-outline {
+  color: #F0D88B !important;
+  border-color: rgba(216, 165, 56, 0.65) !important;
+}
+
+body.theme-nocturne .btn-gold-outline:hover {
+  background: rgba(216, 165, 56, 0.16) !important;
+  border-color: #ECC863 !important;
+  color: #FAF6EA !important;
+}
+
+body.theme-nocturne .gold-tab {
+  color: #D2CAB9 !important;
+}
+
+body.theme-nocturne .gold-tab.active {
+  color: #FAF6EA !important;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.28) 0%, rgba(244, 219, 143, 0.12) 100%) !important;
+  border-color: #D8A538 !important;
+}
+
+body.theme-nocturne .gold-pulse-badge {
+  color: #F0D88B !important;
+  background: rgba(212, 175, 55, 0.16) !important;
+  border-color: rgba(216, 165, 56, 0.5) !important;
+}
+
+body.theme-nocturne .tarot-card-front {
+  background: radial-gradient(circle at 50% 50%, #24212B 0%, #17151D 100%) !important;
+  color: #FAF7F0 !important;
+}
+
+body.theme-nocturne .hover\:text-yellow-900:hover,
+body.theme-nocturne .hover\:text-yellow-800:hover,
+body.theme-nocturne .group:hover .group-hover\:text-yellow-900,
+body.theme-nocturne .group:hover .group-hover\:text-yellow-800 {
+  color: #F5DF98 !important;
+}
+
+body.theme-nocturne svg text[fill="#3D362A"] {
+  fill: #FAF7F0 !important;
+}
+
+body.theme-nocturne svg > text[fill="#745415"] {
+  fill: #F0D88B !important;
+}
+
+body.theme-nocturne .border-stone-300 {
+  border-color: rgba(184, 134, 27, 0.35) !important;
 }
 
 body.theme-nocturne .text-stone-900,
@@ -144,6 +218,14 @@ body.theme-nocturne .bg-yellow-50\/60,
 body.theme-nocturne .bg-yellow-50\/70,
 body.theme-nocturne .bg-amber-50 {
   background-color: rgba(36, 32, 44, 0.75) !important;
+}
+
+body.theme-nocturne #gemstone-content-status,
+body.theme-nocturne #gemstone-enquiries-error,
+body.theme-nocturne #gemstone-page-content-error {
+  color: #F3E9D1 !important;
+  background-color: rgba(36, 32, 44, 0.95) !important;
+  border-color: rgba(230, 203, 133, 0.4) !important;
 }
 
 body.theme-nocturne footer {
@@ -190,6 +272,23 @@ body.theme-nocturne textarea {
   background-color: #1A1822 !important;
   color: #FAF7F0 !important;
   border-color: rgba(184, 134, 27, 0.5) !important;
+  color-scheme: dark;
+}
+
+body.theme-nocturne input:-webkit-autofill,
+body.theme-nocturne select:-webkit-autofill,
+body.theme-nocturne textarea:-webkit-autofill {
+  -webkit-text-fill-color: #FAF7F0 !important;
+  -webkit-box-shadow: 0 0 0 1000px #1A1822 inset !important;
+  box-shadow: 0 0 0 1000px #1A1822 inset !important;
+  caret-color: #FAF7F0;
+}
+
+body.theme-nocturne input:autofill,
+body.theme-nocturne select:autofill,
+body.theme-nocturne textarea:autofill {
+  color: #FAF7F0 !important;
+  box-shadow: 0 0 0 1000px #1A1822 inset !important;
 }
 
 body.theme-nocturne input::placeholder,
@@ -883,8 +982,8 @@ body.theme-nocturne .nav-link.active {
   }
 
   .gold-ambient-glow {
-    width: min(500px, calc(100vw - 32px));
-    height: min(500px, calc(100vw - 32px));
+    width: min(500px, 80vw);
+    height: min(500px, 80vw);
   }
 
   .grid > *,
